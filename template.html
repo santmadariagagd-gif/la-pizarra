@@ -2435,6 +2435,7 @@ h2{font:400 36px/.98 var(--tab);text-transform:uppercase;letter-spacing:.01em}
 .ncampo .bl,.ncampo .fd{transition:left 1s cubic-bezier(.3,.9,.3,1)}
 @media (prefers-reduced-motion:reduce){.fmvr>span i,.fmevr:first-of-type,.jpb i,.nserie li{animation:none}}
 
+.tbal{margin:10px 0;padding:12px 14px;border-radius:14px;border:2px solid var(--bad);background:rgba(242,156,140,.1)}.tbal b{color:var(--bad)}.tbal ul{margin:6px 0 0;padding-left:18px;font-size:14px}
 .tbk.mal b{color:var(--bad)}.tbk.bien b{color:var(--good)}
 .tbcob{list-style:none;margin:6px 0 0;padding:0}.tbcob li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line,#3A554C)}.tbcob li div{display:flex;flex-direction:column;min-width:0}.tbcob li div:last-child{text-align:right;flex:none}.tbcob span{font-size:12.5px;color:var(--muted)}
 .tbcam{list-style:none;margin:6px 0 0;padding:0}.tbcam li{display:grid;grid-template-columns:56px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--line,#3A554C);font-size:13.5px;line-height:1.35}.tbcam small{color:var(--muted);padding-top:1px}
@@ -3594,7 +3595,7 @@ function tbV2(X,SA){
   const NP={cie:"Cierres de quiniela",eq:"Tus equipos",gol:"Goles",riv:"Rivales",ret:"Retos",soc:"Amigos",fantasy:"Fantasy en vivo",otro:"Otros"};
   const pushT={}; (X.push||[]).forEach(([d,n,c])=>Object.entries(c||{}).forEach(([k,v])=>pushT[k]=(pushT[k]||0)+v));
   const NM={semana:"Tu semana (lunes)",cierre:"Cierre de quiniela",racha:"Racha del reto",extranamos:"Te extrañamos",llave:"Llena tu Llave"};
-  return `<h3>Salud de la página</h3><div class="tbks">
+  return `${(SA.alertas||[]).length?`<div class="tbal" role="alert"><b>Revisar</b><ul>${SA.alertas.map(a=>`<li>${hoyEsc(a)}</li>`).join("")}</ul></div>`:""}<h3>Salud de la página</h3><div class="tbks">
       ${tile("Página actualizada",hace(SA.build?.t||act?.ult),act?.est==="failure"?"la última corrida falló":"todo bien",act?.est==="failure"?"mal":"")}
       ${tile("Fallas en 7 días",fallas,fallas?wf.filter(w=>w.fallas).map(w=>`${w.n} (${w.fallas})`).join(", "):"ninguna",fallas?"mal":"")}
       ${tile("API-Football hoy",af.hoy!=null?`${Number(af.hoy).toLocaleString("es-MX")}`:"–",af.tope?`de ${Number(af.tope).toLocaleString("es-MX")}${af.fin?` · plan hasta ${TB_F(String(af.fin).slice(0,10))}`:""}`:"",af.hoy>af.tope*.85?"mal":"")}

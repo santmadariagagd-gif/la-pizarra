@@ -3685,8 +3685,24 @@ try:
             import cfb as _cfb; _p,_U,_mes=_cfb._uso(); _cf={'mes':_mes,'usadas':_U.get(_mes,0),'tope':_cfb.TOPE_MES}
         except Exception as _e: _cf={'error':repr(_e)[:120]}
         _ev=os.environ.get('GITHUB_EVENT_NAME','local')
+        # Revisión automática (30 nov 2026): cosas que deberían estar y no están; el tablero las enseña en rojo.
+        _al=[]
+        try:
+            _jd=json.load(open(os.path.join('docs','datos','jdia_mx.json'),encoding='utf-8'))
+            if _hoy not in (_jd.get('dia') or {}): _al.append('El jugador del día no tiene jugador para hoy')
+            if len(_jd.get('L') or [])<100: _al.append(f"El jugador del día tiene pocos jugadores ({len(_jd.get('L') or [])})")
+        except Exception: _al.append('No existe datos/jdia_mx.json')
+        try:
+            _js=json.load(open(os.path.join('docs','datos','jugadores_mx.json'),encoding='utf-8'))
+            _sn=[k for k,v in (_js.get('equipos') or {}).items() if not v or not v[0] or not v[1]]
+            if _sn: _al.append(f"Equipos de la Liga MX sin nombre o escudo: {', '.join(_sn)[:80]}")
+        except Exception: pass
+        if AF_AGOTADO[0]: _al.append('Se acabaron las consultas de API-Football en esta corrida')
+        if _st.get('hoy') and _st.get('tope') and _st['hoy']>0.85*_st['tope']: _al.append(f"API-Football va en {_st['hoy']} de {_st['tope']} consultas hoy")
+        if _cf.get('usadas') and _cf.get('tope') and _cf['usadas']>0.85*_cf['tope']: _al.append(f"College Football Data va en {_cf['usadas']} de {_cf['tope']} este mes")
+        if _al: print("Tablero: revisión con",len(_al),"alertas")
         firestore.client().document('admin/salud').set({'build':{'t':datetime.now(ZoneInfo('UTC')).isoformat(),'por':_ev,'af_corrida':AF_USADOS[0],'af_cache':AF_DE_CACHE[0]},
-            'af':_st,'cfbd':_cf,'af_dia':{_hoy:firestore.Increment(AF_USADOS[0])}},merge=True)
+            'af':_st,'cfbd':_cf,'alertas':_al,'af_dia':{_hoy:firestore.Increment(AF_USADOS[0])}},merge=True)
         print("Tablero: salud guardada")
 except Exception as ex:
     print("Tablero: no se pudo guardar la salud:",repr(ex)[:150])
