@@ -7863,6 +7863,7 @@ function rjEstDatos(k){ const now=Date.now()/1000, C=typeof vidaCierreDatos==="f
   if(k==="smx"){ const v=st.smx||["",""], x=C.find(c=>c.k==="smx");
     return {tit:x?.j||"Survivor",tono:v[1]==="mal"?"mal":v[1]==="pend"?"pend":v[1]==="ok"?"vivo":"",l:[v[1]==="mal"?"Quedaste fuera":v[1]==="pend"?"Te falta":v[1]==="ok"?"Sigues vivo":"Survivor",v[0].replace(/^Vivo · /,"")],r:x?["Cierra en",rjDur(x.falta),qmxHora(x.pr).toLowerCase()]:null}; }
   if(k==="fan"){ const x=C.find(c=>c.k==="fan"), J=FAN.D&&typeof fanAbierta==="function"?FAN.D.j?.[fanAbierta()]:null;
+    if(!x&&J) return {kick:fanNom(),tit:J.n||"Fantasy",tono:"pend",l:["Te falta","Arma tu once"],r:["Cierra en",rjDur(J.pr-now),qmxHora(J.pr).toLowerCase()]};
     return {kick:fanNom(),tit:J?.n||"Fantasy",tono:x?(x.pend||x.baja?"pend":"ok"):"",l:x?[x.pend?"Te falta":x.baja?"Ojo":"Listo",x.pend?"Arma tu once":x.baja?`${x.baja} de baja`:"Tu once está"]:["Tu once","Ármalo cuando quieras"],r:x?["Cierra en",rjDur(x.falta),qmxHora(x.pr).toLowerCase()]:null}; }
   if(k==="q5"){ const v=st.q5||["",""]; let q=null; try{ q=Q5.lee(); }catch(e){}
     return {tit:"Temporada NBA",tono:v[1]==="pend"?"pend":"ok",l:[v[1]==="pend"?"Te falta":"Listo",v[1]==="pend"?`${q?.eq?.length||0} de 5 equipos`:"5 de 5 equipos"],r:null,prog:(q?.eq?.length||0)/5}; }
@@ -8133,7 +8134,7 @@ async function fanRender(){
   if(!FAN.D) box.innerHTML=pzSkel(3);
   fanLigaPinta();
   const D=await fanCarga(); if(!D){ box.innerHTML=`<p class="note">El ${fanNom()} aparece en la próxima actualización.</p>`; return; }
-  fanNube(); fanJoinRender();
+  fanNube(); fanJoinRender(); rjEstPinta().catch(()=>{});
   if(typeof acctOk==="function"&&acctOk()&&!FAN.hash) FAN.hash=await q5Hash(ACCT.user.uid);
   if(FAN.vista==="once") return fanOnce();
   if(FAN.vista==="puntos") return fanPuntos();
