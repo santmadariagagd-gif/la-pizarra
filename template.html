@@ -2972,7 +2972,7 @@ if(/^G-[A-Z0-9]+$/.test(window.PZ_GA)){
 </div>
 <section class="panel hidden" id="fmatch">
   <p class="note sloff">Conecta tu liga de Sleeper para ver tu matchup, las alertas de tu alineación y qué recomiendan los expertos.</p>
-  <div class="sldash" hidden><div id="slMatch"></div></div>
+  <div class="sldash" hidden><a id="fmPaper" class="paper" hidden></a><div id="slMatch"></div></div>
 </section>
 <section class="panel hidden" id="froster">
   <p class="note sloff">Conecta tu liga de Sleeper para ver tu roster y los jugadores libres en tu liga.</p>
@@ -3794,7 +3794,7 @@ async function pzpAbre(){ pzTrack("pizarron_abre",{});
   const niv=X?.picante||"normal";
   $("#gbody").innerHTML=`<div class="pzp"><h2>El Pizarrón para tu liga</h2>
     <p>Cada martes, después del Monday Night, tu liga recibe su periódico: marcadores, crónicas, el roast de cada equipo, premios, la lotería del power ranking y la previa de la semana. ${id?"":"Conecta tu liga de Sleeper en Fantasy → Mi liga para pedirlo."}</p>
-    <a class="q5link" href="/periodico/ejemplo/" target="_blank" rel="noopener">Ver un ejemplo ›</a>
+    ${SL.paper&&id&&SL.paper.slug===id.replace(":","-")?`<a class="paper" href="${SL.paper.url}"><span>📰</span><div><b>${acctEsc(SL.paper.titulo)} · Semana ${SL.paper.w}</b><small>Tu liga ya lo recibe. Sale cada martes en la mañana.</small></div><em>Leer ›</em></a>`:`<a class="q5link" href="/periodico/ejemplo/" target="_blank" rel="noopener">Ver un ejemplo ›</a>`}
     ${id?`<label class="pzpl">Tu liga<input value="${hoyEsc(lg.name||id)}" disabled></label>`:`<label class="pzpl">Número de tu liga en Sleeper<input id="pzpLiga" inputmode="numeric" placeholder="Sale en el link: sleeper.com/leagues/NÚMERO"></label>`}
     ${ajeno?`<p class="note">Alguien más de tu liga ya lo pidió. Si quieres cambiar algo, pídeselo a esa persona.</p>`:`
     <h3 class="pet">¿Qué tan dura quieres la carrilla?</h3><div class="pzpn" role="radiogroup">${PZP_NIV.map(([k,n,d,e])=>`<label class="pzpo"><input type="radio" name="pzpniv" value="${k}"${k===niv?" checked":""}><span><b>${n}</b><small>${d}</small><i>${e}</i></span></label>`).join("")}</div>
@@ -3818,12 +3818,14 @@ document.addEventListener("click",async ev=>{ const t=ev.target; if(!t.closest) 
   b.disabled=false; });
 (()=>{ try{ if(new URLSearchParams(location.search).get("pizarron")==="1") setTimeout(()=>{ let n=0; const iv=setInterval(()=>{ if(typeof acctOk==="function"&&(acctOk()||++n>12)){ clearInterval(iv); pzpAbre(); } },500); },800); }catch(e){} })();
 // El periódico de la liga (lo publica periodico.py cada martes en /periodico/{liga}/; ultimo.json dice cuál es el más reciente)
+// 1 dic 2026: si tu liga ya tiene El Pizarrón, sale arriba del Matchup y en Mi liga, y ya no se ofrece "pedirlo" ni "ver un ejemplo".
 async function slPaperLoad(){
-  const a=$("#slPaper"); a.hidden=true; if(!SL.league) return;
+  const A=[$("#slPaper"),$("#fmPaper")].filter(Boolean); A.forEach(a=>a.hidden=true); SL.paper=null; const pide=$("#slPide"); if(pide) pide.hidden=false; if(!SL.league) return;
   const slug=String(SL.league.league_id).replace(":","-");
   try{const r=await fetch(`/periodico/${encodeURIComponent(slug)}/ultimo.json`,{cache:"no-store"}); if(!r.ok) return; const j=await r.json();
-    if(String(SL.league.league_id).replace(":","-")!==slug) return;
-    a.href=j.url; a.innerHTML=`<span>📰</span><div><b>${acctEsc(j.titulo)} · Semana ${j.w}</b><small>${acctEsc(j.titular||"Ya salió la edición de esta semana")}</small></div><em>Leer ›</em>`; a.hidden=false;
+    if(String(SL.league.league_id).replace(":","-")!==slug||!j?.url) return;
+    SL.paper={...j,slug}; if(pide) pide.hidden=true;
+    A.forEach(a=>{ a.href=j.url; a.innerHTML=`<span>📰</span><div><b>${acctEsc(j.titulo)} · Semana ${j.w}</b><small>${acctEsc(j.titular||"Ya salió la edición de esta semana")}</small></div><em>Leer ›</em>`; a.hidden=false; });
   }catch(e){}
 }
 // Lo más agregado en Sleeper (24 h): en la pestaña Waivers, con o sin liga conectada.

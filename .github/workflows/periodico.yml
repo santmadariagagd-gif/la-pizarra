@@ -1,7 +1,13 @@
 name: Periódico de las ligas
 on:
   schedule:
-    - cron: "30 14 * * 2"  # martes 8:30 am CDMX (después del Monday Night y de la actualización de las 7 am, que guarda las proyecciones de la previa)
+    # Martes 8:17 am CDMX (después del Monday Night y de la actualización de las 7 am, que guarda las proyecciones de la previa).
+    # GitHub a veces retrasa horas las corridas programadas: se intenta otra vez a las 10:17 am y 1:17 pm, y el miércoles 9:17 am;
+    # si la liga ya tiene la edición de la semana, periodico.py no la vuelve a hacer.
+    - cron: "17 14 * * 2"
+    - cron: "17 16 * * 2"
+    - cron: "17 19 * * 2"
+    - cron: "17 15 * * 3"
   workflow_dispatch:        # botón "Run workflow"
     inputs:
       semana:
@@ -35,6 +41,7 @@ jobs:
           SIN_IA: ${{ github.event.inputs.sin_ia }}
           SOLO_ARMAR: ${{ github.event.inputs.solo_armar }}
           EJEMPLO: ${{ github.event.inputs.ejemplo }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
       - name: Publicar los periódicos
         run: |
           git config user.name "La Pizarra bot"

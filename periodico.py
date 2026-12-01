@@ -937,6 +937,14 @@ def main():
         cfgl = {**cfgl, **config_liga(lid)}   # lo que la liga escogió en la página manda sobre periodico.json
         if EJ: cfgl = {**cfgl, "picante": "normal", "titulo": "El Pizarrón de la Liga de Ejemplo", "evitar": ""}
         if cfgl.get("picante") not in PICANTE: cfgl["picante"] = "normal"
+        # 1 dic 2026: el workflow corre varias veces el martes (GitHub a veces retrasa horas las corridas programadas);
+        # en las programadas, si la liga ya tiene la edición de esta semana, no se vuelve a escribir (no se gasta la IA dos veces).
+        if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and not EJ and not os.environ.get("SEMANA"):
+            try:
+                u = json.load(open(os.path.join(AQUI, "docs", "periodico", lid, "ultimo.json"), encoding="utf-8"))
+                if int(u.get("temporada") or 0) == season and int(u.get("w") or 0) >= w:
+                    print(f"Periódico: {lid} ya tiene la semana {w}; no se vuelve a hacer"); continue
+            except Exception: pass
         try:
             L = Liga(lid, season, w, P)
             D = calcular(L, PROJ, PROJ_SIG)
