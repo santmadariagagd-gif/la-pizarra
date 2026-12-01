@@ -1663,7 +1663,8 @@ NAC_ES={"Mexico":"México","Argentina":"Argentina","Colombia":"Colombia","Urugua
   "Angola":"Angola","Zambia":"Zambia","Zimbabwe":"Zimbabue","South-Africa":"Sudáfrica","Kenya":"Kenia","Cape-Verde-Islands":"Cabo Verde","Cape-Verde":"Cabo Verde",
   "Benin":"Benín","Togo":"Togo","Sierra-Leone":"Sierra Leona","Equatorial-Guinea":"Guinea Ecuatorial","Mozambique":"Mozambique","Iran":"Irán","Iraq":"Irak",
   "Saudi-Arabia":"Arabia Saudita","Qatar":"Catar","Uzbekistan":"Uzbekistán","China":"China","New-Zealand":"Nueva Zelanda","Trinidad-and-Tobago":"Trinidad y Tobago",
-  "Guadeloupe":"Guadalupe","Martinique":"Martinica","French-Guiana":"Guayana Francesa","Comoros":"Comoras","Madagascar":"Madagascar","Burundi":"Burundi","Sudan":"Sudán","Libya":"Libia"}
+  "Côte-d'Ivoire":"Costa de Marfil","Korea-Republic":"Corea del Sur","Central-African-Republic":"República Centroafricana","Bosnia-and-Herzegovina":"Bosnia",
+  "Republic-of-Ireland":"Irlanda","Guadeloupe":"Guadalupe","Martinique":"Martinica","French-Guiana":"Guayana Francesa","Comoros":"Comoras","Madagascar":"Madagascar","Burundi":"Burundi","Sudan":"Sudán","Libya":"Libia"}
 REG_NAC={"Sudamérica":["Argentina","Colombia","Uruguay","Paraguay","Chile","Ecuador","Peru","Brazil","Venezuela","Bolivia"],
   "Norte y Centroamérica":["Mexico","USA","Canada","Costa-Rica","Costa Rica","Panama","Honduras","Guatemala","El-Salvador","El Salvador","Jamaica","Haiti","Cuba","Dominican-Republic","Curacao","Suriname"],
   "África":["Nigeria","Ghana","Cameroon","Senegal","Ivory-Coast","Morocco","Egypt","Algeria","Tunisia","Mali","Guinea","Guinea-Bissau","Burkina-Faso","Gambia","Congo","Congo-DR","DR-Congo",
@@ -1705,7 +1706,18 @@ def jd_perfiles(lid,season):
     except Exception: pass
     return P
 
-JD_REG=lambda na:next((k for k,v in REG_NAC.items() if na in v),"Europa" if na else "")
+REG_NAC["África"]+=["Côte-d'Ivoire","Central-African-Republic"]; REG_NAC["Asia y Oceanía"]+=["Korea-Republic"]
+JD_NA=lambda na:str(na or "").replace(" ","-")   # API-Football a veces manda "North Macedonia" y a veces "North-Macedonia"
+JD_REG=lambda na:next((k for k,v in REG_NAC.items() if JD_NA(na) in v),"Europa" if na else "")
+# En el de Europa, "cerca" en país = misma zona de Europa (si no, casi todos serían "Europa")
+JD_REG_EU={"Islas Británicas":["England","Scotland","Wales","Northern-Ireland","Ireland","Republic-of-Ireland"],
+  "Europa del sur":["Spain","Portugal","Italy","Greece","Malta","Cyprus"],
+  "Europa central":["France","Germany","Netherlands","Belgium","Switzerland","Austria","Luxembourg"],
+  "Países nórdicos":["Denmark","Sweden","Norway","Finland","Iceland"],
+  "Balcanes":["Croatia","Serbia","Slovenia","Bosnia","Bosnia-and-Herzegovina","Montenegro","Albania","Kosovo","North-Macedonia"],
+  "Europa del este":["Poland","Czech-Republic","Czechia","Slovakia","Hungary","Romania","Bulgaria","Ukraine","Russia","Belarus","Moldova","Lithuania","Latvia","Estonia","Georgia","Armenia","Turkey","Türkiye","Israel"]}
+def jd_reg_eu(na):
+    na=JD_NA(na); return next((k for k,v in JD_REG_EU.items() if na in v),None) or JD_REG(na)
 def jd_nombre(nom,pl):
     if pl.get("firstname") and pl.get("lastname") and "." in nom: return f'{pl["firstname"].split()[0]} {pl["lastname"]}'
     return nom
@@ -1713,6 +1725,11 @@ def jd_nombre(nom,pl):
 # Europa (1 dic 2026): Premier, LaLiga, Serie A, Bundesliga y Ligue 1 en un solo juego.
 JD_EU={"eng":"Premier","esp":"LaLiga","ita":"Serie A","ger":"Bundesliga","fra":"Ligue 1"}
 JD_EU_FILAS={}
+JD_GRANDES={"real madrid","barcelona","atletico madrid","manchester city","arsenal","liverpool","chelsea","manchester united","tottenham",
+  "bayern munchen","bayern munich","borussia dortmund","bayer leverkusen","paris saint germain","marseille","inter","ac milan","juventus","napoli","as roma","roma"}
+def jdNorm_eq(t):
+    import unicodedata
+    return " ".join(unicodedata.normalize("NFD",str(t or "")).encode("ascii","ignore").decode().lower().replace("-"," ").split())
 def jd_europa():
     L=[]
     for clave,(lid,season,filas) in JD_EU_FILAS.items():
@@ -1720,11 +1737,13 @@ def jd_europa():
         for r in filas:
             pl=P.get(r["id"]) or {}
             if r.get("min",0)<450 or not pl.get("nationality"): continue
-            na=pl["nationality"]
-            L.append([r["id"],jd_nombre(r["n"],pl),r["t"],r.get("tn") or "",r.get("pg") or r.get("pos"),r.get("nu"),pl.get("age"),NAC_ES.get(na,na.replace("-"," ")),JD_REG(na),r.get("g",0),r.get("min",0),JD_EU[clave],r.get("as",0)])
+            na=JD_NA(pl["nationality"])
+            L.append([r["id"],jd_nombre(r["n"],pl),r["t"],r.get("tn") or "",r.get("pg") or r.get("pos"),r.get("nu"),pl.get("age"),NAC_ES.get(na,na.replace("-"," ")),jd_reg_eu(na),r.get("g",0),r.get("min",0),JD_EU[clave],r.get("as",0)])
     if len(L)<300: print("Jugador del día eu: muy pocos jugadores",len(L)); return
     L.sort(key=lambda z:-z[10])
-    cand=[z[0] for z in L if z[10]>=700 and (z[9]+z[12])>=4]
+    # Que sean conocidos: los 70 con más goles + asistencias, y los titulares de los equipos grandes.
+    top=sorted([z for z in L if z[10]>=700],key=lambda z:-(z[9]+0.7*z[12]))[:70]
+    cand=list(dict.fromkeys([z[0] for z in top]+[z[0] for z in L if z[10]>=900 and jdNorm_eq(z[3]) in JD_GRANDES]))
     jd_escribe("eu",max(v[1] for v in JD_EU_FILAS.values()),L,cand)
 
 # NFL (1 dic 2026): de nflverse (roster de la semana más reciente + estadísticas de la temporada).
