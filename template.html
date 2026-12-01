@@ -2471,6 +2471,44 @@ h2{font:400 36px/.98 var(--tab);text-transform:uppercase;letter-spacing:.01em}
 .jdmini{font-size:13px;letter-spacing:1px;margin-top:2px}
 .jdgo{flex:none;padding:8px 14px;border-radius:12px;background:var(--mark);color:#15241F;font:700 14px var(--body)}
 @media (prefers-reduced-motion:reduce){.jdc{animation:none}}
+
+/* ===== Molde de los juegos ===== */
+.rjcab{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;border-top:2px solid var(--ink);padding-top:6px;margin:4px 0 12px}
+.rjcab>div:first-child{min-width:0}
+.rjcab small{display:block;font:600 12px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.rjcab h2{margin:2px 0 0;font:400 clamp(38px,11vw,52px)/.95 var(--tab);text-transform:uppercase}
+.rjcab h2::after{display:none!important}
+.rjcab .seg,.rjcab .rjsurv,.rjcab .fanliga{margin:0 0 4px;flex:none}
+.rjcab .rjsurv{width:auto}.rjcab .rjsurv button{flex:none;min-height:36px;padding:0 12px;font:700 13px var(--body)}
+.rjest{display:flex;flex-direction:column;gap:10px;margin:0 0 12px;padding:14px 16px;border-radius:20px;background:var(--surface,#263D36);border:1px solid var(--line,#3A554C);max-width:640px}
+.rjest:empty{display:none}
+.rjest.pend{background:var(--mark);border-color:var(--mark);color:#15241F}.rjest.vivo,.rjest.ok{background:var(--surface,#263D36)}
+.rjest.vivo{background:#8FD6A6;border-color:#8FD6A6;color:#15241F}.rjest.mal{background:rgba(242,156,140,.14);border-color:var(--bad)}
+.rjer{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.rjer small{display:block;font:700 11.5px var(--body);letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.rjer b{display:block;font:400 clamp(24px,7.5vw,32px)/1.05 var(--tab)}.rjest.ok .rjer>div:first-child b{color:var(--good)}
+.rjer .d{text-align:right;flex:none}.rjer .d span{font-size:12.5px}
+.rjbar{height:8px;border-radius:4px;background:rgba(21,36,31,.18)}.rjbar i{display:block;height:100%;border-radius:4px;background:#15241F;transition:width .4s}
+.rjpie2:empty{display:none}.rjpie2{display:flex;justify-content:space-between;gap:8px;font:600 13.5px var(--body);border-top:1.5px solid currentColor;border-top-color:rgba(127,127,127,.35);padding-top:8px}
+.panel.rjenreg>:not(.rjtop):not(.rjcab):not(.rjest):not(.qview):not(.rjreg){display:none!important}
+.rjreg{max-width:640px}.rjh3{margin:4px 0 10px;font:400 24px var(--tab);text-transform:uppercase}
+.rjpasos{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-direction:column;gap:12px}
+.rjpasos li{display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:start}.rjpasos span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--mark);color:#15241F;font:400 19px var(--tab)}
+.rjpasos p{margin:6px 0 0;font-size:15px;line-height:1.45}
+.rjdet{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0 0 14px;padding:14px;border-radius:16px;background:var(--surface,#263D36);border:1px solid var(--line,#3A554C);font-size:14px}
+.rjdet dt{color:var(--muted)}.rjdet dd{margin:0}
+.rjaviso{margin:0 0 10px;padding:12px 14px;border-radius:14px;background:rgba(242,212,102,.1);font-size:13.5px;line-height:1.45}.rjaviso b{color:var(--mark)}
+.rjterm{font-weight:600;font-size:14px}
+.rjpie{margin:14px 0 0;font-size:12.5px;color:var(--muted)}
+
+/* "Entra con tu cuenta": una sola línea en todos los juegos (30 nov 2026) */
+.panel .qgate{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:14px;border:1px solid var(--line);max-width:640px}
+.panel .qgate b{font:600 14px/1.3 var(--body)}.panel .qgate span{display:none}.panel .qgate .btn{margin:0;flex:none;min-height:40px}
+
+#qmx .qmxj{border-color:var(--line);padding:6px 8px}#qmx .qmxj b{font-size:17px}#qmx .qmxj.abierta .qmxc{display:none}
+#survmx .fanreglas{display:none}
+
+.rjdesde{display:none}body[data-rjdesde] .rjdesde{display:flex}
 </style>
 <script>
 // Google Analytics 4. build_site.py cambia __GA_ID__ por el ID de google_analytics.txt (G-XXXXXXX);
@@ -2667,37 +2705,43 @@ if(/^G-[A-Z0-9]+$/.test(window.PZ_GA)){
   <div id="rtBody"></div>
 </section>
 <section class="panel hidden" id="survmx">
-  <div class="rjtop"><button class="rjback" data-rjback="1">‹ Retas</button><button class="rjcomo" data-rjcomo="smx" aria-expanded="false">¿Cómo se juega?</button></div><div class="rjcomobox" data-rjbox="smx" hidden></div>
-  <div class="headrow"><h2>Survivor</h2></div>
-  <div class="rjsurv" role="group" aria-label="Survivor de"><button data-rjsv="mx" aria-pressed="true">Liga MX</button><button data-rjsv="nfl" aria-pressed="false">NFL</button></div>
+  <div class="rjtop"><button class="rjback" data-rjback="1">‹ Retas</button></div>
+  <header class="rjcab"><div><small data-rjkick="smx">Survivor · Liga MX</small><h2 data-rjtit="smx">Survivor</h2></div><div class="rjsurv" role="group" aria-label="Survivor de"><button data-rjsv="mx" aria-pressed="true">Liga MX</button><button data-rjsv="nfl" aria-pressed="false">NFL</button></div></header>
+  <div class="rjest" data-rjest="smx"></div>
+  <div class="qview rjqv" role="tablist"><button role="tab" aria-selected="true" data-rjjugar="1">Jugar</button><button role="tab" aria-selected="false" data-rjreg="smx">Reglas</button></div>
+  <div class="rjreg" data-rjregbox="smx" hidden></div>
   <div id="survBody"></div>
 </section>
 <section class="panel hidden" id="nflq">
-  <div class="rjtop"><button class="rjback" data-rjback="1">‹ Retas</button><button class="rjcomo" data-rjcomo="nflq" aria-expanded="false">¿Cómo se juega?</button></div><div class="rjcomobox" data-rjbox="nflq" hidden></div>
-  <div class="rjsurv" id="qSurvTog" role="group" aria-label="Survivor de" hidden><button data-rjsv="mx" aria-pressed="false">Liga MX</button><button data-rjsv="nfl" aria-pressed="true">NFL</button></div>
-  <div class="headrow"><h2 id="qTitle">Quiniela</h2><div class="seg" id="qSeg"><button aria-pressed="true" data-m="ats">Con spread</button><button aria-pressed="false" data-m="su">Sin spread</button></div></div>
-  <p class="qdisc"><b>Aviso:</b> los picks son predicciones basadas en estadísticas, no una recomendación de apuesta. La Pizarra no se hace responsable de los resultados. Juega con responsabilidad.</p>
-  <div class="qview" id="qView" role="tablist"><button role="tab" aria-selected="true" data-v="picks">Jugar</button><button role="tab" aria-selected="false" data-v="grupos">Tabla</button><button role="tab" aria-selected="false" data-v="chat">Chat</button></div>
+  <div class="rjtop"><button class="rjback" data-rjback="1">‹ Retas</button></div>
+  <header class="rjcab"><div><small data-rjkick="nflq">Quiniela · NFL</small><h2 id="qTitle" data-rjtit="nflq">Quiniela</h2></div><div class="seg" id="qSeg"><button aria-pressed="true" data-m="ats">Con spread</button><button aria-pressed="false" data-m="su">Sin spread</button></div><div class="rjsurv" id="qSurvTog" role="group" aria-label="Survivor de" hidden><button data-rjsv="mx" aria-pressed="false">Liga MX</button><button data-rjsv="nfl" aria-pressed="true">NFL</button></div></header>
+  <div class="rjest" data-rjest="nflq"></div>
+  <div class="qview" id="qView" role="tablist"><button role="tab" aria-selected="true" data-v="picks">Jugar</button><button role="tab" aria-selected="false" data-v="grupos">Tabla</button><button role="tab" aria-selected="false" data-v="chat">Grupo</button><button role="tab" aria-selected="false" data-rjreg="nflq">Reglas</button></div>
+  <div class="rjreg" data-rjregbox="nflq" hidden></div>
   <div id="qPicksView">
     <p class="note" id="qMsg"></p>
     <div id="qMine"></div>
     <div class="games" id="qGames"></div>
+    <p class="rjpie" id="qDiscPie">Los picks son predicciones con estadística, no una recomendación de apuesta. Más en Reglas.</p>
   </div>
   <div id="qLpzWrap" hidden><button class="alink rjvolver" data-qview="picks">‹ Volver a mis picks</button><div id="qLpz"></div></div>
   <div id="grBody" hidden></div>
   <div id="qChat" hidden></div>
 </section>
 <section class="panel hidden" id="qmx">
-  <div class="rjtop"><button class="rjback" data-rjback="1">‹ Retas</button><button class="rjcomo" data-rjcomo="qmx" aria-expanded="false">¿Cómo se juega?</button></div><div class="rjcomobox" data-rjbox="qmx" hidden></div>
-  <div class="headrow"><h2>Quiniela Liga MX</h2></div>
-  <div class="qview" id="qmxView" role="tablist"><button role="tab" aria-selected="true" data-qv="picks">Jugar</button><button role="tab" aria-selected="false" data-qv="tabla">Tabla</button><button role="tab" aria-selected="false" data-qv="chat">Chat</button></div>
+  <div class="rjtop"><button class="rjback" data-rjback="1">‹ Retas</button></div>
+  <header class="rjcab"><div><small data-rjkick="qmx">Quiniela · Liga MX</small><h2 data-rjtit="qmx">Quiniela Liga MX</h2></div></header>
+  <div class="rjest" data-rjest="qmx"></div>
+  <div class="qview" id="qmxView" role="tablist"><button role="tab" aria-selected="true" data-qv="picks">Jugar</button><button role="tab" aria-selected="false" data-qv="tabla">Tabla</button><button role="tab" aria-selected="false" data-qv="chat">Grupo</button><button role="tab" aria-selected="false" data-rjreg="qmx">Reglas</button></div>
+  <div class="rjreg" data-rjregbox="qmx" hidden></div>
   <div id="qmxBody"></div>
 </section>
 <section class="panel hidden" id="fan">
-  <div class="rjtop"><button class="rjback" data-rjback="1">‹ Retas</button><button class="rjcomo" data-rjcomo="fan" aria-expanded="false">¿Cómo se juega?</button></div><div class="rjcomobox" data-rjbox="fan" hidden></div>
-  <div class="headrow"><h2 id="fanTit">Fantasy Champions</h2></div>
-  <div class="fanliga" id="fanLiga" role="group" aria-label="Torneo del fantasy"><button data-fl="ucl" aria-pressed="true">Champions</button><button data-fl="mx" aria-pressed="false">Liga MX <i>nuevo</i></button></div>
-  <div class="qview" id="fanView" role="tablist"><button role="tab" aria-selected="true" data-fv="once">Mi once</button><button role="tab" aria-selected="false" data-fv="puntos">Puntos</button><button role="tab" aria-selected="false" data-fv="tabla">Tabla</button><button role="tab" aria-selected="false" data-fv="chat">Chat</button></div>
+  <div class="rjtop"><button class="rjback" data-rjback="1">‹ Retas</button></div>
+  <header class="rjcab"><div><small data-rjkick="fan">Fantasy</small><h2 id="fanTit" data-rjtit="fan">Fantasy Champions</h2></div><div class="fanliga" id="fanLiga" role="group" aria-label="Torneo del fantasy"><button data-fl="ucl" aria-pressed="true">Champions</button><button data-fl="mx" aria-pressed="false">Liga MX</button></div></header>
+  <div class="rjest" data-rjest="fan"></div>
+  <div class="qview" id="fanView" role="tablist"><button role="tab" aria-selected="true" data-fv="once">Jugar</button><button role="tab" aria-selected="false" data-fv="puntos">Puntos</button><button role="tab" aria-selected="false" data-fv="tabla">Tabla</button><button role="tab" aria-selected="false" data-fv="chat">Grupo</button><button role="tab" aria-selected="false" data-rjreg="fan">Reglas</button></div>
+  <div class="rjreg" data-rjregbox="fan" hidden></div>
   <div id="fanBody"></div>
 </section>
 <section class="panel hidden" id="nflpo">
@@ -2732,10 +2776,12 @@ if(/^G-[A-Z0-9]+$/.test(window.PZ_GA)){
   <div id="f1Body"></div>
 </section>
 <section class="panel hidden" id="ncaa">
+  <div class="rjtop rjdesde"><button class="rjback" data-rjback="1">‹ Retas</button></div>
   <div class="headrow"><h2>Futbol americano colegial</h2></div>
   <div id="cfbBody"></div>
 </section>
 <section class="panel hidden" id="nfldraft">
+  <div class="rjtop rjdesde"><button class="rjback" data-rjback="1">‹ Retas</button></div>
   <div class="headrow"><h2>Draft de la NFL</h2></div>
   <div id="drBody"></div>
 </section>
@@ -2760,9 +2806,11 @@ if(/^G-[A-Z0-9]+$/.test(window.PZ_GA)){
   <div id="nbsBody"></div>
 </section>
 <section class="panel hidden" id="nbaq5">
-  <div class="rjtop"><button class="rjback" data-rjback="1">‹ Retas</button><button class="rjcomo" data-rjcomo="q5" aria-expanded="false">¿Cómo se juega?</button></div><div class="rjcomobox" data-rjbox="q5" hidden></div>
-  <h2>La Quinteta · NBA</h2>
-  <div class="qview" id="q5View" role="tablist"><button role="tab" aria-selected="true" data-q5v="jugar">Jugar</button><button role="tab" aria-selected="false" data-q5v="tabla">Tabla</button><button role="tab" aria-selected="false" data-q5v="chat">Chat</button></div>
+  <div class="rjtop"><button class="rjback" data-rjback="1">‹ Retas</button></div>
+  <header class="rjcab"><div><small data-rjkick="q5">La Quinteta · NBA</small><h2 data-rjtit="q5">Temporada 2026-27</h2></div></header>
+  <div class="rjest" data-rjest="q5"></div>
+  <div class="qview" id="q5View" role="tablist"><button role="tab" aria-selected="true" data-q5v="jugar">Jugar</button><button role="tab" aria-selected="false" data-q5v="tabla">Tabla</button><button role="tab" aria-selected="false" data-q5v="chat">Grupo</button><button role="tab" aria-selected="false" data-rjreg="q5">Reglas</button></div>
+  <div class="rjreg" data-rjregbox="q5" hidden></div>
   <div id="q5Body"></div>
 </section>
 <section class="panel hidden" id="mxgoleo">
@@ -3055,7 +3103,7 @@ function depNavSync(id,grp){
 document.addEventListener("click",ev=>{ const t=ev.target.closest?.("[data-tabgo],[data-depgo]"); if(!t) return;
   if(t.dataset.tabgo){ showTab(t.dataset.tabgo); return; }
   const k=t.dataset.depgo; pzTrack("dep_chip",{k}); if(typeof navIr==="function") navIr(k); else showTab(k); window.scrollTo(0,0); });
-function showTab(id){SECTIONS.forEach(s=>$("#"+s).classList.toggle("hidden",s!==id)); $(".hero").style.display=(id==="mxexplore"||id==="nfldraft"||id==="hoy"||id==="favs"||id==="amigos"||RETAS.includes(id)||MAS_TABS.includes(id))?"none":""; if(RETAS.includes(id)){ try{localStorage.setItem("pz_reta",id);}catch(e){} }
+function showTab(id){ if(id!=="ncaa"&&id!=="nfldraft") delete document.body.dataset.rjdesde; setTimeout(()=>{ try{ rjEstPinta().catch(()=>{}); }catch(e){} },80);SECTIONS.forEach(s=>$("#"+s).classList.toggle("hidden",s!==id)); $(".hero").style.display=(id==="mxexplore"||id==="nfldraft"||id==="hoy"||id==="favs"||id==="amigos"||RETAS.includes(id)||MAS_TABS.includes(id))?"none":""; if(RETAS.includes(id)){ try{localStorage.setItem("pz_reta",id);}catch(e){} }
   const spSel=sportOf(id); PZ_SP=spSel; const grp=["hoy","qn","favs","ff"].includes(spSel)?spSel:spSel==="amigos"?"amigos":"dep"; $("#amBtn")?.setAttribute("aria-current",String(spSel==="amigos")); document.querySelectorAll("nav.sports button,.bnav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.sport===grp)); depCierra(); if(typeof chatCierra==="function") chatCierra(); PZ_CASC=Date.now()+2500; if(typeof pzEntraSeccion==="function") pzEntraSeccion(id); if(typeof pzLente==="function") pzLente();
   if(id==="hoy") hoyRender();
   if(typeof navPush==="function") navPush(id);
@@ -4109,7 +4157,7 @@ async function loadQuiniela(){
   document.querySelectorAll("#qSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===qnMode));
   const box=$("#qGames"); if(!qnCache) box.innerHTML=`<p class="note pzload">Cargando…</p>`;
   const [P,INJ]=await Promise.all([qnGet(),qnMode==="surv"?null:qnInj()]), G=P.games, ats=qnATS();
-  $("#qTitle").textContent=qnMode==="surv"?`Survivor · ${P.label}`:`Quiniela · ${P.label}`; qnSurvPinta();
+  $("#qTitle").textContent=P.label||"Quiniela"; { const k=document.querySelector('[data-rjkick="nflq"]'); if(k) k.textContent=qnMode==="surv"?"Survivor · NFL":qnMode==="ats"?"Quiniela · NFL · con spread":"Quiniela · NFL · sin spread"; } qnSurvPinta(); rjEstPinta();
   $("#qMsg").textContent=P.src==="nflverse"?"No pudimos traer las líneas de tu quiniela de ESPN; estas son las líneas de Las Vegas.":"";
   if(!G.length){box.className=""; box.innerHTML=`<p class="note">Todavía no hay partidos para esta semana.</p>`; return;}
   const T=t=>NT[t]||{n:t}, pc=v=>v==null?"":`${Math.round(v*100)}%`;
@@ -7225,7 +7273,7 @@ async function q5Jugar(){
   const ok=sel.length===5&&gasto<=NBA_PRESUP&&(!Q5.cambio||quedan===4);
   const T=Object.keys(NBA_PRECIO).sort((a,b)=>NBA_PRECIO[b]-NBA_PRECIO[a]||NBA_N[a].localeCompare(NBA_N[b]));
   const nombre=k=>NBA.eq?.[k]?.n||NBA_N[k];
-  box.innerHTML=`<p class="note" style="max-width:640px">Escoge 5 equipos sin pasarte de ${NBA_PRESUP}. Cada victoria de tus equipos es un punto, toda la temporada. El precio de cada equipo son las victorias que esperan las casas de apuestas: gana quien encuentre a los que van a superar lo esperado.${Q5.cambio?"":cerrado?` <b>La temporada ya empezó:</b> tus equipos cuentan las victorias desde mañana.`:""}</p>
+  box.innerHTML=`<p class="note" style="max-width:640px">El precio de cada equipo son las victorias que esperan las casas de apuestas.${Q5.cambio?"":cerrado?` <b>La temporada ya empezó:</b> tus equipos cuentan desde mañana.`:""}</p>
     ${Q5.cambio?`<div class="qgate" style="max-width:640px"><b>Tu cambio de ${q5MesTxt(q5Mes())}</b><span>Quita 1 de tus equipos y pon otro sin pasarte del presupuesto. El nuevo cuenta desde mañana y los puntos que ya llevas se quedan. El siguiente cambio se abre el 1 del próximo mes.</span></div>`:""}
     <div class="q5res"><div class="q5slots">${[0,1,2,3,4].map(i=>sel[i]?`<div class="on"><b>${sel[i]}</b><span>${NBA_PRECIO[sel[i]]}</span></div>`:`<div><b>+</b><span>libre</span></div>`).join("")}</div>
       <div class="q5row"><span>Presupuesto usado</span><b style="color:var(--mark)">${gasto} de ${NBA_PRESUP}</b></div>
@@ -7474,13 +7522,13 @@ function qmxRender(sinRed){
   const hechos=Object.keys(mios.p).filter(f=>J.p.some(r=>String(r[0])===String(f))).length, abierta=qmxAbierta();
   const cab=cerrada?(fin?`<b>${ac}/${fin}</b><span>aciertos</span>`:`<b>${hechos}/${J.p.length}</b><span>picks</span>`):`<b>${hechos}/${J.p.length}</b><span>picks</span>`;
   const cuenta=D.fb&&!(typeof acctOk==="function"&&acctOk())?`<div class="qgate"><b>Entra con tu cuenta para competir en grupos</b><span>Sin cuenta tus picks se quedan en este navegador.</span><button class="btn" data-acct>Entrar</button></div>`:"";
-  box.innerHTML=`<div class="qmxj"><button id="qmxPrev" aria-label="Jornada anterior"${L[0]===j?" disabled":""}>‹</button>
+  box.innerHTML=`<div class="qmxj${cerrada?"":" abierta"}"><button id="qmxPrev" aria-label="Jornada anterior"${L[0]===j?" disabled":""}>‹</button>
       <div><b>${qmxNomJ(j)}</b><small>${cerrada?(todos&&fin?"Terminada":fin?`En juego · van ${fin} de ${J.p.length}`:"Cerrada · en juego"):`Cierra ${qmxHora(J.pr).toLowerCase()}`}</small></div>
       <div class="qmxc">${cab}</div><button id="qmxNext" aria-label="Jornada siguiente"${L[L.length-1]===j?" disabled":""}>›</button></div>
     ${!cerrada?`<div class="qmxtools"><span>L = gana el local · E = empate · V = gana la visita</span><button class="q5link" id="qmxCopia">Copiar a La Pizarra</button>${hechos?`<button class="q5link" id="qmxShare">📸 Compartir mis picks</button>`:""}</div>`:hechos?`<div class="qmxtools"><button class="q5link" id="qmxShare">📸 Compartir mis picks</button></div>`:""}
     ${cerrada&&!hechos?`<p class="note">No guardaste picks para esta jornada (ni en este navegador ni en tu cuenta). El borde verde marca el resultado real.</p>`:""}
     ${(qmxD().L?.sem||[]).length===8?`<button class="rjcard" data-qvgo="llave"><span>🏆</span><span><b>Llave de la Liguilla</b><small>${qmxD().L.pr>now?"Escoge quién pasa a semis, los finalistas y el campeón":"Mira cómo va tu llave"}</small></span><i>›</i></button>`:""}
-    ${!cerrada&&J.pr-now<7*86400?`<div class="pzcta" data-pzcta="${J.pr}" role="timer"></div><div class="pzprog"><span><i style="width:${Math.round(hechos/J.p.length*100)}%"></i></span><b>${hechos} de ${J.p.length} listos</b></div>`:""}
+    ${!cerrada&&J.pr-now<86400?`<div class="pzcta" data-pzcta="${J.pr}" role="timer"></div>`:""}
     <div class="qmxlist">${filas}</div>
     <div class="qmxdes"><div><b>Desempate: goles de la jornada</b><span>${cerrada?`Tu pronóstico: ${mios.g??"–"} · van ${goles} goles`:"¿Cuántos goles se meten en los partidos de la jornada?"}</span></div>
       <input id="qmxG" type="number" inputmode="numeric" min="0" max="60" value="${mios.g??""}"${cerrada?" disabled":""} aria-label="Goles de la jornada"></div>
@@ -7490,7 +7538,7 @@ function qmxRender(sinRed){
     ${cerrada&&abierta!=null&&abierta!==j?`<p class="note"><button class="q5link" data-qmxj="${abierta}">Ir a ${qmxNomJ(abierta).toLowerCase()}, que está abierta</button></p>`:""}
     ${cuenta}
     <p class="note">El % es la probabilidad según las casas de apuestas. 1 punto por acierto. Todos los picks se cierran con el primer partido de la jornada, como en el Progol.${+j>=18?" En la Liguilla escoges el resultado de cada partido (ida y vuelta) a los 90 minutos: no cuentan tiempos extra ni penales.":""}</p>`;
-  box.querySelectorAll("[data-pzcta]").forEach(pzCtaPinta);
+  box.querySelectorAll("[data-pzcta]").forEach(pzCtaPinta); rjEstPinta().catch(()=>{});
 }
 document.addEventListener("click",ev=>{
   const t=ev.target; if(!t.closest) return;
@@ -7782,6 +7830,59 @@ const RJ_COMO={
   smx:["Cada jornada escoges un equipo que gane.","Si gana, sigues; si empata o pierde, quedas fuera. No puedes repetir equipo y si no escoges, quedas fuera.","Se cierra con el primer partido de la jornada. Gana quien aguante más."],
   fan:["Armas un once: 1 portero, 4 defensas, 4 medios y 2 delanteros con 80 de presupuesto (máximo 3 del mismo equipo).","Tus jugadores suman por jugar, goles, asistencias y portería en cero; tu capitán vale doble. Tienes 2 cambios gratis por jornada.","Juegas contra todos en la General y mano a mano contra tus amigos en tus grupos."],
   q5:["Escoges 5 equipos de la NBA sin pasarte del presupuesto.","Cada victoria de tus equipos es un punto, toda la temporada.","Una vez al mes puedes cambiar un equipo."]};
+
+// ===== Molde de los juegos (30 nov 2026, lienzo "La Pizarra · Retas por dentro") =====
+// Cada juego: "‹ Retas", qué juego es (chiquito) + la ronda en grande, una tarjeta de estado (qué te falta, cuánto falta
+// para que cierre, en qué lugar vas) y las mismas pestañas: Jugar · Tabla · Grupo · Reglas. Las reglas (antes "¿Cómo se
+// juega?") y los avisos viven en la pestaña Reglas.
+const RJ_DET={
+  qmx:[["Puntos","1 por acierto (local, empate o visita a los 90 minutos)"],["Cierre","Toda la jornada cierra con el primer partido"],["Desempate","Quien se acerque más a los goles de la jornada"],["Liguilla","Ida y vuelta cuentan aparte; no cuentan tiempos extra ni penales. Además llenas tu Llave"],["Grupos","Crea uno o únete con un link; cada grupo tiene su tabla y su chat"]],
+  nflq:[["Puntos","1 por acierto; si queda justo en la línea, no suma"],["Cierre","Cada partido cierra cuando empieza"],["Modos","Con spread y sin spread llevan tablas aparte"],["Grupos","Crea uno o únete con un link; cada grupo tiene su tabla y su chat"]],
+  nflsv:[["Vidas","Una en la general; en tus grupos puede haber más"],["Empate","No te elimina"],["Cierre","Tu equipo cierra cuando empieza su partido"]],
+  smx:[["Empate","Te elimina (tiene que ganar)"],["Partido pospuesto","Sigues vivo"],["Cierre","Con el primer partido de la jornada"]],
+  fan:[["Presupuesto","80, máximo 3 jugadores del mismo equipo"],["Capitán","Sus puntos valen doble"],["Cambios","2 gratis por jornada"]],
+  q5:[["Presupuesto","210 entre tus 5 equipos"],["Puntos","1 por cada victoria de tus equipos, toda la temporada"],["Cambios","Uno al mes"]]};
+const RJ_AVISO={nflq:"Los picks de La Pizarra son predicciones con estadística, no una recomendación de apuesta. La Pizarra no se hace responsable de los resultados. Juega con responsabilidad.",
+  nflsv:"Los consejos de La Pizarra son predicciones con estadística, no una recomendación de apuesta. Juega con responsabilidad."};
+function rjRegHTML(k){ const P=RJ_COMO[k]||[], X=RJ_DET[k]||[];
+  return `<h3 class="rjh3">Cómo se juega</h3><ol class="rjpasos">${P.map((x,i)=>`<li><span>${i+1}</span><p>${x}</p></li>`).join("")}</ol>
+    ${X.length?`<dl class="rjdet">${X.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>`:""}
+    ${RJ_AVISO[k]?`<p class="rjaviso"><b>Aviso:</b> ${RJ_AVISO[k]}</p>`:""}<a class="rjterm" href="terminos.html">Términos y condiciones</a>`; }
+const rjDur=f=>{ f=Math.max(0,f); const d=Math.floor(f/86400), h=Math.floor(f%86400/3600), m=Math.max(1,Math.floor(f%3600/60)); return d?`${d}d ${h}h`:h?`${h}h ${m}m`:`${m} min`; };
+function rjEstDatos(k){ const now=Date.now()/1000, C=typeof vidaCierreDatos==="function"?vidaCierreDatos():[], st=typeof rtVoy==="function"?rtVoy():{};
+  if(k==="qmx"){ const x=C.find(c=>c.k===(QMX.vista==="llave"?"llave":"qmx")), j=qmxAbierta();
+    const tit=QMX.vista==="llave"?"La Llave":QMX.j!=null?qmxNomJ(QMX.j):j!=null?qmxNomJ(j):"Quiniela";
+    if(!x) return {tit,tono:"",l:["Próxima jornada","Todavía no abre"],r:null};
+    return {tit,tono:x.pend?"pend":"ok",l:[x.pend?"Te faltan":"Listo",x.pend?`${x.pend} de ${x.tot}`:`${x.tot} de ${x.tot}`],r:["Cierra en",rjDur(x.falta),qmxHora(x.pr).toLowerCase()],prog:x.hechos/x.tot,pie:"qmx"}; }
+  if(k==="nflq"){ const P=qnCache; if(qnMode==="surv"){ const v=st.nflsv||["",""], g=(P?.games||[]).find(g=>g.ko&&g.ko>Date.now());
+      return {tit:P?.label||"Survivor",tono:v[1]==="mal"?"mal":v[1]==="pend"?"pend":"vivo",l:[v[1]==="mal"?"Quedaste fuera":v[1]==="pend"?"Te falta":"Sigues vivo",v[1]==="pend"?"Escoge equipo":v[0].replace(/^Vivo · /,"")],r:g?["Siguiente partido",rjDur(g.ko/1000-now),qmxHora(g.ko/1000).toLowerCase()]:null}; }
+    if(!P?.games?.length) return {tit:P?.label||"Quiniela",tono:"",l:["Semana","Cargando"],r:null};
+    const W=(qnPicksAll()[D.season]||{})[P.week]||{}, n=Object.values(W).filter(v=>v[qnMode]).length, tot=P.games.length, abiertos=P.games.filter(g=>!g.lock), g=abiertos[0];
+    if(!abiertos.length) return {tit:P.label,tono:"",l:["Semana",n?`Escogiste ${n} de ${tot}`:"Ya se jugó"],r:null};
+    return {tit:P.label,tono:n<tot?"pend":"ok",l:[n<tot?"Llevas":"Listo",`${n} de ${tot}`],r:g?.ko?["Siguiente partido",rjDur(g.ko/1000-now),qmxHora(g.ko/1000).toLowerCase()]:null,prog:n/tot}; }
+  if(k==="smx"){ const v=st.smx||["",""], x=C.find(c=>c.k==="smx");
+    return {tit:x?.j||"Survivor",tono:v[1]==="mal"?"mal":v[1]==="pend"?"pend":v[1]==="ok"?"vivo":"",l:[v[1]==="mal"?"Quedaste fuera":v[1]==="pend"?"Te falta":v[1]==="ok"?"Sigues vivo":"Survivor",v[0].replace(/^Vivo · /,"")],r:x?["Cierra en",rjDur(x.falta),qmxHora(x.pr).toLowerCase()]:null}; }
+  if(k==="fan"){ const x=C.find(c=>c.k==="fan"), J=FAN.D&&typeof fanAbierta==="function"?FAN.D.j?.[fanAbierta()]:null;
+    return {kick:fanNom(),tit:J?.n||"Fantasy",tono:x?(x.pend||x.baja?"pend":"ok"):"",l:x?[x.pend?"Te falta":x.baja?"Ojo":"Listo",x.pend?"Arma tu once":x.baja?`${x.baja} de baja`:"Tu once está"]:["Tu once","Ármalo cuando quieras"],r:x?["Cierra en",rjDur(x.falta),qmxHora(x.pr).toLowerCase()]:null}; }
+  if(k==="q5"){ const v=st.q5||["",""]; let q=null; try{ q=Q5.lee(); }catch(e){}
+    return {tit:"Temporada NBA",tono:v[1]==="pend"?"pend":"ok",l:[v[1]==="pend"?"Te falta":"Listo",v[1]==="pend"?`${q?.eq?.length||0} de 5 equipos`:"5 de 5 equipos"],r:null,prog:(q?.eq?.length||0)/5}; }
+  return null; }
+async function rjEstPinta(){
+  const el=[...document.querySelectorAll("[data-rjest]")].find(e=>e.closest(".panel")?.offsetParent); if(!el) return; const k=el.dataset.rjest; let E=null; try{ E=rjEstDatos(k); }catch(e){ console.warn("rjEst",e); }
+  if(!E){ el.innerHTML=""; return; } const t=document.querySelector(`[data-rjtit="${k}"]`); if(t&&E.tit&&k!=="nflq") t.textContent=E.tit; const kk=document.querySelector(`[data-rjkick="${k}"]`); if(kk&&E.kick) kk.textContent=E.kick;
+  el.className=`rjest ${E.tono||""}`;
+  el.innerHTML=`<div class="rjer"><div><small>${hoyEsc(E.l[0])}</small><b>${hoyEsc(E.l[1])}</b></div>${E.r?`<div class="d"><small>${hoyEsc(E.r[0])}</small><b>${hoyEsc(E.r[1])}</b>${E.r[2]?`<span>${hoyEsc(E.r[2])}</span>`:""}</div>`:""}</div>
+    ${E.prog!=null&&E.tono==="pend"?`<div class="rjbar"><i style="width:${Math.round(E.prog*100)}%"></i></div>`:""}<div class="rjpie2" data-rjpie></div>`;
+  if(E.pie==="qmx"&&typeof acctOk==="function"&&acctOk()){ try{ const G=await qmxTablaGen(), yo=await q5Hash(ACCT.user.uid); if(!G?.t?.[yo]) return;
+      const tot=h=>Object.values(G.t[h].j||{}).reduce((s,v)=>s+(v[0]||0),0), L=Object.keys(G.t), mio=tot(yo), lug=1+L.filter(h=>tot(h)>mio).length;
+      const p=el.querySelector("[data-rjpie]"); if(p) p.innerHTML=`<span>Vas ${lug}º de ${L.length} en la general</span><span>${mio} ${mio===1?"punto":"puntos"}</span>`; }catch(e){} } }
+document.addEventListener("click",ev=>{ const t=ev.target; if(!t.closest) return; const b=t.closest("[data-rjreg]");
+  if(b){ ev.stopPropagation(); ev.preventDefault(); const pan=b.closest(".panel"), k=b.dataset.rjreg, box=pan.querySelector(`[data-rjregbox="${k}"]`);
+    pan.querySelectorAll(".qview [role=tab]").forEach(x=>x.setAttribute("aria-selected",String(x===b))); pan.classList.add("rjenreg"); box.hidden=false;
+    box.innerHTML=rjRegHTML(k==="nflq"&&qnMode==="surv"?"nflsv":k); pzTrack("rj_reglas",{k}); return; }
+  const tb=t.closest(".qview [role=tab]"); if(tb){ const pan=tb.closest(".panel"); if(pan?.classList.contains("rjenreg")){ pan.classList.remove("rjenreg"); pan.querySelectorAll("[data-rjregbox]").forEach(x=>x.hidden=true); if(tb.dataset.rjjugar) tb.setAttribute("aria-selected","true"); } }
+  setTimeout(()=>rjEstPinta().catch(()=>{}),60); },true);
+setInterval(()=>{ if(!document.hidden) rjEstPinta().catch(()=>{}); },30000);
 function rtVoy(){ const st={}; const now=Date.now()/1000;
   try{ if(D.qmx){ const j=qmxAbierta(); if(j!=null){ const m=qmxMios(j), n=qmxD().J[j].p.length, h=Object.keys(m.p||{}).length; st.qmx=[`${qmxNomJ(j)} · ${h} de ${n} picks`,h<n?"pend":"ok"]; } else st.qmx=["Esperando la próxima jornada",""]; } }catch(e){}
   try{ if(D.qmx){ const C=smxCamino(smxMio), js=smxJs(), j=js.find(j=>qmxD().J[j].pr>now);
@@ -7842,8 +7943,8 @@ function rtIr(k){ pzTrack("retas_ir",{k}); window.scrollTo(0,0);
   if(k==="fan"||k==="fanucl"||k==="fanmx"){ if(k!=="fan"&&typeof fanLigaPon==="function"){ const L=k==="fanmx"?"mx":"ucl"; if(FAN.L!==L){ FAN.L=L; try{ localStorage.setItem("pz_fan_liga",L); }catch(e){} Object.assign(FAN,{D:null,P:null,t:0,sel:null,eq:null,c:null,j:null,nube:0}); } }
     FAN.vista="once"; return showTab("fan"); }
   if(k==="q5"){ Q5.vista="jugar"; return showTab("nbaq5"); }
-  if(k==="cfbq"||k==="cfbll"){ CFB.v=k==="cfbq"?"quiniela":"playoff"; return navIr("ncaa"); }
-  if(k==="mock"){ CFB.dv="mock"; return navIr("nfldraft"); }
+  if(k==="cfbq"||k==="cfbll"){ CFB.v=k==="cfbq"?"quiniela":"playoff"; navIr("ncaa"); document.body.dataset.rjdesde="1"; return; }
+  if(k==="mock"){ CFB.dv="mock"; navIr("nfldraft"); document.body.dataset.rjdesde="1"; return; }
   if(k==="jd") return jdAbre();
   if(k==="rd"){ showSport("hoy"); setTimeout(()=>$("#hoyRd")?.scrollIntoView({block:"center"}),300); } }
 document.addEventListener("click",ev=>{ const t=ev.target; if(!t.closest) return; let b;
