@@ -10455,6 +10455,399 @@
     }
    ],
    "primera_vez": "2026-11-24T17:46+00:00"
+  },
+  "2026-13": {
+   "etiqueta": "Week 13",
+   "espn": {
+    "KC@LA": {
+     "L": 2.5,
+     "visto": "2026-12-01T19:18+00:00",
+     "mappings": [
+      {
+       "type": "BETTING_LINE",
+       "value": "-128"
+      },
+      {
+       "type": "BETTING_LINE",
+       "value": "109"
+      }
+     ],
+     "fecha": 1796346900000
+    },
+    "DET@ATL": {
+     "L": 5.5,
+     "visto": "2026-12-01T19:18+00:00",
+     "mappings": [
+      {
+       "type": "BETTING_LINE",
+       "value": "-254"
+      },
+      {
+       "type": "BETTING_LINE",
+       "value": "208"
+      }
+     ],
+     "fecha": 1796580000000
+    },
+    "JAX@CHI": {
+     "L": -3.5,
+     "visto": "2026-12-01T19:18+00:00",
+     "mappings": [
+      {
+       "type": "BETTING_LINE",
+       "value": "162"
+      },
+      {
+       "type": "BETTING_LINE",
+       "value": "-193"
+      }
+     ],
+     "fecha": 1796580000000
+    },
+    "CIN@CLE": {
+     "L": 6.5,
+     "visto": "2026-12-01T19:18+00:00",
+     "mappings": [
+      {
+       "type": "BETTING_LINE",
+       "value": "-353"
+      },
+      {
+       "type": "BETTING_LINE",
+       "value": "283"
+      }
+     ],
+     "fecha": 1796580000000
+    },
+    "WAS@TEN": {
+     "L": 5.5,
+     "visto": "2026-12-01T19:18+00:00",
+     "mappings": [
+      {
+       "type": "BETTING_LINE",
+       "value": "-261"
+      },
+      {
+       "type": "BETTING_LINE",
+       "value": "215"
+      }
+     ],
+     "fecha": 1796580000000
+    },
+    "GB@NO": {
+     "L": 6.5,
+     "visto": "2026-12-01T19:18+00:00",
+     "mappings": [
+      {
+       "type": "BETTING_LINE",
+       "value": "-414"
+      },
+      {
+       "type": "BETTING_LINE",
+       "value": "326"
+      }
+     ],
+     "fecha": 1796580000000
+    },
+    "MIA@DEN": {
+     "L": -14.5,
+     "visto": "2026-12-01T19:18+00:00",
+     "mappings": [
+      {
+       "type": "BETTING_LINE",
+       "value": "770"
+      },
+      {
+       "type": "BETTING_LINE",
+       "value": "-1260"
+      }
+     ],
+     "fecha": 1796591100000
+    },
+    "PHI@ARI": {
+     "L": 4.5,
+     "visto": "2026-12-01T19:18+00:00",
+     "mappings": [
+      {
+       "type": "BETTING_LINE",
+       "value": "-220"
+      },
+      {
+       "type": "BETTING_LINE",
+       "value": "183"
+      }
+     ],
+     "fecha": 1796591100000
+    },
+    "HOU@PIT": {
+     "L": 2.5,
+     "visto": "2026-12-01T19:18+00:00",
+     "mappings": [
+      {
+       "type": "BETTING_LINE",
+       "value": "-147"
+      },
+      {
+       "type": "BETTING_LINE",
+       "value": "126"
+      }
+     ],
+     "fecha": 1796606400000
+    },
+    "DAL@SEA": {
+     "L": -6.5,
+     "visto": "2026-12-01T19:18+00:00",
+     "mappings": [
+      {
+       "type": "BETTING_LINE",
+       "value": "248"
+      },
+      {
+       "type": "BETTING_LINE",
+       "value": "-306"
+      }
+     ],
+     "fecha": 1796692500000
+    },
+    "SF@NYG": {
+     "L": 5.5,
+     "visto": "2026-12-01T19:18+00:00",
+     "mappings": [
+      {
+       "type": "BETTING_LINE",
+       "value": "-297"
+      },
+      {
+       "type": "BETTING_LINE",
+       "value": "242"
+      }
+     ],
+     "fecha": 1796580000000
+    },
+    "LAC@TB": {
+     "L": -6.5,
+     "visto": "2026-12-01T19:18+00:00",
+     "mappings": [
+      {
+       "type": "BETTING_LINE",
+       "value": "304"
+      },
+      {
+       "type": "BETTING_LINE",
+       "value": "-383"
+      }
+     ],
+     "fecha": 1796580000000
+    },
+    "CAR@MIN": {
+     "L": -6.5,
+     "visto": "2026-12-01T19:18+00:00",
+     "mappings": [
+      {
+       "type": "BETTING_LINE",
+       "value": "235"
+      },
+      {
+       "type": "BETTING_LINE",
+       "value": "-288"
+      }
+     ],
+     "fecha": 1796592300000
+    },
+    "BUF@NE": {
+     "L": 9.5,
+     "visto": "2026-12-01T19:18+00:00",
+     "mappings": [
+      {
+       "type": "BETTING_LINE",
+       "value": "-503"
+      },
+      {
+       "type": "BETTING_LINE",
+       "value": "385"
+      }
+     ],
+     "fecha": 1796592300000
+    }
+   },
+   "casas": [
+    {
+     "cuando": "2026-12-01 13:18",
+     "motivo": "nueva",
+     "lineas": {
+      "KC@LA": {
+       "draftkings": 2.5,
+       "betus": 2.0,
+       "fanduel": 2.5,
+       "betonlineag": 2.0,
+       "lowvig": 2.0,
+       "betrivers": 2.5,
+       "mybookieag": 2.5,
+       "bovada": 2.5,
+       "betmgm": 2.0
+      },
+      "DET@ATL": {
+       "draftkings": 5.5,
+       "fanduel": 5.5,
+       "lowvig": 5.5,
+       "betonlineag": 5.5,
+       "betus": 5.5,
+       "betrivers": 5.5,
+       "mybookieag": 5.5,
+       "betmgm": 5.5,
+       "bovada": 5.5
+      },
+      "JAX@CHI": {
+       "draftkings": -3.5,
+       "fanduel": -3.5,
+       "lowvig": -3.5,
+       "betonlineag": -3.5,
+       "betus": -3.5,
+       "betrivers": -3.5,
+       "mybookieag": -3.5,
+       "betmgm": -3.5,
+       "bovada": -3.5
+      },
+      "CIN@CLE": {
+       "draftkings": 7.0,
+       "fanduel": 7.5,
+       "lowvig": 7.0,
+       "betonlineag": 7.0,
+       "betus": 7.0,
+       "betrivers": 7.0,
+       "mybookieag": 7.5,
+       "betmgm": 7.0,
+       "bovada": 7.0
+      },
+      "MIA@DEN": {
+       "draftkings": -14.5,
+       "fanduel": -15.5,
+       "lowvig": -15.0,
+       "betonlineag": -15.0,
+       "betus": -15.0,
+       "betrivers": -15.5,
+       "mybookieag": -15.0,
+       "betmgm": -15.0,
+       "bovada": -14.5
+      },
+      "GB@NO": {
+       "draftkings": 7.5,
+       "betus": 7.5,
+       "fanduel": 7.5,
+       "lowvig": 7.5,
+       "betonlineag": 7.5,
+       "betrivers": 7.5,
+       "mybookieag": 7.5,
+       "betmgm": 7.5,
+       "bovada": 7.5
+      },
+      "LAC@TB": {
+       "draftkings": -7.0,
+       "betus": -7.0,
+       "fanduel": -6.5,
+       "lowvig": -7.0,
+       "betonlineag": -7.0,
+       "betrivers": -7.0,
+       "mybookieag": -7.0,
+       "betmgm": -7.0,
+       "bovada": -7.0
+      },
+      "SF@NYG": {
+       "draftkings": 6.5,
+       "fanduel": 5.5,
+       "lowvig": 6.5,
+       "betonlineag": 6.5,
+       "betus": 6.5,
+       "betrivers": 6.5,
+       "mybookieag": 6.5,
+       "betmgm": 6.5,
+       "bovada": 6.5
+      },
+      "WAS@TEN": {
+       "draftkings": 5.5,
+       "betus": 5.5,
+       "fanduel": 5.5,
+       "lowvig": 5.5,
+       "betonlineag": 5.5,
+       "betrivers": 6.0,
+       "mybookieag": 5.5,
+       "betmgm": 5.5,
+       "bovada": 5.0
+      },
+      "PHI@ARI": {
+       "draftkings": 4.5,
+       "betus": 4.5,
+       "fanduel": 4.5,
+       "betonlineag": 4.5,
+       "lowvig": 4.5,
+       "betrivers": 4.0,
+       "mybookieag": 4.5,
+       "betmgm": 4.5,
+       "bovada": 4.5
+      },
+      "BUF@NE": {
+       "draftkings": 9.5,
+       "fanduel": 9.5,
+       "betonlineag": 9.5,
+       "betus": 10.0,
+       "lowvig": 9.5,
+       "betrivers": 10.0,
+       "mybookieag": 10.0,
+       "betmgm": 9.5,
+       "bovada": 9.5
+      },
+      "CAR@MIN": {
+       "draftkings": -6.5,
+       "betus": -6.5,
+       "fanduel": -6.5,
+       "betonlineag": -6.5,
+       "lowvig": -6.5,
+       "betrivers": -6.5,
+       "mybookieag": -6.5,
+       "betmgm": -6.5,
+       "bovada": -6.5
+      },
+      "HOU@PIT": {
+       "draftkings": 2.5,
+       "fanduel": 3.0,
+       "betus": 3.0,
+       "lowvig": 3.0,
+       "betonlineag": 3.0,
+       "betrivers": 3.0,
+       "betmgm": 2.5,
+       "bovada": 3.0
+      },
+      "DAL@SEA": {
+       "draftkings": -6.5,
+       "fanduel": -6.5,
+       "betus": -6.5,
+       "lowvig": -6.5,
+       "betonlineag": -6.5,
+       "betrivers": -6.5,
+       "mybookieag": -6.5,
+       "betmgm": -6.5,
+       "bovada": -6.5
+      }
+     },
+     "espn": {
+      "KC@LA": 2.5,
+      "DET@ATL": 5.5,
+      "JAX@CHI": -3.5,
+      "CIN@CLE": 6.5,
+      "WAS@TEN": 5.5,
+      "GB@NO": 6.5,
+      "MIA@DEN": -14.5,
+      "PHI@ARI": 4.5,
+      "HOU@PIT": 2.5,
+      "DAL@SEA": -6.5,
+      "SF@NYG": 5.5,
+      "LAC@TB": -6.5,
+      "CAR@MIN": -6.5,
+      "BUF@NE": 9.5
+     }
+    }
+   ],
+   "primera_vez": "2026-12-01T19:18+00:00"
   }
  }
 }
