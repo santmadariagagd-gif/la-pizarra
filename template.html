@@ -1230,26 +1230,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .q5save:disabled{background:var(--surface);color:var(--muted);cursor:default}
 .fanres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:640px;margin:0 0 10px}
 .fanres>div{padding:10px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}.fanres b{display:block;font:700 24px/1.1 var(--display)}.fanres b.y{color:var(--mark)}.fanres span{font-size:12px;color:var(--muted)}
-.fancancha{max-width:640px;padding:14px 4px;border-radius:16px;background:#24493A;border:1px solid #3A6A55;display:flex;flex-direction:column;gap:14px}
-.fanfila{display:flex;justify-content:center;gap:4px;flex-wrap:nowrap}
-.fanj{width:80px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--ink);padding:0;cursor:pointer;font:inherit}
-.fanf{position:relative;width:40px;height:40px;border-radius:20px;background:#ECEFE7;border:2px solid #ECEFE7;display:inline-flex;align-items:center;justify-content:center;font:700 12px var(--display);color:#1d2a26;flex:none}
-.fanf img{width:28px;height:28px;object-fit:contain}
-.fanj.cap .fanf{border-color:var(--mark);box-shadow:0 0 0 2px var(--mark)}
-.fanf i{position:absolute;top:-6px;right:-8px;width:20px;height:20px;border-radius:10px;background:var(--mark);color:#1d2a26;font:700 12px/20px var(--display);font-style:normal;text-align:center}
-.fanj b{max-width:78px;padding:2px 5px;border-radius:6px;background:#1F332D;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fanj small{font-size:11px;color:#C9D6CF}
-.fanj.vac .fanf{background:transparent;border:2px dashed #9FC3B2;color:#ECEFE7;font-size:20px}.fanj.vac b{background:transparent;color:#C9D6CF}
 .fanmenu{max-width:640px;margin:10px 0 0;padding:12px 14px;border-radius:14px;background:var(--surface);border:1px solid var(--mark);display:flex;flex-direction:column;gap:4px}
 .fanmenu span{font-size:13px;color:var(--muted)}.fanmenu div{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
-.fanpick{max-width:640px;margin:10px 0 0;padding:12px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
-.fanpickh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.fanpick input{width:100%;box-sizing:border-box;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:400 16px var(--body,inherit)}
-.fanlist{display:flex;flex-direction:column;gap:6px;max-height:420px;overflow-y:auto}
-.fanlist button{display:grid;grid-template-columns:34px minmax(0,1fr) 40px 34px;gap:8px;align-items:center;min-height:52px;padding:4px 10px 4px 6px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
-.fanlist button.no{opacity:.4;cursor:default}.fanlist .fanf{width:30px;height:30px}.fanlist .fanf img{width:22px;height:22px}
-.fanlist span{min-width:0;display:flex;flex-direction:column}.fanlist span b{font:600 16px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fanlist small{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fanlist>button>b{font:700 17px var(--display);text-align:right}.fanlist>button>b.y{color:var(--mark)}
 .fanreglas{max-width:640px;margin-top:14px;padding:10px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);font-size:13px;color:var(--muted);line-height:1.5}.fanreglas summary{cursor:pointer;color:var(--ink);font:700 16px var(--display)}
 /* Fichas de equipos y jugadores (27 oct 2026) */
 [data-eqf],[data-jgf]{cursor:pointer}td .nm[data-eqf]:hover,td .nm[data-jgf]:hover,.deq b[data-eqf]:hover{text-decoration:underline;text-decoration-color:var(--mark);text-underline-offset:3px}
@@ -1409,7 +1391,6 @@ nav.tabs button .depch{vertical-align:-2px;margin-left:2px;transition:transform 
 .fanmarcd{max-width:640px;margin:0 0 10px}.fanmarcd summary{cursor:pointer;color:var(--muted);font-size:13px;margin-bottom:6px}
 .fanmarc{max-width:640px;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.fanmarc span{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:10px;background:var(--surface);border:1px solid var(--line);font:600 14px var(--display)}.fanmarc span.v{border-color:var(--mark)}.fanmarc small{color:var(--muted);font:400 11px var(--body)}
 .fanvs{max-width:640px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}.fanvs span:last-child{text-align:right}.fanvs b{font:700 18px var(--display);color:var(--mark)}
-@media (max-width:400px){.fanj{width:70px}.fanj b{max-width:68px;font-size:11px}}
 .q5top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:14px;border-radius:14px;background:var(--surface);border:1px solid var(--mark);margin:0 0 12px;max-width:640px}
 .q5top b{display:block;font:700 34px/1 var(--display)}.q5top b.y{color:var(--mark)}.q5top span{font-size:12px;color:var(--muted)}
 .q5mis{display:flex;flex-direction:column;gap:8px;max-width:640px}
@@ -2509,6 +2490,85 @@ h2{font:400 36px/.98 var(--tab);text-transform:uppercase;letter-spacing:.01em}
 #survmx .fanreglas{display:none}
 
 .rjdesde{display:none}body[data-rjdesde] .rjdesde{display:flex}
+/* Fantasy de futbol (30 nov 2026): cancha con playeras, presupuesto en barras, hoja para escoger y formación libre */
+.fanbud{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;max-width:640px;margin:0 0 6px}
+.fanbud>div{padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line);min-width:0}
+.fanbudh{display:flex;justify-content:space-between;gap:6px;font-size:12.5px;color:var(--muted)}
+.fanbud b{display:block;font:400 26px/1.1 var(--tab);letter-spacing:.01em}.fanbud b.y{color:var(--mark)}.fanbud b.mal{color:#F29C8C}.fanbud b small{font:500 14px var(--body,inherit);color:var(--muted)}
+.fanbar{height:6px;border-radius:3px;background:#3A554C;margin-top:5px;overflow:hidden}.fanbar i{display:block;height:100%;border-radius:3px;background:var(--mark);transition:width .4s}.fanbar.mal i{background:#F29C8C}
+.fandots{display:flex;gap:3px;margin-top:7px}.fandots i{flex:1;height:6px;border-radius:3px;background:#3A554C;transition:background .3s}.fandots i.on{background:#8FD6A6}
+.fancam{margin:4px 0 10px!important;font-size:13px}
+.fancancha{position:relative;max-width:640px;min-height:500px;padding:34px 4px 14px;box-sizing:border-box;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;justify-content:space-around;gap:6px;
+  background:repeating-linear-gradient(180deg,#2F6B47 0 52px,#2A6141 52px 104px)}
+.fanlin{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fanform{position:absolute;top:12px;left:14px;z-index:1;padding:2px 9px;border-radius:8px;background:rgba(21,36,31,.7);font:400 15px/1.4 var(--tab);letter-spacing:.04em;color:var(--ink)}
+.fanfila{position:relative;display:flex;justify-content:space-evenly;gap:2px}
+.fanj{position:relative;flex:0 1 74px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:var(--ink);padding:0;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
+.fanf{position:relative;width:48px;height:44px;flex:none;display:block}
+.fanpl{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+.fanesc{position:absolute;left:50%;top:52%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#F4F6F0;display:flex;align-items:center;justify-content:center;font:700 7px var(--body,inherit);color:#15241F;overflow:hidden}
+.fanesc img{width:17px;height:17px;object-fit:contain}
+.fanf i{position:absolute;top:-5px;right:-7px;width:21px;height:21px;border-radius:50%;background:#15241F;color:var(--mark);border:2px solid var(--mark);font:400 12px/17px var(--tab);font-style:normal;text-align:center;box-sizing:border-box}
+.fanf em{position:absolute;top:-5px;left:-6px;width:18px;height:18px;border-radius:50%;background:#F29C8C;color:#15241F;font:800 12px/18px var(--body,inherit);font-style:normal;text-align:center}
+.fanmas{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 20px var(--body,inherit);color:var(--ink)}
+.fanj b{max-width:100%;box-sizing:border-box;padding:2px 6px;border-radius:6px;background:#15241F;font:700 12.5px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fanj small{font-size:11.5px;color:#DDE6DF;text-shadow:0 1px 2px rgba(0,0,0,.6)}.fanj small.p{padding:0 6px;border-radius:6px;background:var(--mark);color:#15241F;font-weight:700;text-shadow:none}
+.fanj.vac b{background:rgba(21,36,31,.55);color:#DDE6DF}
+.fanj.sel .fanpl{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 6px var(--mark))}.fanj.sel b{background:var(--mark);color:#15241F}
+.fanj:focus-visible{outline:2px solid var(--mark);outline-offset:3px;border-radius:8px}
+.fanhint{text-align:center;max-width:640px;font-size:13px}
+.fansave{display:block;width:100%;max-width:640px;min-height:52px;margin:4px 0 6px;border-radius:16px;border:0;background:var(--mark);color:#15241F;font:400 20px var(--tab);text-transform:uppercase;letter-spacing:.02em;cursor:pointer}
+.fansave:disabled{background:var(--surface);color:var(--muted);cursor:default}
+.fanok{color:#8FD6A6!important;margin:0 0 6px!important}
+.fanmenu{margin-top:10px!important}
+.fansheet{position:fixed;inset:0;z-index:60;background:rgba(10,20,16,.6);animation:pzfade .2s ease-out}
+.fanpick{position:fixed;left:0;right:0;bottom:0;top:max(64px,9vh);z-index:61;max-width:640px;margin:0 auto;padding:8px 16px 0;box-sizing:border-box;border-radius:24px 24px 0 0;background:var(--bg);border:1px solid var(--line);border-bottom:0;display:flex;flex-direction:column;gap:10px;box-shadow:0 -10px 30px rgba(0,0,0,.35);animation:fansube .25s cubic-bezier(.2,.9,.3,1)}
+@keyframes fansube{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes pzfade{from{opacity:0}to{opacity:1}}
+.fangrip{align-self:center;width:44px;height:5px;border-radius:3px;background:#4B6A5F}
+.fanpickh{display:grid;grid-template-columns:1fr auto 40px;gap:10px;align-items:start}
+.fanpickh small{display:block;font:600 12px var(--body,inherit);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.fanpickh h3{margin:0;font:400 32px/1 var(--tab);text-transform:uppercase}
+.fanqued{text-align:right}.fanqued small{letter-spacing:0;text-transform:none;font-size:12.5px}.fanqued b{font:400 26px/1 var(--tab);color:var(--mark)}
+.fanx{width:40px;height:40px;border-radius:20px;border:1px solid var(--line);background:none;color:var(--ink);font:400 24px/1 var(--body,inherit);cursor:pointer}
+.fanposs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.fanposs button{min-height:38px;border:0;background:none;color:var(--ink);font:400 15px var(--tab);letter-spacing:.04em;cursor:pointer}
+.fanposs button[aria-pressed="true"]{background:var(--ink);color:#15241F}.fanposs button:disabled{color:#5E7A70;cursor:default}
+.fanpick input{width:100%;box-sizing:border-box;min-height:46px;padding:0 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:500 16px var(--body,inherit)}
+.fanords{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:none}.fanords::-webkit-scrollbar{display:none}
+.fanords button{flex:none;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:none;color:var(--ink);font:600 13px var(--body,inherit);cursor:pointer}
+.fanords button[aria-pressed="true"]{background:var(--ink);color:#15241F;border-color:var(--ink)}
+.fanlist{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding-bottom:4px}
+.fanlist>button{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:72px;padding:10px 12px;border-radius:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;cursor:pointer;font:inherit;flex:none}
+.fanlist>button.no{background:transparent;color:#7E9A90;cursor:default}.fanlist>button[data-ya]{border:2px solid var(--mark);color:var(--ink)}
+.fanfoto{position:relative;width:52px;height:52px;border-radius:50%;background:#34524A;display:flex;align-items:center;justify-content:center;font:700 16px var(--body,inherit)}
+.fanfoto>img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover;background:#34524A}
+.fanfoto .fanesc{left:auto;top:auto;right:-4px;bottom:-4px;margin:0;width:22px;height:22px;border:2px solid var(--surface)}.fanfoto .fanesc img{width:15px;height:15px}
+.fanq{min-width:0;display:flex;flex-direction:column;gap:1px}.fanq b{font:700 18px var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fanq small{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fanq small.y{color:var(--mark);font-weight:700}
+.fanlist>button.no .fanq small{color:inherit}
+.fanf5{display:flex;gap:3px;align-items:flex-end;height:16px;margin-top:3px}.fanf5 i{width:12px;border-radius:2px;background:#3A554C}.fanf5 i.m{background:#5E8A76}.fanf5 i.b{background:#8FD6A6}
+.fanpr{text-align:right;display:flex;flex-direction:column;align-items:flex-end}.fanpr b{font:400 24px/1 var(--tab)}.fanpr small{font-size:11px;color:var(--muted)}
+.fanpr em{margin-top:4px;padding:2px 8px;border-radius:8px;background:var(--mark);color:#15241F;font:700 12.5px var(--body,inherit);font-style:normal}
+.fanlist>button.no .fanpr em{background:none;border:1px solid var(--line);color:inherit}
+body:has(.fanpick){overflow:hidden}
+.fanjnav{border-color:var(--line)!important}
+.fantot{max-width:640px;margin:0 0 12px;padding:16px;border-radius:20px;background:var(--surface);border:1px solid #4B6A5F;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.fantot small{display:block;font:700 12px var(--body,inherit);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.fantot>div>b{font:400 60px/1 var(--tab);color:var(--mark)}.fantot>div>span{font-size:14px}
+.fantotr{text-align:right;display:flex;flex-direction:column;gap:6px;font-size:13.5px}.fantotr b{font:400 22px var(--tab)}
+.fantotr small{letter-spacing:0;text-transform:none;font-weight:600;font-size:12.5px}.fantotr small.good{color:#8FD6A6}.fantotr small.bad{color:#F29C8C}
+.fanh3{margin:16px 0 6px;font:400 20px var(--tab);text-transform:uppercase;letter-spacing:.02em}
+.fanbars{max-width:640px;display:flex;flex-direction:column;gap:4px}
+.fanbr{display:grid;grid-template-columns:34px minmax(0,1fr) minmax(60px,110px) 34px;gap:10px;align-items:center;min-height:48px}
+.fanbr .fanf{width:30px;height:28px}.fanbr .fanq b{font-size:16px}.fanbr .fanq b em{font:700 11px var(--body,inherit);font-style:normal;color:#15241F;background:var(--mark);border-radius:5px;padding:1px 5px;vertical-align:2px}
+.fanbr .fanq small.bad{color:#F29C8C}
+.fanbt{height:10px;border-radius:5px;background:#3A554C;overflow:hidden}.fanbt i{display:block;height:100%;border-radius:5px;background:var(--mark)}.fanbt i.good{background:#8FD6A6}.fanbt i.bad{background:#F29C8C}
+.fanbr>b{text-align:right;font:400 20px var(--tab)}
+.fanmvp{max-width:640px;margin:14px 0 4px;padding:12px 14px;border-radius:16px;border:1px dashed #4B6A5F;font-size:14px;line-height:1.4}.fanmvp b{display:block;font:700 16px var(--display);color:var(--mark)}
+@media (max-width:380px){.fanj{flex-basis:66px}.fanf{width:42px;height:39px}.fanj b{font-size:11.5px;padding:2px 4px}.fancancha{min-height:470px}}
+@media (prefers-reduced-motion:reduce){.fanpick,.fansheet{animation:none}}
+@media (max-width:480px){.qview:has(>button:nth-child(5)):not(:has(>button:nth-child(6))){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}.qview:has(>button:nth-child(5)):not(:has(>button:nth-child(6)))>button{font-size:15px;padding:10px 0;text-align:center}}   /* 30 nov 2026: 5 pestañas sin cortarse */
 </style>
 <script>
 // Google Analytics 4. build_site.py cambia __GA_ID__ por el ID de google_analytics.txt (G-XXXXXXX);
@@ -2740,7 +2800,7 @@ if(/^G-[A-Z0-9]+$/.test(window.PZ_GA)){
   <div class="rjtop"><button class="rjback" data-rjback="1">‹ Retas</button></div>
   <header class="rjcab"><div><small data-rjkick="fan">Fantasy</small><h2 id="fanTit" data-rjtit="fan">Fantasy Champions</h2></div><div class="fanliga" id="fanLiga" role="group" aria-label="Torneo del fantasy"><button data-fl="ucl" aria-pressed="true">Champions</button><button data-fl="mx" aria-pressed="false">Liga MX</button></div></header>
   <div class="rjest" data-rjest="fan"></div>
-  <div class="qview" id="fanView" role="tablist"><button role="tab" aria-selected="true" data-fv="once">Jugar</button><button role="tab" aria-selected="false" data-fv="puntos">Puntos</button><button role="tab" aria-selected="false" data-fv="tabla">Tabla</button><button role="tab" aria-selected="false" data-fv="chat">Grupo</button><button role="tab" aria-selected="false" data-rjreg="fan">Reglas</button></div>
+  <div class="qview" id="fanView" role="tablist"><button role="tab" aria-selected="true" data-fv="once">Once</button><button role="tab" aria-selected="false" data-fv="puntos">Puntos</button><button role="tab" aria-selected="false" data-fv="tabla">Tabla</button><button role="tab" aria-selected="false" data-fv="chat">Grupo</button><button role="tab" aria-selected="false" data-rjreg="fan">Reglas</button></div>
   <div class="rjreg" data-rjregbox="fan" hidden></div>
   <div id="fanBody"></div>
 </section>
@@ -7828,7 +7888,7 @@ const RJ_COMO={
   nflsv:["Cada semana escoges un equipo de la NFL que gane.","Si gana, sigues; si pierde, quedas fuera (en tus grupos puede haber más vidas). Un empate no te elimina.","No puedes repetir equipo en toda la temporada."],
   qmx:["Cada jornada escoges local (L), empate (E) o visita (V) en cada partido.","Se cierra cuando empieza el primer partido de la jornada. 1 punto por acierto; desempata quien se acerque más a los goles de la jornada.","En la Liguilla también llenas tu llave: quién pasa, los finalistas y el campeón."],
   smx:["Cada jornada escoges un equipo que gane.","Si gana, sigues; si empata o pierde, quedas fuera. No puedes repetir equipo y si no escoges, quedas fuera.","Se cierra con el primer partido de la jornada. Gana quien aguante más."],
-  fan:["Armas un once: 1 portero, 4 defensas, 4 medios y 2 delanteros con 80 de presupuesto (máximo 3 del mismo equipo).","Tus jugadores suman por jugar, goles, asistencias y portería en cero; tu capitán vale doble. Tienes 2 cambios gratis por jornada.","Juegas contra todos en la General y mano a mano contra tus amigos en tus grupos."],
+  fan:["Armas un once con 80 de presupuesto: 1 portero, de 3 a 5 defensas, de 2 a 5 medios y de 1 a 4 delanteros (máximo 3 del mismo equipo). La formación se arma sola: 4-4-2, 4-3-3, 3-5-2, 5-4-1…","Tus jugadores suman por jugar, goles, asistencias y portería en cero; tu capitán vale doble. Tienes 2 cambios gratis por jornada.","Juegas contra todos en la General y mano a mano contra tus amigos en tus grupos."],
   q5:["Escoges 5 equipos de la NBA sin pasarte del presupuesto.","Cada victoria de tus equipos es un punto, toda la temporada.","Una vez al mes puedes cambiar un equipo."]};
 
 // ===== Molde de los juegos (30 nov 2026, lienzo "La Pizarra · Retas por dentro") =====
@@ -7840,7 +7900,7 @@ const RJ_DET={
   nflq:[["Puntos","1 por acierto; si queda justo en la línea, no suma"],["Cierre","Cada partido cierra cuando empieza"],["Modos","Con spread y sin spread llevan tablas aparte"],["Grupos","Crea uno o únete con un link; cada grupo tiene su tabla y su chat"]],
   nflsv:[["Vidas","Una en la general; en tus grupos puede haber más"],["Empate","No te elimina"],["Cierre","Tu equipo cierra cuando empieza su partido"]],
   smx:[["Empate","Te elimina (tiene que ganar)"],["Partido pospuesto","Sigues vivo"],["Cierre","Con el primer partido de la jornada"]],
-  fan:[["Presupuesto","80, máximo 3 jugadores del mismo equipo"],["Capitán","Sus puntos valen doble"],["Cambios","2 gratis por jornada"]],
+  fan:[["Presupuesto","80, máximo 3 jugadores del mismo equipo"],["Formación","Libre: 1 portero, 3-5 defensas, 2-5 medios, 1-4 delanteros"],["Capitán","Sus puntos valen doble"],["Cambios","2 gratis por jornada"]],
   q5:[["Presupuesto","210 entre tus 5 equipos"],["Puntos","1 por cada victoria de tus equipos, toda la temporada"],["Cambios","Uno al mes"]]};
 const RJ_AVISO={nflq:"Los picks de La Pizarra son predicciones con estadística, no una recomendación de apuesta. La Pizarra no se hace responsable de los resultados. Juega con responsabilidad.",
   nflsv:"Los consejos de La Pizarra son predicciones con estadística, no una recomendación de apuesta. Juega con responsabilidad."};
@@ -8056,7 +8116,9 @@ function qmxRepinta(){ QMX.cache={}; if(!$("#qmx").classList.contains("hidden"))
 // y tabla general con hash del uid). Tu once: fan_ucl/{s}-{jornada}_{uid} en Firebase (+ pz_fan en el navegador); si no guardas
 // once para una jornada, cuenta el último que guardaste. Grupos: grupos/{g} con modos ["fan"], lista en tu cuenta (fang / pz_fang).
 const FAN={vivo:{},D:null,P:null,t:0,vista:"once",sel:null,pos:"F",q:"",eq:null,c:null,j:null,tab:null,join:null,K:"pz_fan",GK:"pz_fang",hash:null};
-const FAN_FORM={F:2,M:4,D:4,G:1}, FAN_PRESUP=80, FAN_POSN={G:"POR",D:"DEF",M:"MED",F:"DEL"}, FAN_POSL={G:"Portero",D:"Defensa",M:"Medio",F:"Delantero"};
+// Formación libre (30 nov 2026, como el de la Premier): 1 portero, 3 a 5 defensas, 2 a 5 medios y 1 a 4 delanteros; la formación sale sola
+const FAN_MIN={G:1,D:3,M:2,F:1}, FAN_MAX={G:1,D:5,M:5,F:4}, FAN_DEF={G:1,D:4,M:4,F:2}, FAN_POSP={G:"portero",D:"defensas",M:"medios",F:"delanteros"};
+const FAN_PRESUP=80, FAN_POSN={G:"POR",D:"DEF",M:"MED",F:"DEL"}, FAN_POSL={G:"Portero",D:"Defensa",M:"Medio",F:"Delantero"};
 const fanLs=()=>{try{return JSON.parse(localStorage.getItem(FAN.K)||"{}")||{};}catch(e){return {};}};
 const fanLsSet=o=>{try{localStorage.setItem(FAN.K,JSON.stringify(o));}catch(e){}};
 const fanIds=()=>{try{return (JSON.parse(localStorage.getItem(FAN.GK)||"[]")||[]).filter(x=>typeof x==="string");}catch(e){return [];}};
@@ -8112,20 +8174,39 @@ function fanBase(k){ const ks=fanJ(), i=ks.indexOf(k); const L=fanLs(), Lo=FAN.h
 function fanCambios(k){ const b=fanBase(k); if(!b) return {n:0,extra:0,primera:true}; const n=FAN.eq.filter(id=>!b.eq.includes(id)).length; return {n,extra:Math.max(0,n-2)}; }
 function fanValida(E){ const cnt={}; for(const id of E){ const t=fanJug(id)?.tid; cnt[t]=(cnt[t]||0)+1; }
   const porPos=p=>E.filter(id=>fanJug(id)?.pos===p).length;
-  if(E.length!==11) return `Te faltan ${11-E.length} jugadores`;
-  for(const p of "GDMF") if(porPos(p)!==FAN_FORM[p]) return "Revisa la formación (1-4-4-2)";
+  if(E.length!==11) return 11-E.length===1?"Te falta 1 jugador":`Te faltan ${11-E.length} jugadores`;
+  for(const p of "GDMF"){ const n=porPos(p); if(n<FAN_MIN[p]||n>FAN_MAX[p]) return p==="G"?"Necesitas 1 portero":`Necesitas de ${FAN_MIN[p]} a ${FAN_MAX[p]} ${FAN_POSP[p]}`; }
   if(fanGasto(E)>FAN_PRESUP+1e-9) return `Te pasas del presupuesto por ${(fanGasto(E)-FAN_PRESUP).toFixed(1)}`;
   if(Object.values(cnt).some(n=>n>3)) return "Máximo 3 jugadores del mismo equipo";
   return "";
 }
 const fanEsc=s=>hoyEsc(s);
-function fanChip(id,{cap=false,pts=null,mas=0,gira=false}={}){ const J=fanJug(id); if(!J) return "";
-  const E=fanEq(J.tid);
-  return `<button class="fanj${cap?" cap":""}${mas>0?" pzbrilla":""}" data-fanj="${id}">${mas>0?`<span class="pzflota">+${mas}</span>`:""}<span class="fanf${gira?" pzgira":""}">${E[2]?`<img src="${E[2]}" alt="${fanEsc(E[1])}" loading="lazy" onerror="this.replaceWith(this.alt)">`:fanEsc(E[1])}${cap?`<i>C</i>`:""}</span><b>${fanEsc(J.n.split(" ").slice(-1)[0])}</b><small>${pts!=null?`${pts} pts`:J.p.toFixed(1)}${FAN.D.baja?.[id]&&pts==null?` · <span class="fanbaja">baja</span>`:""}</small></button>`; }
+const fanCuenta=E=>{ const c={G:0,D:0,M:0,F:0}; for(const id of E){ const p=fanJug(id)?.pos; if(p in c) c[p]++; } return c; };
+// ¿cabe un jugador más de esta posición sin que la formación deje de poder completarse?
+function fanPuede(p,E){ const c=fanCuenta(E); if(E.length>=11||c[p]>=FAN_MAX[p]) return false; c[p]++;
+  return "GDMF".split("").reduce((s,q)=>s+Math.max(0,FAN_MIN[q]-c[q]),0)<=10-E.length; }
+// lugares de cada línea: los que ya tienes + huecos para llegar a 11 (primero los mínimos, luego donde quitaste a alguien, luego el 4-4-2)
+function fanForma(E){ const c=fanCuenta(E), t={...c}; let R=11-E.length;
+  const sube=(p,lim)=>{ while(R>0&&t[p]<lim){ t[p]++; R--; } };
+  for(const p of "GDMF") sube(p,FAN_MIN[p]);
+  if(FAN.hueco&&FAN_MAX[FAN.hueco]) sube(FAN.hueco,Math.min(FAN_MAX[FAN.hueco],t[FAN.hueco]+1));
+  for(const p of "DMF") sube(p,FAN_DEF[p]);
+  for(const p of "MDF") sube(p,FAN_MAX[p]);
+  return {c,t,txt:`${t.D}-${t.M}-${t.F}`}; }
+function fanColor(tid){ let c=null; try{ c=PZ_COL[tid]; }catch(e){} return c?c[0]:"#C9D6CF"; }
+const FAN_PLAY="M14 2 L4 8 L0 18 L8 22 L10 18 L10 42 L38 42 L38 18 L40 22 L48 18 L44 8 L34 2 Q24 8 14 2 Z";
+const fanPlayera=(col,vac)=>`<svg class="fanpl" viewBox="-1 -1 50 46" aria-hidden="true"><path d="${FAN_PLAY}" ${vac?'fill="none" stroke="#ECEFE7" stroke-width="1.6" stroke-dasharray="4 3"':`fill="${col}" stroke="#15241F" stroke-width="1.5"`}/></svg>`;
+function fanChip(id,{cap=false,pts=null,mas=0,gira=false,sel=false,edit=false}={}){ const J=fanJug(id); if(!J) return "";
+  const E=fanEq(J.tid), baja=edit&&FAN.D.baja?.[id];
+  return `<button class="fanj${cap?" cap":""}${sel?" sel":""}${mas>0?" pzbrilla":""}" data-fanj="${id}" aria-label="${fanEsc(J.n)}, ${FAN_POSL[J.pos]}${cap?", capitán":""}">${mas>0?`<span class="pzflota">+${mas}</span>`:""}<span class="fanf${gira?" pzgira":""}">${fanPlayera(fanColor(J.tid))}${E[2]?`<span class="fanesc"><img src="${E[2]}" alt="" loading="lazy" onerror="this.parentNode.textContent='${fanEsc(E[1]).slice(0,3)}'"></span>`:`<span class="fanesc">${fanEsc(E[1]).slice(0,3)}</span>`}${cap?`<i>C</i>`:""}${baja?`<em title="Baja">!</em>`:""}</span><b>${fanEsc(J.n.split(" ").slice(-1)[0])}</b><small${pts!=null?' class="p"':""}>${pts!=null?`${pts} pts`:J.p.toFixed(1)}</small></button>`; }
 function fanCancha(E,opts={}){
-  const filas=["F","M","D","G"].map(p=>{ const ids=E.filter(id=>fanJug(id)?.pos===p), huecos=FAN_FORM[p]-ids.length;
-    return `<div class="fanfila">${ids.map(id=>fanChip(id,{cap:opts.c===id,pts:opts.pts?opts.pts(id):null,mas:opts.mas?opts.mas(id):0,gira:opts.gira===id})).join("")}${opts.edit?Array.from({length:Math.max(0,huecos)},()=>`<button class="fanj vac" data-fanv="${p}"><span class="fanf">+</span><b>${FAN_POSN[p]}</b><small>libre</small></button>`).join(""):""}</div>`; }).join("");
-  return `<div class="fancancha">${filas}</div>`;
+  const F=fanForma(E);
+  const filas=["F","M","D","G"].map(p=>{ const ids=E.filter(id=>fanJug(id)?.pos===p), huecos=opts.edit?Math.max(0,F.t[p]-ids.length):0;
+    if(!ids.length&&!huecos) return "";
+    return `<div class="fanfila">${ids.map(id=>fanChip(id,{cap:opts.c===id,sel:opts.sel===id,edit:opts.edit,pts:opts.pts?opts.pts(id):null,mas:opts.mas?opts.mas(id):0,gira:opts.gira===id})).join("")}${Array.from({length:huecos},()=>`<button class="fanj vac" data-fanv="${p}" aria-label="Escoger ${FAN_POSL[p].toLowerCase()}"><span class="fanf">${fanPlayera("",1)}<span class="fanmas">+</span></span><b>${FAN_POSN[p]}</b></button>`).join("")}</div>`; }).join("");
+  const c=F.c, lleno=E.length===11;
+  return `<div class="fancancha" aria-label="Tu once en la cancha"><svg class="fanlin" viewBox="0 0 358 520" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="rgba(255,255,255,.4)" stroke-width="2" vector-effect="non-scaling-stroke"><rect x="10" y="10" width="338" height="500" rx="4" vector-effect="non-scaling-stroke"/><line x1="10" y1="260" x2="348" y2="260" vector-effect="non-scaling-stroke"/><ellipse cx="179" cy="260" rx="44" ry="42" vector-effect="non-scaling-stroke"/><rect x="94" y="10" width="170" height="66" vector-effect="non-scaling-stroke"/><rect x="139" y="10" width="80" height="24" vector-effect="non-scaling-stroke"/><rect x="94" y="444" width="170" height="66" vector-effect="non-scaling-stroke"/><rect x="139" y="486" width="80" height="24" vector-effect="non-scaling-stroke"/></g></svg>
+    <span class="fanform" title="Formación">${lleno?`${c.D}-${c.M}-${c.F}`:F.txt}</span>${filas}</div>`;
 }
 async function fanRender(){
   const box=$("#fanBody"); if(!box) return;
@@ -8150,29 +8231,49 @@ function fanOnce(){
       ${FAN.D.baja?.[sel]?`<span class="fanbaja">Baja: ${fanEsc(bajaEs(FAN.D.baja[sel][0],FAN.D.baja[sel][1]))}. Considera cambiarlo.</span>`:""}
       <div><button class="q5save" data-fanact="cap"${FAN.c===sel?" disabled":""}>${FAN.c===sel?"Es tu capitán":"Hacer capitán"}</button><button class="q5link" data-fanact="cambiar">Cambiar</button><button class="q5link" data-fanact="quitar">Quitar</button></div></div>`:"";
   const kv=fanJ().find(fanEnJuego);
-  box.innerHTML=`${kv?`<div class="qgate" style="max-width:640px"><b>${fanEsc(FAN.D.j[kv].n)} en juego</b><span>Tus puntos se actualizan cada minuto.</span><button class="btn" data-fanir="puntos">Ver mis puntos en vivo</button></div>`:""}<p class="note"><b>${fanEsc(J.n)}</b> · cierra el ${fanCuando(J.pr)}</p>
-    <div class="fanres"><div><b class="y">${gasto.toFixed(1)}</b><span>de ${FAN_PRESUP} usados</span></div><div><b>${cam.primera?"∞":Math.max(0,2-cam.n)}</b><span>${cam.primera?"cambios (primer once)":"cambios gratis"}</span></div><div><b>${E.length}/11</b><span>jugadores</span></div></div>
+  box.innerHTML=`${kv?`<div class="qgate" style="max-width:640px"><b>${fanEsc(FAN.D.j[kv].n)} en juego</b><span>Tus puntos se actualizan cada minuto.</span><button class="btn" data-fanir="puntos">Ver mis puntos en vivo</button></div>`:""}<div class="fanbud" aria-label="Tu presupuesto">
+      <div><div class="fanbudh"><span>Te quedan</span><span>de ${FAN_PRESUP}</span></div><b class="${gasto>FAN_PRESUP+1e-9?"mal":"y"}">${(FAN_PRESUP-gasto).toFixed(1)}</b><div class="fanbar${gasto>FAN_PRESUP+1e-9?" mal":""}"><i style="width:${Math.min(100,gasto/FAN_PRESUP*100).toFixed(0)}%"></i></div></div>
+      <div><div class="fanbudh"><span>Jugadores</span><span>${E.length===11?fanForma(E).txt:""}</span></div><b>${E.length}<small> / 11</small></b><div class="fandots" aria-hidden="true">${Array.from({length:11},(_,i)=>`<i${i<E.length?' class="on"':""}></i>`).join("")}</div></div>
+    </div>
+    <p class="note fancam">${cam.primera?"Primer once: cambia lo que quieras.":`Cambios gratis que te quedan: <b>${Math.max(0,2-cam.n)}</b>`} · Formación libre: se arma sola con los que escojas.</p>
     ${cam.extra?`<p class="note" style="color:#E8A48E">Llevas ${cam.n} cambios: ${cam.extra} extra = −${cam.extra*4} puntos esta jornada.</p>`:""}
-    ${fanCancha(E,{edit:true,c:FAN.c,gira:FAN.giraC?FAN.c:null})}${menu}
+    ${fanCancha(E,{edit:true,c:FAN.c,sel,gira:FAN.giraC?FAN.c:null})}${menu}
+    <p class="note fanhint">${E.length===11&&!FAN.c?"Toca a un jugador para hacerlo capitán (suma doble).":err&&E.length===11?err:E.length<11?`Toca una playera vacía para escoger. La <b>C</b> es tu capitán (vale doble).`:"Listo para guardar."}</p>
+    <button class="fansave" id="fanSave"${err||!FAN.c?" disabled":""}>Guardar mi once</button>${guardado?`<p class="note fanok">Guardado para ${fanEsc(J.n.toLowerCase())}.</p>`:""}
     ${FAN.pick?fanLista():""}
-    <p class="note">${E.length===11&&!FAN.c?"Toca a un jugador para hacerlo capitán (suma doble).":err||(FAN.c?"Listo para guardar.":"")}</p>
-    <div class="q5acc"><button class="q5save" id="fanSave"${err||!FAN.c?" disabled":""}>Guardar mi once</button>${guardado?`<span class="note" style="margin:0">Guardado para ${fanEsc(J.n.toLowerCase())}.</span>`:""}</div>
     <p class="note" id="fanMsg"></p>
     ${D_fb_gate()}
     <details class="fanreglas"><summary>Cómo se puntúa</summary><p>Jugar 60' o más +2 (menos +1) · Gol: portero y defensa +6, medio +5, delantero +4 · Asistencia +3 · Portería en cero (60'+): portero y defensa +4, medio +1 · Cada 3 atajadas +1 · Amarilla −1 · Roja −3 · Penal fallado −2 · Autogol −2 · Capitán x2. Si no guardas once en una jornada, cuenta el último. Los puntos se actualizan cada mañana. Los precios no cambian en la fase de liga.</p></details>`;
 }
 function D_fb_gate(){ if(typeof acctOk==="function"&&acctOk()) return ""; return `<div class="qgate" style="margin-top:12px;max-width:640px"><b>Entra con tu cuenta para competir</b><span>Sin cuenta tu once se queda en este navegador y no sale en la tabla ni en tus grupos.</span><button class="btn" data-acct>Entrar</button></div>`; }
+function fanForma5(id){ const ks=fanTodas().filter(k=>FAN.D.j[k].ok&&FAN.D.pts?.[k]).slice(-5); if(ks.length<2) return "";
+  const v=ks.map(k=>FAN.D.pts[k][id]?.[0]);
+  return `<span class="fanf5" role="img" aria-label="Últimas ${ks.length} jornadas: ${v.map(x=>x==null?"no jugó":`${x} pts`).join(", ")}">${v.map(x=>`<i class="${x==null?"":x>2?"b":"m"}" style="height:${x==null?3:Math.max(4,Math.min(16,4+x))}px"></i>`).join("")}</span>`; }
 function fanLista(){
-  const p=FAN.pick, E=FAN.eq, fuera=FAN.cambiar||null, resto=FAN_PRESUP-fanGasto(E.filter(id=>id!==fuera)), q=goNorm(FAN.q||"");
-  const cnt={}; for(const id of E) if(id!==fuera){ const t=fanJug(id)?.tid; cnt[t]=(cnt[t]||0)+1; }
-  const L=FAN.D.jug.filter(r=>r[3]===p&&String(r[0])!==fuera).map(r=>fanJug(String(r[0]))).filter(J=>!q||goNorm(J.n+" "+fanEq(J.tid)[0]).includes(q))
-    .sort((a,b)=>(FAN.tot[b.id]||0)-(FAN.tot[a.id]||0)||b.p-a.p).slice(0,120);
-  return `<div class="fanpick"><div class="fanpickh"><b>${fuera?`Cambiar a ${fanEsc(fanJug(fuera).n)}`:`Escoge ${FAN_POSL[p].toLowerCase()}`}</b><button class="q5link" data-fanact="cerrar">Cerrar</button></div>
-    <input id="fanQ" type="search" placeholder="Busca jugador o equipo" value="${fanEsc(FAN.q||"")}" aria-label="Buscar jugador">
-    <p class="note" style="margin:6px 0">Te quedan ${resto.toFixed(1)} · ordenados por los puntos que llevan en ${FAN_CFG[FAN.L].corto}</p>
-    <div class="fanlist">${L.map(J=>{ const ya=E.includes(J.id), no=ya||J.p>resto+1e-9||(cnt[J.tid]||0)>=3, s=FAN.est[J.id];
-      const bj=FAN.D.baja?.[J.id], det=(bj?`Baja: ${bajaEs(bj[0],bj[1])} · `:"")+(s?[s.g?`${s.g} gol${s.g>1?"es":""}`:"",s.as?`${s.as} asist.`:"",s.cs&&"GD".includes(J.pos)?`${s.cs} en cero`:"",s.min?`${s.min}'`:""].filter(Boolean).join(" · "):"Sin minutos en la Champions");
-      return `<button data-fanadd="${J.id}"${no?' class="no" disabled':""}><span class="fanf">${fanEq(J.tid)[2]?`<img src="${fanEq(J.tid)[2]}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:""}</span><span><b>${fanEsc(J.n)}</b><small${bj?' class="fanbaja"':""}>${fanEsc(fanEq(J.tid)[1])} · ${fanEsc(det)}</small></span><b>${J.p.toFixed(1)}</b><b class="y">${FAN.tot[J.id]||0}</b></button>`; }).join("")||`<p class="note">Nadie con ese nombre.</p>`}</div></div>`;
+  const E=FAN.eq, fuera=FAN.cambiar||null, base=E.filter(id=>id!==fuera), resto=FAN_PRESUP-fanGasto(base), q=goNorm(FAN.q||"");
+  if(!fanPuede(FAN.pick,base)){ const otra=[...("GDMF")].find(p=>fanPuede(p,base)); if(otra) FAN.pick=otra; }
+  const p=FAN.pick, ord=FAN.ord||"pts", ks5=fanTodas().filter(k=>FAN.D.j[k].ok&&FAN.D.pts?.[k]).slice(-3);
+  const racha=id=>ks5.reduce((s,k)=>s+(FAN.D.pts[k][id]?.[0]||0),0);
+  const cnt={}; for(const id of base){ const t=fanJug(id)?.tid; cnt[t]=(cnt[t]||0)+1; }
+  let L=FAN.D.jug.filter(r=>r[3]===p&&String(r[0])!==fuera).map(r=>fanJug(String(r[0]))).filter(J=>!q||goNorm(J.n+" "+fanEq(J.tid)[0]).includes(q));
+  if(ord==="alcanza") L=L.filter(J=>J.p<=resto+1e-9&&(cnt[J.tid]||0)<3&&!E.includes(J.id));
+  L.sort(ord==="barato"?(a,b)=>a.p-b.p||(FAN.tot[b.id]||0)-(FAN.tot[a.id]||0):ord==="racha"?(a,b)=>racha(b.id)-racha(a.id)||(FAN.tot[b.id]||0)-(FAN.tot[a.id]||0):(a,b)=>(FAN.tot[b.id]||0)-(FAN.tot[a.id]||0)||b.p-a.p);
+  L=L.slice(0,120);
+  const ini=n=>String(n).replace(/\./g,"").split(" ").filter(Boolean).map(w=>w[0]).join("").slice(0,2).toUpperCase();
+  const pos=[...("GDMF")].map(x=>{ const ok=fanPuede(x,base); return `<button data-fanpos="${x}" aria-pressed="${x===p}"${ok?"":" disabled"}>${FAN_POSN[x]}</button>`; }).join("");
+  const ords=[["pts","Más puntos"],["racha","En racha"],["barato","Más baratos"],["alcanza","Me alcanza"]].map(([k,n])=>`<button data-fanord="${k}" aria-pressed="${k===ord}">${n}</button>`).join("");
+  return `<div class="fansheet" data-fanact="cerrar"></div><section class="fanpick" role="dialog" aria-modal="true" aria-label="${fuera?"Cambiar jugador":`Escoge ${FAN_POSL[p].toLowerCase()}`}"><span class="fangrip" aria-hidden="true"></span>
+    <div class="fanpickh"><div><small>${fuera?`Cambias a ${fanEsc(fanJug(fuera).n)} por`:"Escoge tu"}</small><h3>${FAN_POSL[p]}</h3></div><div class="fanqued"><small>Te quedan</small><b>${resto.toFixed(1)}</b></div><button class="fanx" data-fanact="cerrar" aria-label="Cerrar">×</button></div>
+    <div class="fanposs" role="group" aria-label="Posición">${pos}</div>
+    <input id="fanQ" type="search" placeholder="Busca jugador o equipo" value="${fanEsc(FAN.q||"")}" aria-label="Buscar jugador o equipo">
+    <div class="fanords" role="group" aria-label="Ordenar">${ords}</div>
+    <div class="fanlist">${L.map(J=>{ const ya=E.includes(J.id), caro=J.p>resto+1e-9, tres=(cnt[J.tid]||0)>=3, no=ya||caro||tres, s=FAN.est[J.id], Eq=fanEq(J.tid);
+      const bj=FAN.D.baja?.[J.id], det=s?[s.g?`${s.g} gol${s.g>1?"es":""}`:"",s.as?`${s.as} asist.`:"",s.cs&&"GD".includes(J.pos)?`${s.cs} en cero`:"",!s.g&&!s.as&&s.min?`${s.min}'`:""].filter(Boolean).join(" · "):"Sin minutos";
+      const por=ya?`<small class="y">Ya está en tu once</small>`:caro?`<small>No te alcanza</small>`:tres?`<small>Ya tienes 3 de ${fanEsc(Eq[1])}</small>`:bj?`<small class="fanbaja">Baja: ${fanEsc(bajaEs(bj[0],bj[1]))}</small>`:fanForma5(J.id);
+      return `<button data-fanadd="${J.id}"${no?' class="no" disabled':""}${ya?' data-ya="1"':""}><span class="fanfoto"><span>${ini(J.n)}</span><img src="https://media.api-sports.io/football/players/${J.id}.png" alt="" loading="lazy" onerror="this.remove()">${Eq[2]?`<span class="fanesc"><img src="${Eq[2]}" alt="" loading="lazy" onerror="this.parentNode.textContent='${fanEsc(Eq[1]).slice(0,3)}'"></span>`:""}</span>
+        <span class="fanq"><b>${fanEsc(J.n)}</b><small>${fanEsc(Eq[0])}${det?` · ${fanEsc(det)}`:""}</small>${por}</span>
+        <span class="fanpr"><b>${FAN.tot[J.id]||0}</b><small>puntos</small><em>${J.p.toFixed(1)}</em></span></button>`; }).join("")||`<p class="note">Nadie con ese nombre.</p>`}</div>
+    <p class="note" style="margin:8px 0 14px">Rayitas: lo que sumó en sus últimas jornadas · amarillo: lo que cuesta.</p></section>`;
 }
 // ---- Puntos en vivo (27 oct 2026): durante la jornada se piden los partidos a API-Football cada minuto y se calculan
 // con las mismas reglas que usa GitHub. Al día siguiente quedan los oficiales (datos/fan_ucl.json).
@@ -8194,6 +8295,8 @@ async function fanVivo(k){
   fx.sort((x,y)=>x.ts-y.ts);
   return FAN.vivo[k]={T,fx,t:Date.now()};
 }
+function fanDet(v,pos){ if(!v||!v[1]) return "No jugó"; const [,mi,G,A,cs,Y,R,SV]=v;
+  return [G?`${G} gol${G>1?"es":""}`:"",A?`${A} asist.`:"",cs&&"GD".includes(pos)?"Portería en cero":"",pos==="G"&&SV>=3?`${SV} atajadas`:"",Y?"Amarilla":"",R?"Roja":"",`${mi}'`].filter(Boolean).join(" · "); }
 function fanVivoTimer(){ clearTimeout(FAN.vt); const k=fanTodas().find(fanEnJuego); if(!k) return;
   FAN.vt=setTimeout(async()=>{ if(document.hidden||$("#fan").classList.contains("hidden")||!["puntos","tabla"].includes(FAN.vista)) return fanVivoTimer();
     await fanVivo(k); if(FAN.vista==="puntos") fanPuntos(true); else fanGrupos(); },60e3); }
@@ -8217,13 +8320,19 @@ async function fanPuntos(sinRed){
   const pts=id=>{ const v=T[id]; return v?v[0]*(m?.c===id?2:1):0; };
   const total=m?m.eq.reduce((s,id)=>s+pts(id),0):null, oficial=!practica&&!vivo?yo?.j?.[k]:null;
   const est=practica?"De práctica: así le habría ido a tu once actual (no cuenta)":vivo?`<span class="vivo" style="font-weight:700">EN VIVO</span> · se actualiza cada minuto`:FAN.D.j[k].ok?"Terminada":"Puntos oficiales mañana";
-  box.innerHTML=`<div class="qmxj"><button id="fanPrev" aria-label="Jornada anterior"${C[0]===k?" disabled":""}>‹</button><div><b>${fanEsc(FAN.D.j[k].n)}</b><small>${est}</small></div>
-      <div class="qmxc"><b data-pzc="fan-${k}">${oficial??total??"–"}</b><span>puntos</span></div><button id="fanNext" aria-label="Jornada siguiente"${C[C.length-1]===k?" disabled":""}>›</button></div>
+  const tot=oficial??total, Tb=Object.values(FAN.D.tabla||{}).map(x=>x.j?.[k]).filter(v=>v!=null).sort((a,b)=>b-a);
+  const lugar=!practica&&!vivo&&tot!=null&&Tb.length>1?Tb.indexOf(Tb.find(v=>v<=tot))+1:0, prom=Tb.length>1?Tb.reduce((a,b)=>a+b,0)/Tb.length:null;
+  const filas=m?[...m.eq].sort((a,b)=>pts(b)-pts(a)):[], maxP=Math.max(1,...filas.map(pts));
+  const mejor=!vivo&&Object.keys(T).length?Object.entries(T).sort((a,b)=>b[1][0]-a[1][0])[0]:null;
+  const conL=Object.values(FAN.D.tabla||{}).filter(x=>x.L?.[k]), tenian=mejor?conL.filter(x=>x.L[k][0].map(String).includes(mejor[0])).length:0;
+  box.innerHTML=`<div class="qmxj fanjnav"><button id="fanPrev" aria-label="Jornada anterior"${C[0]===k?" disabled":""}>‹</button><div><b>${fanEsc(FAN.D.j[k].n)}</b><small>${est}</small></div><button id="fanNext" aria-label="Jornada siguiente"${C[C.length-1]===k?" disabled":""}>›</button></div>
     ${vivo?fanMarcadores(k):""}
-    ${m?fanCancha(m.eq,{c:m.c,pts,mas:id=>{ const a=(FAN.ultPts?.[k]||{})[id]; return vivo&&a!=null&&pts(id)>a?pts(id)-a:0; }})+`<div class="tbl" style="max-width:640px;margin-top:10px"><table><thead><tr><th class="l">Jugador</th><th>Min</th><th>G</th><th>A</th><th>Pts</th></tr></thead><tbody>${[...m.eq].sort((a,b)=>pts(b)-pts(a)).map(id=>{ const v=T[id]||[0,0,0,0], J=fanJug(id);
-      return `<tr><td class="l">${fanEsc(J?.n||id)}${m.c===id?" <b>(C)</b>":""}<br><small style="color:var(--muted)">${FAN_POSN[J?.pos]||""} · ${fanEsc(fanEq(J?.tid)[0])}</small></td><td>${v[1]||"–"}</td><td>${v[2]||""}</td><td>${v[3]||""}</td><td><b>${pts(id)}</b></td></tr>`; }).join("")}</tbody></table></div>
-      ${oficial!=null&&total!=null&&oficial<total?`<p class="note">Incluye −${total-oficial} por cambios extra.</p>`:""}`
-      :`<p class="note">${practica?"Arma tu once en «Mi once» para ver cómo le habría ido.":"No tenías once en esta jornada."}</p>`}
+    ${m?`<section class="fantot"><div><small>${vivo?"Tu once lleva":practica?"Tu once habría sumado":"Tu once sumó"}</small><b data-pzc="fan-${k}">${tot??"–"}</b><span> puntos</span></div>${lugar?`<div class="fantotr"><span><b>${lugar}º</b> de ${Tb.length}</span>${prom!=null?`<small class="${tot>=prom?"good":"bad"}">${tot>=prom?"+":"−"}${Math.abs(Math.round(tot-prom))} ${tot>=prom?"sobre":"bajo"} el promedio</small>`:""}</div>`:""}</section>`:""}
+    ${m?fanCancha(m.eq,{c:m.c,pts,mas:id=>{ const a=(FAN.ultPts?.[k]||{})[id]; return vivo&&a!=null&&pts(id)>a?pts(id)-a:0; }})+`<h3 class="fanh3">Lo que sumó cada uno</h3><div class="fanbars">${filas.map(id=>{ const v=T[id], J=fanJug(id), p=pts(id), mal=v&&(v[5]||v[6]);
+        return `<div class="fanbr"><span class="fanf">${fanPlayera(fanColor(J?.tid))}</span><span class="fanq"><b>${fanEsc(J?.n||id)}${m.c===id?` <em>C ×2</em>`:""}</b><small${mal?' class="bad"':""}>${fanDet(v,J?.pos)}</small></span><span class="fanbt"><i class="${p<0?"bad":p>=8?"good":"y"}" style="width:${Math.max(3,Math.abs(p)/maxP*100).toFixed(0)}%"></i></span><b>${p}</b></div>`; }).join("")}</div>
+      ${oficial!=null&&total!=null&&oficial<total?`<p class="note">Incluye −${total-oficial} por cambios extra.</p>`:""}
+      ${mejor&&!practica?`<section class="fanmvp"><b>El que más sumó de la jornada</b>${fanEsc(fanJug(mejor[0])?.n||"")} (${fanEsc(fanEq(fanJug(mejor[0])?.tid)[0])}) · ${mejor[1][0]} puntos.${conL.length>=3?` Lo tenía ${Math.round(tenian/conL.length*100)}% de los onces.`:""}</section>`:""}`
+      :`<p class="note">${practica?"Arma tu once en «Once» para ver cómo le habría ido.":"No tenías once en esta jornada."}</p>`}
     ${practica?`<p class="note">El fantasy empieza a contar en la ${fanEsc(FAN.D.j[FAN.D.desde].n.toLowerCase())}.</p>`:""}
     ${m&&!practica&&FAN.D.j[k].ok?`<button class="pzsharebtn" id="fanShare" data-k="${k}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Compartir mi jornada</button>`:""}`;
   FAN.share={k,total:oficial??total,m,pts};
@@ -8304,18 +8413,20 @@ document.addEventListener("click",async ev=>{
   const t=ev.target; if(!t.closest||!t.closest("#fan")) return;
   const ir=t.closest("[data-fanir]"); if(ir){ FAN.vista=ir.dataset.fanir; FAN.vj=null; fanRender(); return; }
   const v=t.closest("#fanView button"); if(v){ FAN.vista=v.dataset.fv; FAN.pick=null; FAN.sel=null; fanRender(); return; }
-  const vac=t.closest("[data-fanv]"); if(vac){ FAN.pick=vac.dataset.fanv; FAN.cambiar=null; FAN.sel=null; FAN.q=""; fanOnce(); $("#fanQ")?.focus(); return; }
+  const vac=t.closest("[data-fanv]"); if(vac){ FAN.pick=vac.dataset.fanv; FAN.cambiar=null; FAN.sel=null; FAN.q=""; fanOnce(); $(".fanpick")?.focus?.(); return; }
+  const fp=t.closest("[data-fanpos]"); if(fp&&!fp.disabled){ FAN.pick=fp.dataset.fanpos; fanOnce(); return; }
+  const fo=t.closest("[data-fanord]"); if(fo){ FAN.ord=fo.dataset.fanord; fanOnce(); return; }
   const j=t.closest("[data-fanj]"); if(j&&FAN.vista==="once"){ FAN.sel=FAN.sel===j.dataset.fanj?null:j.dataset.fanj; FAN.pick=null; fanOnce(); return; }
   const act=t.closest("[data-fanact]");
   if(act){ const a=act.dataset.fanact, s=FAN.sel;
     if(a==="cap"&&s){ FAN.c=s; FAN.sel=null; FAN.giraC=1; setTimeout(()=>{FAN.giraC=0;},50); }
-    if(a==="quitar"&&s){ FAN.eq=FAN.eq.filter(x=>x!==s); if(FAN.c===s) FAN.c=null; FAN.sel=null; }
+    if(a==="quitar"&&s){ FAN.hueco=fanJug(s)?.pos||null; FAN.eq=FAN.eq.filter(x=>x!==s); if(FAN.c===s) FAN.c=null; FAN.sel=null; }
     if(a==="cambiar"&&s){ FAN.pick=fanJug(s).pos; FAN.cambiar=s; FAN.q=""; FAN.sel=null; }
     if(a==="cerrar"){ FAN.pick=null; FAN.cambiar=null; }
     fanOnce(); return; }
   const add=t.closest("[data-fanadd]"); if(add&&!add.disabled){ const id=add.dataset.fanadd;
     if(FAN.cambiar){ FAN.eq=FAN.eq.map(x=>x===FAN.cambiar?id:x); if(FAN.c===FAN.cambiar) FAN.c=id; } else FAN.eq=[...FAN.eq,id];
-    FAN.pick=null; FAN.cambiar=null; fanOnce(); return; }
+    FAN.pick=null; FAN.cambiar=null; FAN.hueco=null; fanOnce(); return; }
   if(t.closest("#fanSave")){ fanGuarda(); return; }
   if(t.closest("#fanShare")&&FAN.share){ const {k,total,m,pts}=FAN.share, best=[...m.eq].sort((a,b)=>pts(b)-pts(a))[0], J=fanJug(best), T=Object.entries(FAN.D.tabla||{}).sort((a,b)=>b[1].t-a[1].t), i=T.findIndex(([h])=>h===FAN.hash);
     pzCompartir({titulo:`${fanNom()} · ${FAN.D.j[k].n}`,grande:String(total??0),sub:"puntos",tema:"#3b5f8a",gx:1080,
@@ -8340,6 +8451,7 @@ document.addEventListener("click",async ev=>{
     }catch(e){ console.warn("Fantasy: no se pudo unir",e?.code||e); t.disabled=false; t.textContent="No se pudo, intenta de nuevo"; } return; }
   if(t.closest("#fanNoUnir")){ FAN.join=pzInv('fan',null); fanJoinRender(); return; }
 });
+document.addEventListener("keydown",ev=>{ if(ev.key==="Escape"&&FAN.pick&&$(".fanpick")){ FAN.pick=null; FAN.cambiar=null; fanOnce(); } });
 document.addEventListener("input",ev=>{ if(ev.target.id!=="fanQ") return; FAN.q=ev.target.value; const y=ev.target.selectionStart; const L=$(".fanpick"); if(!L) return;
   const tmp=document.createElement("div"); tmp.innerHTML=fanLista(); L.querySelector(".fanlist").replaceWith(tmp.querySelector(".fanlist")); });
 async function fanJoinRender(){
