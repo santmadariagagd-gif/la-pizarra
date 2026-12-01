@@ -2578,6 +2578,18 @@ body:has(.fanpick){overflow:hidden}
 #fan .fanvs.vivo>b span.g{color:#8FD6A6}
 #fan .fanvs.solo{grid-template-columns:1fr auto}#fan .fanvs.solo em{font-style:normal;font-size:13px;color:var(--muted)}
 .grcara .pzmir i{background:var(--cl,var(--mark))}.grcara .pzmir span+span i{background:var(--cv,#9CC7E6)}
+/* 30 nov 2026: Fantasy NFL con el molde de Retas */
+.fconn:has(.ffcab){padding-top:8px}
+.ffcab{margin-bottom:10px}
+#sleeper>h2{font:400 22px var(--tab);text-transform:uppercase;margin:4px 0 10px}
+.ffben{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;max-width:720px}
+.ffben li{display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--surface);border:1px solid var(--line)}
+.ffben li>span{width:38px;height:38px;border-radius:50%;background:#2F4A41;display:grid;place-items:center;font-size:19px}
+.ffben b{display:block;font:700 16px var(--display)}.ffben small{font-size:13px;color:var(--muted);line-height:1.35}
+#sleeper.on .ffben{display:none}
+.subnav[data-for="ff"] .league{display:none}
+#fmatch>.sloff,#froster>.sloff,#fliga>.sloff{display:none}
+@media (max-width:480px){.subnav[data-for="ff"]{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.subnav[data-for="ff"][hidden]{display:none}.subnav[data-for="ff"] button{text-align:center;padding-left:0;padding-right:0}}
 </style>
 <script>
 // Google Analytics 4. build_site.py cambia __GA_ID__ por el ID de google_analytics.txt (G-XXXXXXX);
@@ -2921,8 +2933,15 @@ if(/^G-[A-Z0-9]+$/.test(window.PZ_GA)){
 <!-- FANTASY -->
 <!-- Conexión con Sleeper: una sola barra para las pestañas Matchup, Roster y Mi liga (se muestra en showTab). -->
 <div class="fconn hidden" id="fconn">
+  <header class="rjcab ffcab"><div><small id="ffKick">Fantasy NFL</small><h2 id="ffTit">Fantasy</h2></div></header>
   <div id="sleeper">
-    <h2>Tu liga de fantasy</h2>
+    <h2>Conecta tu liga de Sleeper</h2>
+    <ul class="ffben">
+      <li><span aria-hidden="true">📈</span><div><b>Tu matchup en vivo</b><small>Marcador, para cuánto vas y tu probabilidad de ganar, jugada por jugada</small></div></li>
+      <li><span aria-hidden="true">🔔</span><div><b>Avisos al teléfono</b><small>Cuando tus jugadores suman o tu rival te pasa</small></div></li>
+      <li><span aria-hidden="true">🧠</span><div><b>Qué cambiar</b><small>Alertas de tu alineación, agentes libres e intercambios</small></div></li>
+      <li><span aria-hidden="true">📰</span><div><b>El Pizarrón</b><small>El periódico semanal de tu liga</small></div></li>
+    </ul>
     <div class="bar">
       
       <input type="search" id="slUser" placeholder="Usuario de Sleeper" aria-label="Usuario de Sleeper" autocomplete="off">
@@ -3176,7 +3195,7 @@ function showTab(id){ if(id!=="ncaa"&&id!=="nfldraft") delete document.body.data
   const spSel=sportOf(id); PZ_SP=spSel; const grp=["hoy","qn","favs","ff"].includes(spSel)?spSel:spSel==="amigos"?"amigos":"dep"; $("#amBtn")?.setAttribute("aria-current",String(spSel==="amigos")); document.querySelectorAll("nav.sports button,.bnav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.sport===grp)); depCierra(); if(typeof chatCierra==="function") chatCierra(); PZ_CASC=Date.now()+2500; if(typeof pzEntraSeccion==="function") pzEntraSeccion(id); if(typeof pzLente==="function") pzLente();
   if(id==="hoy") hoyRender();
   if(typeof navPush==="function") navPush(id);
-  $("#fconn").classList.toggle("hidden",!["fmatch","froster","fliga"].includes(id)); if(id==="fwaivers") slTrendLoad();
+  $("#fconn").classList.toggle("hidden",!["fmatch","froster","fliga"].includes(id)); if(["fmatch","froster","fliga"].includes(id)){ $(".hero").style.display="none"; ffCabPinta(); } if(id==="fwaivers") slTrendLoad();
   pzTrack("ver_seccion",{seccion:id,liga:id.startsWith("mx")?FLIG:""});
   document.querySelectorAll(".subnav button").forEach(b=>b.toggleAttribute("aria-current",b.dataset.tab===id||(b.dataset.tab==="froster"&&["fwaivers","frank","ftrade"].includes(id))));
   try{ depNavSync(id,grp); }catch(e){} document.querySelectorAll(".subnav button[aria-current]").forEach(b=>b.setAttribute("aria-current","page"));
@@ -3583,7 +3602,11 @@ async function slLoad(id){
 }
 const teamName=r=>SL.users[r.owner_id]||("Equipo "+r.roster_id);
 // Con liga conectada, la barra se compacta (nombre de la liga + "Cambiar") y se muestran las 3 pestañas.
-function slShow(on){
+// 30 nov 2026: encabezado del molde de Retas en Fantasy NFL (qué es + la semana en grande)
+function ffCabPinta(){ const k=$("#ffKick"), t=$("#ffTit"); if(!k||!t) return;
+  let w=D.gweek, ln=""; try{ w=+(FM.state?.display_week||FM.state?.week)||D.gweek; }catch(e){} try{ ln=SL.league?.name||""; }catch(e){}
+  k.textContent=ln?`Fantasy NFL · ${ln}`:"Fantasy NFL"; t.textContent=w?`Semana ${w}`:"Fantasy"; }
+function slShow(on){ setTimeout(ffCabPinta,0);
   document.querySelectorAll(".sldash").forEach(x=>x.hidden=!on); document.querySelectorAll(".sloff").forEach(x=>x.hidden=on);
   $("#sleeper").classList.toggle("on",on); $("#slChange").hidden=!on;
 }
@@ -6850,7 +6873,7 @@ async function slMatchLoad(quiet){
   try{
     const lid=SL.league.league_id;
     if(FM.lid!==lid){FM.lid=lid; FM.week=null; FM.mu=null;}
-    if(SL.src!=="espn"&&(!FM.state||Date.now()-FM.stateT>3600e3)){FM.state=await getJ("/state/nfl").catch(()=>null); FM.stateT=Date.now();}
+    if(SL.src!=="espn"&&(!FM.state||Date.now()-FM.stateT>3600e3)){FM.state=await getJ("/state/nfl").catch(()=>null); FM.stateT=Date.now(); ffCabPinta();}
     const st=FM.state||{}, last=Math.min(18,(SL.league.settings?.playoff_week_start||15)+2);
     if(FM.week==null) FM.week=Math.max(1,Math.min(last,+(st.display_week||st.week)||D.gweek||1));
     if(!quiet) box.innerHTML=`<p class="note pzload">Cargando tu matchup…</p>`;
