@@ -352,6 +352,66 @@ class Avisos:
                 t = f"🔥 Cuida tu racha de {r}: el reto cierra en {falta(ts)}" if r >= 2 else f"⏰ El reto del día cierra en {falta(ts)}"
                 self.manda(uid, "cie", t, corta(q, 110) or "Contesta antes de que empiece el partido.", "/#hoy", f"cie-rd-{f}-{uid[:8]}")
 
+    # ---------- que regrese la gente (30 nov 2026) ----------
+    def jd_racha(self):
+        """El jugador del día: de 7 a 9 pm, a quien trae racha (ganó ayer) y hoy no ha terminado, una vez por día."""
+        mx = datetime.fromtimestamp(self.now, ZoneInfo("America/Mexico_City"))
+        if not (19 <= mx.hour < 21): return
+        hoy, ayer = mx.date().isoformat(), (mx.date() - timedelta(days=1)).isoformat()
+        for uid in list(self.subs):
+            if f"jdr-{hoy}-{uid[:8]}" in self.E["env"]: continue
+            try: d = (json.loads(self.db.usuario(uid).get("jd") or "{}").get("d")) or {}
+            except Exception: continue
+            if (d.get(hoy) or {}).get("w") is not None or (d.get(ayer) or {}).get("w") != 1: continue
+            r, f = 0, mx.date() - timedelta(days=1)
+            while (d.get(f.isoformat()) or {}).get("w") == 1: r += 1; f -= timedelta(days=1)
+            t = f"🔥 Racha de {r}: falta el jugador del día" if r >= 2 else "🔎 ¿Le atinas otra vez? El jugador del día te espera"
+            b = "Tienes hasta la medianoche para adivinarlo." if not (d.get(hoy) or {}).get("g") else f"Llevas {len(d[hoy]['g'])} de 6 intentos; tienes hasta la medianoche."
+            self.manda(uid, "cie", t, b, "/?jugador=1", f"jdr-{hoy}-{uid[:8]}")
+
+    def qmx_resultado(self):
+        """Cuando termina una jornada de la Quiniela Liga MX: tus aciertos, tu lugar en la general y en tu grupo (sin nombres: el log es público)."""
+        try: T = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs", "datos", "qmx_tabla.json"), encoding="utf-8"))
+        except Exception: return
+        fin = [int(j) for j, x in (T.get("j") or {}).items() if x.get("fin")]
+        if not fin: return
+        jf, sl = max(fin), T.get("s")
+        clave_j = f"{sl}-{jf}"
+        if self.E.get("qmxres") == clave_j: return
+        try:
+            al = datetime.fromisoformat(str(T.get("al")).replace("Z", "+00:00")).timestamp()
+            if self.now - al > 36 * 3600: self.E["qmxres"] = clave_j; return   # viejo: no avisar tarde
+        except Exception: pass
+        tt = T.get("t") or {}
+        tot = {h: sum((v[0] or 0) for v in (x.get("j") or {}).values()) for h, x in tt.items()}
+        orden = sorted(tot, key=lambda h: -tot[h])
+        lugar = lambda h, L: 1 + sum(1 for o in L if tot[o] > tot[h])
+        sha = lambda u: hashlib.sha256(u.encode()).hexdigest()[:12]
+        # grupos de la quiniela: miembros por grupo
+        G = []
+        try:
+            for g in self.db.c.collection("grupos").stream():
+                x = g.to_dict() or {}
+                if "qmx" not in (x.get("modos") or []): continue
+                G.append([m.id for m in g.reference.collection("miembros").stream()])
+        except Exception as e: print("Quiniela: grupos", repr(e)[:100])
+        nj = {18: "los cuartos de final", 19: "las semifinales", 20: "la final"}.get(jf, f"la jornada {jf}")
+        for uid in list(self.subs):
+            h = sha(uid); x = tt.get(h)
+            if not x or str(jf) not in (x.get("j") or {}): continue
+            ac = x["j"][str(jf)][0] or 0; pg = lugar(h, orden)
+            txt = f"Hiciste {ac} {'acierto' if ac == 1 else 'aciertos'}. Vas {pg}º de {len(orden)} en la general"
+            mios = max((g for g in G if uid in g), key=len, default=None)
+            if mios and len(mios) >= 2:
+                hs = [sha(u) for u in mios if sha(u) in tot]
+                if h in hs and len(hs) >= 2:
+                    gl = lugar(h, hs); top = max(tot[o] for o in hs)
+                    seg = sorted((tot[o] for o in hs if o != h), reverse=True)
+                    txt += f" y {gl}º en tu grupo" + (f", a {top - tot[h]} del primero" if gl > 1 else f", le sacas {tot[h] - seg[0]} al segundo" if seg and tot[h] > seg[0] else ", empatado arriba")
+            t = elige(f"{clave_j}{uid}", [f"📊 Terminó {nj}", f"📊 Así quedaste en {nj}"])
+            self.manda(uid, "cie", t, txt + ".", "/#quinielamx", f"qres-{clave_j}-{uid[:8]}")
+        self.E["qmxres"] = clave_j
+
     # ---------- partidos ----------
     def favoritos(self):
         """F: {"f2286": {uid: "Pumas"}, "nKC": {...}} de quienes quieren avisos de partidos o goles.
@@ -523,6 +583,10 @@ class Avisos:
         except Exception as e: print("Amigos/retos:", e)
         try: self.cierres()
         except Exception as e: print("Cierres:", e)
+        try: self.jd_racha()
+        except Exception as e: print("Jugador del día:", repr(e)[:150])
+        try: self.qmx_resultado()
+        except Exception as e: print("Quiniela, resultado:", repr(e)[:150])
         try: self.semanal()
         except Exception as e: print("Resumen semanal:", e)
         try: self.periodico()
