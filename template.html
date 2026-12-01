@@ -2569,6 +2569,14 @@ body:has(.fanpick){overflow:hidden}
 @media (max-width:380px){.fanj{flex-basis:66px}.fanf{width:42px;height:39px}.fanj b{font-size:11.5px;padding:2px 4px}.fancancha{min-height:470px}}
 @media (prefers-reduced-motion:reduce){.fanpick,.fansheet{animation:none}}
 @media (max-width:480px){.qview:has(>button:nth-child(5)):not(:has(>button:nth-child(6))){display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}.qview:has(>button:nth-child(5)):not(:has(>button:nth-child(6)))>button{font-size:15px;padding:10px 0;text-align:center}}   /* 30 nov 2026: 5 pestañas sin cortarse */
+/* 30 nov 2026: tablas del fantasy con podio y mano a mano en tarjetas */
+.fanpod{max-width:640px;height:200px}.fanpod span{display:flex;flex-direction:column;align-items:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fanpod span small{font:600 12.5px var(--body,inherit);color:var(--muted)}
+.fanlug>div>b{font-size:48px}
+#fan .fanvs{margin:0 0 8px;padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+#fan .fanvs.yo{border-color:var(--mark)}#fan .fanvs .n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 16px var(--display);color:var(--muted)}#fan .fanvs .n.g{color:var(--ink)}
+#fan .fanvs>b{display:flex;align-items:center;gap:6px;font:400 26px/1 var(--tab);color:var(--ink)}#fan .fanvs>b span{min-width:34px;text-align:center;color:var(--muted)}#fan .fanvs>b span.g{color:var(--mark)}#fan .fanvs>b i{font-style:normal;color:var(--muted);font-size:18px}
+#fan .fanvs.vivo>b span.g{color:#8FD6A6}
+#fan .fanvs.solo{grid-template-columns:1fr auto}#fan .fanvs.solo em{font-style:normal;font-size:13px;color:var(--muted)}
 </style>
 <script>
 // Google Analytics 4. build_site.py cambia __GA_ID__ por el ID de google_analytics.txt (G-XXXXXXX);
@@ -8374,6 +8382,9 @@ async function fanGrupos(){   // Retas v2 (29 oct 2026): Tabla = general y tus g
   const H=await Promise.all(ms.docs.map(d=>q5Hash(d.id))), NM=Object.fromEntries(ms.docs.map((d,i)=>[H[i],(d.data().nombre||"").split(" ")[0]])), F=fanTablaGrupo(H,NM), C=fanCerradas().filter(k=>FAN.D.j[k].ok), T=FAN.D.tabla||{};
   const ult=C[C.length-1], pr=ult?fanParejas(H,C.length-1):[], prox=fanAbierta(), prp=prox?fanParejas(H,C.length):[], mv=pzMov("fan_"+g.id,String(ult||""),F.map(([h])=>h));
   const nom=h=>h?(h===FAN.hash?"Tú":acctEsc(T[h]?.a||NM[h]||"Jugador")):"Descansa";
+  const fanVs=(a,b,pa,pb,vivo)=>{ if(!a||!b){ const x=a||b; return `<div class="fanvs solo"><span class="n">${nom(x)}</span><em>descansa${pa!=null?` · ${(a?pa:pb)} pts`:""}</em></div>`; }
+    const ga=pa!=null&&pa>pb, gb=pb!=null&&pb>pa, yo=a===FAN.hash||b===FAN.hash;
+    return `<div class="fanvs${yo?" yo":""}${vivo?" vivo":""}"><span class="n${ga?" g":""}">${nom(a)}</span><b>${pa==null?"vs":`<span${ga?' class="g"':""}>${pa}</span><i>–</i><span${gb?' class="g"':""}>${pb}</span>`}</b><span class="n${gb?" g":""}">${nom(b)}</span></div>`; };
   // jornada en juego: puntos al momento de cada quien (su once de esta jornada o, si no guardó, el último)
   const kv=fanJ().find(fanEnJuego); let vivoH="";
   if(kv){ const V=await fanVivo(kv), P=V?.T||{}, jid=fanJid(kv), ks=fanJ();
@@ -8384,19 +8395,25 @@ async function fanGrupos(){   // Retas v2 (29 oct 2026): Tabla = general y tus g
       if(!L) return [H[i],0];
       const E=(L.eq||[]).map(String), c=String(L.c||""); return [H[i],E.reduce((s,id)=>s+(P[id]?.[0]||0)*(id===c?2:1),0)]; }));
     const PV=Object.fromEntries(pv), idx=C.length, par=fanParejas(H,idx);
-    vivoH=`<h3 style="margin:16px 0 6px">En vivo: ${fanEsc(FAN.D.j[kv].n)}</h3>${fanMarcadores(kv)}${par.map(([a,b])=>`<div class="fanvs"><span>${nom(a)}</span><b>${a&&b?`${PV[a]??0} – ${PV[b]??0}`:(PV[a||b]??0)}</b><span>${nom(b)}</span></div>`).join("")}
+    vivoH=`<h3 style="margin:16px 0 6px">En vivo: ${fanEsc(FAN.D.j[kv].n)}</h3>${fanMarcadores(kv)}${par.map(([a,b])=>fanVs(a,b,PV[a]??0,PV[b]??0,1)).join("")}
       <p class="note">Puntos al momento, sin descontar cambios extra. Los oficiales salen al día siguiente.</p>`; }
-  el.innerHTML=`<div class="tbl" style="max-width:640px"><table><thead><tr><th>#</th><th class="l">Jugador</th><th>G-E-P</th><th>Pts</th><th>Total</th></tr></thead><tbody>${F.map(([h,x],i)=>`<tr${h===FAN.hash?' style="background:#2F4A41"':""}><td>${i+1}</td><td class="l">${acctEsc(x.a)}${h===FAN.hash?" (tú)":""}${mv(h)}</td><td>${x.G}-${x.E}-${x.P}</td><td><b>${x.pts}</b></td><td>${x.t}</td></tr>`).join("")}</tbody></table></div>
+  el.innerHTML=`${fanTuLugar(F.map(([h,x])=>[h,x.a,x.pts]))}${fanPodio(F.map(([h,x])=>[h,x.a,x.pts]))}<div class="tbl" style="max-width:640px"><table><thead><tr><th>#</th><th class="l">Jugador</th><th>G-E-P</th><th>Pts</th><th>Total</th></tr></thead><tbody>${F.map(([h,x],i)=>`<tr${h===FAN.hash?' style="background:#2F4A41"':""}><td>${i+1}</td><td class="l">${acctEsc(x.a)}${h===FAN.hash?" (tú)":""}${mv(h)}</td><td>${x.G}-${x.E}-${x.P}</td><td><b>${x.pts}</b></td><td>${x.t}</td></tr>`).join("")}</tbody></table></div>
     <p class="note">Mano a mano: ganar 3 puntos, empatar 1. Desempata el total de puntos del fantasy. Quien todavía no guarda once aparece con 0.</p>
-    ${ult?`<h3 style="margin:16px 0 6px">Última: ${fanEsc(FAN.D.j[ult].n)}</h3>${pr.map(([a,b])=>`<div class="fanvs"><span>${nom(a)}</span><b>${a&&b?`${T[a]?.j?.[ult]??0} – ${T[b]?.j?.[ult]??0}`:(T[a||b]?.j?.[ult]??0)}</b><span>${nom(b)}</span></div>`).join("")}`:""}
+    ${ult?`<h3 style="margin:16px 0 6px">Última: ${fanEsc(FAN.D.j[ult].n)}</h3>${pr.map(([a,b])=>fanVs(a,b,T[a]?.j?.[ult]??0,T[b]?.j?.[ult]??0)).join("")}`:""}
     ${vivoH}
-    ${!kv&&prox&&prp.length?`<h3 style="margin:16px 0 6px">Próxima: ${fanEsc(FAN.D.j[prox].n)}</h3>${prp.map(([a,b])=>`<div class="fanvs"><span>${nom(a)}</span><b>vs</b><span>${nom(b)}</span></div>`).join("")}`:""}`;
+    ${!kv&&prox&&prp.length?`<h3 style="margin:16px 0 6px">Próxima: ${fanEsc(FAN.D.j[prox].n)}</h3>${prp.map(([a,b])=>fanVs(a,b,null,null)).join("")}`:""}`;
   fanVivoTimer();
 }
+// 30 nov 2026: podio arriba de las tablas y tu lugar en una tarjeta
+function fanPodio(F){ if(F.length<3) return ""; return `<div class="pzpodio fanpod">${[1,0,2].map(i=>{ const [h,n,p]=F[i]; return `<div class="p${i+1}"><span${h===FAN.hash?' class="mx"':""}>${acctEsc(n)}${h===FAN.hash?" (tú)":""}<small>${p} pts</small></span><i>${i+1}</i></div>`; }).join("")}</div>`; }
+function fanTuLugar(F){ const i=F.findIndex(([h])=>h===FAN.hash); if(i<0||F.length<2) return "";
+  const dif=i===0?F[0][2]-F[1][2]:F[0][2]-F[i][2];
+  return `<section class="fantot fanlug"><div><small>Tu lugar</small><b>${i+1}º</b><span> de ${F.length}</span></div><div class="fantotr"><small class="${i===0?"good":""}">${i===0?(dif?`Le sacas ${dif} al 2º`:"Empatado arriba"):`A ${dif} del primero`}</small></div></section>`; }
 function fanGeneral(el){
   const box=el||$("#fanBody"), T=Object.entries(FAN.D.tabla||{}).sort((a,b)=>b[1].t-a[1].t);
   const mia=T.findIndex(([h])=>h===FAN.hash), ver=T.slice(0,50); if(mia>=50) ver.push(T[mia]);
-  box.innerHTML=T.length?`<div class="tbl" style="max-width:640px"><table><thead><tr><th>#</th><th class="l">Jugador</th><th>Pts</th></tr></thead><tbody>${ver.map(([h,x])=>`<tr${h===FAN.hash?' style="background:#2F4A41"':""}><td>${T.indexOf(T.find(y=>y[0]===h))+1}</td><td class="l">${acctEsc(x.a)}${h===FAN.hash?" (tú)":""}</td><td><b>${x.t}</b></td></tr>`).join("")}</tbody></table></div>
+  const F=T.map(([h,x])=>[h,x.a,x.t]);
+  box.innerHTML=T.length?`${fanTuLugar(F)}${fanPodio(F)}<div class="tbl" style="max-width:640px"><table><thead><tr><th>#</th><th class="l">Jugador</th><th>Pts</th></tr></thead><tbody>${ver.map(([h,x])=>`<tr${h===FAN.hash?' style="background:#2F4A41"':""}><td>${T.indexOf(T.find(y=>y[0]===h))+1}</td><td class="l">${acctEsc(x.a)}${h===FAN.hash?" (tú)":""}</td><td><b>${x.t}</b></td></tr>`).join("")}</tbody></table></div>
     <p class="note">${T.length} equipos. La tabla se actualiza cada mañana; los equipos nuevos aparecen al día siguiente de guardarse.</p>`:`<p class="note">Todavía no hay equipos en la tabla. Aparecen a la mañana siguiente de guardar tu once (con tu cuenta).</p>`;
 }
 async function fanGuarda(){
