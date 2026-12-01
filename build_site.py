@@ -1651,10 +1651,110 @@ NAC_ES={"Mexico":"México","Argentina":"Argentina","Colombia":"Colombia","Urugua
   "Jamaica":"Jamaica","Haiti":"Haití","Cuba":"Cuba","Spain":"España","Portugal":"Portugal","France":"Francia","Italy":"Italia","Germany":"Alemania",
   "Netherlands":"Países Bajos","Belgium":"Bélgica","England":"Inglaterra","Croatia":"Croacia","Serbia":"Serbia","Greece":"Grecia","Switzerland":"Suiza",
   "Nigeria":"Nigeria","Ghana":"Ghana","Cameroon":"Camerún","Senegal":"Senegal","Ivory-Coast":"Costa de Marfil","Morocco":"Marruecos","Japan":"Japón",
-  "South-Korea":"Corea del Sur","Australia":"Australia","Dominican-Republic":"República Dominicana","Curacao":"Curazao","Suriname":"Surinam"}
+  "South-Korea":"Corea del Sur","Australia":"Australia","Dominican-Republic":"República Dominicana","Curacao":"Curazao","Suriname":"Surinam",
+  # 1 dic 2026: para el jugador del día de Europa
+  "Scotland":"Escocia","Wales":"Gales","Northern-Ireland":"Irlanda del Norte","Ireland":"Irlanda","Republic-of-Ireland":"Irlanda","Denmark":"Dinamarca","Sweden":"Suecia",
+  "Norway":"Noruega","Finland":"Finlandia","Iceland":"Islandia","Poland":"Polonia","Czech-Republic":"Chequia","Czechia":"Chequia","Slovakia":"Eslovaquia","Austria":"Austria",
+  "Hungary":"Hungría","Slovenia":"Eslovenia","Bosnia":"Bosnia","Bosnia-and-Herzegovina":"Bosnia","Montenegro":"Montenegro","Albania":"Albania","Kosovo":"Kosovo",
+  "North-Macedonia":"Macedonia del Norte","Bulgaria":"Bulgaria","Romania":"Rumania","Ukraine":"Ucrania","Russia":"Rusia","Georgia":"Georgia","Armenia":"Armenia",
+  "Turkey":"Turquía","Türkiye":"Turquía","Israel":"Israel","Cyprus":"Chipre","Luxembourg":"Luxemburgo","Lithuania":"Lituania","Latvia":"Letonia","Estonia":"Estonia",
+  "Belarus":"Bielorrusia","Moldova":"Moldavia","Malta":"Malta","Egypt":"Egipto","Algeria":"Argelia","Tunisia":"Túnez","Mali":"Malí","Guinea":"Guinea",
+  "Guinea-Bissau":"Guinea-Bisáu","Burkina-Faso":"Burkina Faso","Gambia":"Gambia","Congo":"Congo","Congo-DR":"RD del Congo","DR-Congo":"RD del Congo","Gabon":"Gabón",
+  "Angola":"Angola","Zambia":"Zambia","Zimbabwe":"Zimbabue","South-Africa":"Sudáfrica","Kenya":"Kenia","Cape-Verde-Islands":"Cabo Verde","Cape-Verde":"Cabo Verde",
+  "Benin":"Benín","Togo":"Togo","Sierra-Leone":"Sierra Leona","Equatorial-Guinea":"Guinea Ecuatorial","Mozambique":"Mozambique","Iran":"Irán","Iraq":"Irak",
+  "Saudi-Arabia":"Arabia Saudita","Qatar":"Catar","Uzbekistan":"Uzbekistán","China":"China","New-Zealand":"Nueva Zelanda","Trinidad-and-Tobago":"Trinidad y Tobago",
+  "Guadeloupe":"Guadalupe","Martinique":"Martinica","French-Guiana":"Guayana Francesa","Comoros":"Comoras","Madagascar":"Madagascar","Burundi":"Burundi","Sudan":"Sudán","Libya":"Libia"}
 REG_NAC={"Sudamérica":["Argentina","Colombia","Uruguay","Paraguay","Chile","Ecuador","Peru","Brazil","Venezuela","Bolivia"],
   "Norte y Centroamérica":["Mexico","USA","Canada","Costa-Rica","Costa Rica","Panama","Honduras","Guatemala","El-Salvador","El Salvador","Jamaica","Haiti","Cuba","Dominican-Republic","Curacao","Suriname"],
-  "África":["Nigeria","Ghana","Cameroon","Senegal","Ivory-Coast","Morocco"],"Asia y Oceanía":["Japan","South-Korea","Australia"]}
+  "África":["Nigeria","Ghana","Cameroon","Senegal","Ivory-Coast","Morocco","Egypt","Algeria","Tunisia","Mali","Guinea","Guinea-Bissau","Burkina-Faso","Gambia","Congo","Congo-DR","DR-Congo",
+    "Gabon","Angola","Zambia","Zimbabwe","South-Africa","Kenya","Cape-Verde-Islands","Cape-Verde","Benin","Togo","Sierra-Leone","Equatorial-Guinea","Mozambique","Comoros","Madagascar","Burundi","Sudan","Libya"],
+  "Asia y Oceanía":["Japan","South-Korea","Australia","Iran","Iraq","Saudi-Arabia","Qatar","Uzbekistan","China","New-Zealand","Israel"]}
+REG_NAC["Norte y Centroamérica"]+=["Trinidad-and-Tobago","Guadeloupe","Martinique","French-Guiana"]
+# El del día lo escoge el build y no cambia una vez escrito (dia = {fecha: id}); hoy y los 6 días que siguen, sin repetir en 60 días.
+def jd_escribe(clave,season,L,cand,**extra):
+    from datetime import timedelta
+    import random
+    ruta=os.path.join("docs","datos",f"jdia_{clave}.json")
+    try: dia=(json.load(open(ruta,encoding="utf-8")).get("dia") or {})
+    except Exception: dia={}
+    hoy=datetime.now(ZoneInfo("America/Mexico_City")).date()
+    for k in range(7):
+        f=(hoy+timedelta(days=k)).isoformat()
+        if f in dia or not cand: continue
+        rec={v for d,v in dia.items() if d>=(hoy-timedelta(days=60)).isoformat()}
+        op=[c for c in cand if c not in rec] or cand
+        dia[f]=random.Random(f"jdia-{clave if clave!='mx' else ''}{f}").choice(op)
+    dia={d:v for d,v in sorted(dia.items()) if d>=(hoy-timedelta(days=90)).isoformat()}
+    json.dump(dict(t=datetime.now(ZoneInfo("UTC")).strftime("%Y-%m-%dT%H:%MZ"),s=season,dia=dia,L=L,**extra),open(ruta,"w",encoding="utf-8"),ensure_ascii=False,separators=(",",":"))
+    print(f"Jugador del día {clave}: {len(L)} jugadores, {len(cand)} candidatos")
+
+# Perfiles de API-Football (nacionalidad, edad) de una liga; se guardan 6 días en .afcache para no gastar pedidos.
+def jd_perfiles(lid,season):
+    ruta=os.path.join(AF_CACHE,f"jd_perf_{lid}_{season}.json")
+    try:
+        if time.time()-os.path.getmtime(ruta)<6*86400: return {int(k):v for k,v in json.load(open(ruta,encoding="utf-8")).items()}
+    except Exception: pass
+    P={}
+    for pg in range(1,61):
+        R=af("players",league=lid,season=season,page=pg)
+        for x in R or []:
+            pl=x.get("player") or {}
+            if pl.get("id"): P[pl["id"]]={"nationality":pl.get("nationality"),"age":pl.get("age"),"firstname":pl.get("firstname"),"lastname":pl.get("lastname")}
+        if not R or len(R)<20: break
+    try: os.makedirs(AF_CACHE,exist_ok=True); json.dump(P,open(ruta,"w",encoding="utf-8"))
+    except Exception: pass
+    return P
+
+JD_REG=lambda na:next((k for k,v in REG_NAC.items() if na in v),"Europa" if na else "")
+def jd_nombre(nom,pl):
+    if pl.get("firstname") and pl.get("lastname") and "." in nom: return f'{pl["firstname"].split()[0]} {pl["lastname"]}'
+    return nom
+
+# Europa (1 dic 2026): Premier, LaLiga, Serie A, Bundesliga y Ligue 1 en un solo juego.
+JD_EU={"eng":"Premier","esp":"LaLiga","ita":"Serie A","ger":"Bundesliga","fra":"Ligue 1"}
+JD_EU_FILAS={}
+def jd_europa():
+    L=[]
+    for clave,(lid,season,filas) in JD_EU_FILAS.items():
+        P=jd_perfiles(lid,season)
+        for r in filas:
+            pl=P.get(r["id"]) or {}
+            if r.get("min",0)<450 or not pl.get("nationality"): continue
+            na=pl["nationality"]
+            L.append([r["id"],jd_nombre(r["n"],pl),r["t"],r.get("tn") or "",r.get("pg") or r.get("pos"),r.get("nu"),pl.get("age"),NAC_ES.get(na,na.replace("-"," ")),JD_REG(na),r.get("g",0),r.get("min",0),JD_EU[clave],r.get("as",0)])
+    if len(L)<300: print("Jugador del día eu: muy pocos jugadores",len(L)); return
+    L.sort(key=lambda z:-z[10])
+    cand=[z[0] for z in L if z[10]>=700 and (z[9]+z[12])>=4]
+    jd_escribe("eu",max(v[1] for v in JD_EU_FILAS.values()),L,cand)
+
+# NFL (1 dic 2026): de nflverse (roster de la semana más reciente + estadísticas de la temporada).
+def jd_nfl(S):
+    from datetime import date as _d
+    ro=nfl.load_rosters(S).to_pandas(); st=nfl.load_player_stats(S).to_pandas()
+    st=st[st.season_type=="REG"] if "season_type" in st.columns else st
+    tm=nfl.load_teams().to_pandas().set_index("team_abbr")
+    ro=ro.sort_values("week").drop_duplicates("gsis_id",keep="last")
+    ro=ro[ro.status=="ACT"]
+    num=lambda c:st[c].fillna(0) if c in st.columns else 0
+    st=st.assign(_td=num("passing_tds")+num("rushing_tds")+num("receiving_tds")+(num("def_tds") if "def_tds" in st.columns else 0),_ff=num("fantasy_points_ppr"),_j=1)
+    ag=st.groupby("player_id").agg(td=("_td","sum"),ff=("_ff","sum"),j=("_j","sum"))
+    hoy=_d.today(); L=[]; grupos={}
+    for r in ro.itertuples():
+        if r.gsis_id not in ag.index or not r.team or r.team not in tm.index: continue
+        a=ag.loc[r.gsis_id]
+        try: bd=_d.fromisoformat(str(r.birth_date)[:10]); edad=hoy.year-bd.year-((hoy.month,hoy.day)<(bd.month,bd.day))
+        except Exception: edad=None
+        div=str(tm.loc[r.team].get("team_division") or "")
+        nu=int(r.jersey_number) if r.jersey_number==r.jersey_number and r.jersey_number is not None else None
+        L.append([r.gsis_id,r.full_name,r.team,str(tm.loc[r.team].get("team_nick") or r.team),r.position,nu,edad,div,
+                  int(r.years_exp) if r.years_exp==r.years_exp else None,int(a.td),int(a.j),round(float(a.ff),1),str(r.headshot_url or "").replace("https://static.www.nfl.com/image/upload/f_auto,q_auto/league/","")])
+    if len(L)<500: print("Jugador del día nfl: muy pocos jugadores",len(L)); return
+    L.sort(key=lambda z:-z[11])
+    cand=[]
+    for p,n in (("QB",20),("RB",28),("WR",36),("TE",12)):
+        cand+=[z[0] for z in L if z[4]==p and z[10]>=5][:n]
+    jd_escribe("nfl",S,L,cand)
+
 def jugador_del_dia_datos(lid,season,filas):
     from datetime import timedelta
     P={}
@@ -1673,22 +1773,8 @@ def jugador_del_dia_datos(lid,season,filas):
             nom=f'{pl["firstname"].split()[0]} {pl["lastname"]}'
         L.append([r["id"],nom,r["t"],r.get("tn") or "",r.get("pg") or r.get("pos"),r.get("nu"),pl.get("age"),NAC_ES.get(na,na.replace("-"," ")),reg(na),r.get("g",0),r.get("min",0)])
     L.sort(key=lambda z:-z[10])
-    # El del día lo escoge el build y no cambia una vez escrito (dia = {fecha: id}); hoy y los 6 días que siguen.
-    # Candidatos: 900+ minutos, con número; sin repetir en 60 días.
-    ruta=os.path.join("docs","datos","jdia_mx.json")
-    try: dia=(json.load(open(ruta,encoding="utf-8")).get("dia") or {})
-    except Exception: dia={}
-    import random
-    hoy=datetime.now(ZoneInfo("America/Mexico_City")).date()
     cand=[z[0] for z in L if z[10]>=900 and z[5]]
-    for k in range(7):
-        f=(hoy+timedelta(days=k)).isoformat()
-        if f in dia or not cand: continue
-        rec={v for d,v in dia.items() if d>=(hoy-timedelta(days=60)).isoformat()}
-        op=[c for c in cand if c not in rec] or cand
-        dia[f]=random.Random(f"jdia-{f}").choice(op)
-    dia={d:v for d,v in sorted(dia.items()) if d>=(hoy-timedelta(days=90)).isoformat()}
-    json.dump(dict(t=datetime.now(ZoneInfo("UTC")).strftime("%Y-%m-%dT%H:%MZ"),s=season,dia=dia,L=L),open(ruta,"w",encoding="utf-8"),ensure_ascii=False,separators=(",",":"))
+    jd_escribe("mx",season,L,cand)
     print(f"Jugador del día: {len(L)} jugadores ({len(P)} perfiles de API-Football), {len(cand)} candidatos")
 
 def af_player_stats(lid,nombre,F,torneo=None,cods=None,sin_previas=False,sin_clasif=False):
@@ -1836,6 +1922,7 @@ if AFK:
             if clave=="mx" and not AF_AGOTADO[0]:   # antes de guardar: guarda_jugadores le quita el nombre del equipo a cada fila
                 try: jugador_del_dia_datos(lid,actual,_JS)
                 except Exception as ex: print("Jugador del día: no se pudo",repr(ex)[:150])
+            if clave in JD_EU and not AF_AGOTADO[0]: JD_EU_FILAS[clave]=(lid,actual,[dict(r) for r in _JS])
             guarda_jugadores(f'jugadores_{clave}.json',_JS)
             if AF_XG_ULT: AF_XG[clave]=dict(n=nombre,s=actual,tor=torneo,eq=list(AF_XG_ULT.values()))
             # Torneos y temporadas pasadas: una sola vez (ya no cambian), cada uno en su archivo.
@@ -1854,6 +1941,9 @@ if AFK:
                     except Exception as ex: print(f"{nombre} {t or año}: no se pudo:",ex)
         except Exception as ex:
             print(f"{nombre} (API-Football): no se pudieron obtener estadísticas de jugadores:",ex)
+    if len(JD_EU_FILAS)>=3:
+        try: jd_europa()
+        except Exception as ex: print("Jugador del día eu: no se pudo",repr(ex)[:150])
     # Goles esperados (23 nov 2026): docs/datos/xg.json = {clave: {n, s, tor, eq: [[id, nombre, abrev, pj, gf, xgf, gc, xgc]]}}
     if AF_XG:
         try:
@@ -3689,6 +3779,9 @@ except StopIteration:
 os.makedirs(os.path.join(aqui,'docs'),exist_ok=True)
 open(os.path.join(aqui,'docs','index.html'),'w',encoding='utf-8').write(html)
 print(f'Listo: docs/index.html (temporada {S}, semana {wk})')
+# Jugador del día de la NFL (1 dic 2026)
+try: jd_nfl(S)
+except Exception as ex: print("Jugador del día nfl: no se pudo",repr(ex)[:150])
 # Salud para el tablero del dueño (25 nov 2026): Firestore admin/salud (solo lo lee la cuenta del dueño). Sin nombres ni correos.
 try:
     _sa=os.environ.get('FIREBASE_SA','').strip()
@@ -3708,11 +3801,12 @@ try:
         _ev=os.environ.get('GITHUB_EVENT_NAME','local')
         # Revisión automática (30 nov 2026): cosas que deberían estar y no están; el tablero las enseña en rojo.
         _al=[]
-        try:
-            _jd=json.load(open(os.path.join('docs','datos','jdia_mx.json'),encoding='utf-8'))
-            if _hoy not in (_jd.get('dia') or {}): _al.append('El jugador del día no tiene jugador para hoy')
-            if len(_jd.get('L') or [])<100: _al.append(f"El jugador del día tiene pocos jugadores ({len(_jd.get('L') or [])})")
-        except Exception: _al.append('No existe datos/jdia_mx.json')
+        for _k,_nm in (('mx','Liga MX'),('eu','Europa'),('nfl','NFL')):
+            try:
+                _jd=json.load(open(os.path.join('docs','datos',f'jdia_{_k}.json'),encoding='utf-8'))
+                if _hoy not in (_jd.get('dia') or {}): _al.append(f'El jugador del día ({_nm}) no tiene jugador para hoy')
+                if len(_jd.get('L') or [])<100: _al.append(f"El jugador del día ({_nm}) tiene pocos jugadores ({len(_jd.get('L') or [])})")
+            except Exception: _al.append(f'No existe datos/jdia_{_k}.json')
         try:
             _js=json.load(open(os.path.join('docs','datos','jugadores_mx.json'),encoding='utf-8'))
             _sn=[k for k,v in (_js.get('equipos') or {}).items() if not v or not v[0] or not v[1]]
