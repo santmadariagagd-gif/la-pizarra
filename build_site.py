@@ -4,6 +4,27 @@ Lo corre GitHub automáticamente (ver .github/workflows/actualizar.yml).
 Para correrlo en tu compu: python3 build_site.py
 """
 import nflreadpy as nfl, pandas as pd, numpy as np, json, os, math, statistics
+# 30 nov 2026: nflverse a veces sube un archivo roto o a medias ("parquet: File out of specification") y tumbaba todo el build.
+# Cada load_* de nflreadpy reintenta 2 veces (20 y 40 s); si sigue fallando usa la última copia buena guardada en .afcache/nflv.
+def _nfl_reintenta(f):
+    import functools, time as _t, hashlib as _h, polars as _pl
+    @functools.wraps(f)
+    def g(*a,**k):
+        ruta=os.path.join(".afcache","nflv",f.__name__+"_"+_h.sha1(repr((a,sorted(k.items()))).encode()).hexdigest()[:10]+".parquet")
+        for i in range(3):
+            try:
+                df=f(*a,**k)
+                try: os.makedirs(os.path.dirname(ruta),exist_ok=True); df.write_parquet(ruta)
+                except Exception: pass
+                return df
+            except Exception as ex:
+                print(f"nflverse: {f.__name__} falló ({str(ex)[-70:]})")
+                if i<2: _t.sleep(20*(i+1))
+        if os.path.exists(ruta):
+            print(f"nflverse: uso la última copia buena de {f.__name__}"); return _pl.read_parquet(ruta)
+        raise RuntimeError(f"nflverse: {f.__name__} no se pudo bajar y no hay copia guardada")
+    return g
+for _n in [x for x in dir(nfl) if x.startswith("load_")]: setattr(nfl,_n,_nfl_reintenta(getattr(nfl,_n)))
 S=nfl.get_current_season()
 pbp=nfl.load_pbp(S).to_pandas(); pbp=pbp[pbp.season_type=="REG"]
 ps=nfl.load_player_stats(S).to_pandas(); ps=ps[ps.season_type=="REG"]
