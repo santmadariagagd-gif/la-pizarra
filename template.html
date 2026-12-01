@@ -2577,6 +2577,7 @@ body:has(.fanpick){overflow:hidden}
 #fan .fanvs>b{display:flex;align-items:center;gap:6px;font:400 26px/1 var(--tab);color:var(--ink)}#fan .fanvs>b span{min-width:34px;text-align:center;color:var(--muted)}#fan .fanvs>b span.g{color:var(--mark)}#fan .fanvs>b i{font-style:normal;color:var(--muted);font-size:18px}
 #fan .fanvs.vivo>b span.g{color:#8FD6A6}
 #fan .fanvs.solo{grid-template-columns:1fr auto}#fan .fanvs.solo em{font-style:normal;font-size:13px;color:var(--muted)}
+.grcara .pzmir i{background:var(--cl,var(--mark))}.grcara .pzmir span+span i{background:var(--cv,#9CC7E6)}
 </style>
 <script>
 // Google Analytics 4. build_site.py cambia __GA_ID__ por el ID de google_analytics.txt (G-XXXXXXX);
@@ -5724,6 +5725,14 @@ function grMinutosFrase(nm,F,C){
   return out.length?`${grEsc(nm)} ${out.join(" y ")}.`:"";
 }
 async function grXg(){ if(DGRAF.xg) return DGRAF.xg; try{ DGRAF.xg=await fetch(`datos/xg.json?v=${D.paq?.v||Math.floor(Date.now()/36e5)}`).then(r=>r.ok?r.json():{}); }catch(e){ DGRAF.xg={}; } return DGRAF.xg; }
+// 30 nov 2026: colores de cada equipo en el Cara a cara (PZ_COL); que se vean en el fondo oscuro y no se parezcan entre sí
+function grColPar(hid,aid){ let P={}; try{ P=PZ_COL; }catch(e){}
+  const lum=c=>{ const [r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4); return .2126*r+.7152*g+.0722*b; };
+  const ok=c=>c&&lum(c)>=.09, uno=id=>(P[id]||[]).find(ok)||null;
+  const dist=(a,b)=>{ const x=[1,3,5].map(i=>parseInt(a.slice(i,i+2),16)), y=[1,3,5].map(i=>parseInt(b.slice(i,i+2),16)); return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2]); };
+  let h=uno(hid)||"#F2D466", a=uno(aid)||"#9CC7E6";
+  if(dist(h,a)<90){ const a2=(P[aid]||[]).find(c=>ok(c)&&dist(h,c)>=90); a=a2||(dist(h,"#9CC7E6")>=90?"#9CC7E6":"#F2D466"); }
+  return [h,a]; }
 async function detGraf(f,lgk){
   const id=f.fixture?.id, lg=f.league?.id, se=f.league?.season, H=f.teams?.home, A=f.teams?.away; if(!id||!lg||!H||!A) return;
   const pinta=()=>{ const el=document.querySelector(`[data-dgraf="${id}"]`); if(el&&DGRAF.html[id]!=null&&el.innerHTML!==DGRAF.html[id]) el.innerHTML=DGRAF.html[id]; };
@@ -5746,7 +5755,8 @@ async function detGraf(f,lgk){
     const xgf=(r)=>[(r[5]/r[3]),(r[7]/r[3])];
     const xgH=xh&&xa?`<div class="grxg"><span class="dk2">Goles esperados por partido (xG) en la temporada</span>${bar(["A favor",...[xgf(xh)[0],xgf(xa)[0]]],v=>v.toFixed(2))}${bar(["En contra (menos es mejor)",...[xgf(xh)[1],xgf(xa)[1]]],v=>v.toFixed(2),1)}
       <p class="grnota">${[[nH,xh],[nA,xa]].map(([nmx,r])=>{ const d=r[4]-r[5]; return `${grEsc(nmx)}: ${r[4]} goles con ${r[5].toFixed(1)} esperados (${d>=0?"+":""}${d.toFixed(1)}${Math.abs(d)>=3?d>0?", con suerte":", salado":""})`; }).join(" · ")}</p></div>`:"";
-    h+=`<div class="dbox grcara"><span class="dk">Cara a cara</span><div class="pzcah"><span class="l">${logoImg(H.logo,"tlogo")}<b>${grEsc(nH)}</b></span><i>VS</i><span class="v">${logoImg(A.logo,"tlogo")}<b>${grEsc(nA)}</b></span></div><div class="grleg"><span><i style="background:var(--mark)"></i>${grEsc(nH)}</span><span><i style="background:var(--alt)"></i>${grEsc(nA)}</span></div>
+    const [cl,cv]=grColPar(H.id,A.id);
+    h+=`<div class="dbox grcara" style="--cl:${cl};--cv:${cv}"><span class="dk">Cara a cara</span><div class="pzcah"><span class="l">${logoImg(H.logo,"tlogo")}<b>${grEsc(nH)}</b></span><i>VS</i><span class="v">${logoImg(A.logo,"tlogo")}<b>${grEsc(nA)}</b></span></div><div class="grleg"><span><i style="background:var(--cl)"></i>${grEsc(nH)}</span><span><i style="background:var(--cv)"></i>${grEsc(nA)}</span></div>
       ${fr?`<p class="grfr">${fr}.</p>`:""}${filas.map(r=>bar(r)).join("")}${xgH}<p class="grnota">${filas.length?"Comparación de API-Football con los últimos partidos de cada uno. ":""}Los goles esperados miden qué tan claras fueron las ocasiones.</p></div>`;
   }
   // Cuándo meten y reciben goles
