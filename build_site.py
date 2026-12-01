@@ -3780,7 +3780,7 @@ os.makedirs(os.path.join(aqui,'docs'),exist_ok=True)
 open(os.path.join(aqui,'docs','index.html'),'w',encoding='utf-8').write(html)
 print(f'Listo: docs/index.html (temporada {S}, semana {wk})')
 # Jugador del día de la NFL (1 dic 2026)
-try: jd_nfl(S)
+try: jd_nfl(int(out.get("season") or nfl.get_current_season()))
 except Exception as ex: print("Jugador del día nfl: no se pudo",repr(ex)[:150])
 # Salud para el tablero del dueño (25 nov 2026): Firestore admin/salud (solo lo lee la cuenta del dueño). Sin nombres ni correos.
 try:
