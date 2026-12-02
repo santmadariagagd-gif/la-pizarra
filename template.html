@@ -2627,6 +2627,31 @@ body:has(.fanpick){overflow:hidden}
 @media (min-width:721px){#hoy[data-htab="rk"] .hoymain>[data-hgrp="ult"]{display:block}}
 @media(min-width:1000px){#hoy>#hoyAt{grid-column:2;grid-row:2;align-self:start;margin-top:22px;grid-template-columns:repeat(2,minmax(0,1fr))}#hoy>#hoyBoleta{grid-column:1/-1;grid-row:auto;margin-top:0}}
 @media (max-width:720px){#hoy:not(:has(.hoyuna)) .htabs button{flex:1 1 auto;padding:0 2px;font-size:13px;letter-spacing:0}}
+/* 2 dic 2026: Partidos de Hoy con el diseño de Tú */
+.hmhero{margin:4px 0 14px}
+.hmmid{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+.hmeq{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0}
+.hmeq b{font:800 19px/1.1 var(--display);text-shadow:0 2px 6px rgba(0,0,0,.35);overflow-wrap:anywhere}
+.hmesc{width:62px;height:62px;border-radius:50%;background:rgba(255,255,255,.92);display:grid;place-items:center;box-shadow:0 6px 16px -8px rgba(0,0,0,.6)}
+.hmesc img{width:44px;height:44px;object-fit:contain}
+.hmesc.s{width:28px;height:28px;box-shadow:none;background:#F4F6F0;flex:none}.hmesc.s img{width:20px;height:20px}
+.hmsc{display:flex;align-items:center;gap:8px;font:400 44px/1 var(--tab);text-shadow:0 2px 8px rgba(0,0,0,.35)}.hmsc b{font-weight:400;opacity:.8}.hmsc b.w{opacity:1}.hmsc i{font-style:normal;opacity:.6;font-size:28px}
+.hmsc.vs{font:800 20px var(--display);padding:6px 12px;border-radius:12px;background:rgba(0,0,0,.28)}
+.hmprob{position:relative;display:flex;flex-direction:column;gap:5px}
+.hmbar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:rgba(0,0,0,.3);gap:2px}.hmbar i{display:block;height:100%;background:rgba(255,255,255,.45);animation:fvhb .6s ease-out both;transform-origin:left;filter:brightness(1.25) saturate(1.1)}
+.hmlab{display:flex;justify-content:space-between;gap:6px;font:700 12px var(--body);opacity:.92}.hmlab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hmlin{position:relative;font:700 14px var(--body)}
+.hmag{margin-top:6px}.hmag .fvday h4{display:flex;align-items:center;gap:6px}.hmag .fvday h4 small{color:var(--muted);font-weight:700}
+.hmf{grid-template-columns:62px minmax(0,1fr) auto}
+.hmf.en{border-color:rgba(255,156,128,.6)}
+.hmeqs{display:flex;flex-direction:column;gap:5px;min-width:0}
+.hmr{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:8px;min-width:0}
+.hmr em{font:700 16px var(--display);font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hmr b{font:800 17px var(--display)}
+.hmr.pe em,.hmr.pe b{color:var(--muted)}.hmr.w b{color:var(--mark)}
+.hmr .pc{font:700 12px var(--body);color:var(--good)}
+.hmf .fvat small{font:700 12px var(--body);color:var(--muted)}
+@media (min-width:721px){.hmag .fvday{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hmag .fvday h4{grid-column:1/-1}.hmhero{max-width:720px}}
+.hmf .fvat{display:flex;flex-direction:column;gap:1px}.hmf .fvat b{font:700 14px var(--display)}
 </style>
 <script>
 // Google Analytics 4. build_site.py cambia __GA_ID__ por el ID de google_analytics.txt (G-XXXXXXX);
@@ -12334,20 +12359,63 @@ function marcLigas(d){   // [{k, lab, n, filas}] en orden de importancia (NFL de
     return {k,lab:MARC_CORTO[k]||LEAGUES[k].label,n:L.length,et:hoyEtapa(L,k),vivo:L.some(e=>e.status?.type?.state==="in"),filas:L.map(hoyFila)};
   });
 }
+// ---- Partidos de Hoy con el diseño de Tú (2 dic 2026): "El partido del día" en grande con los colores de los equipos, y la
+// lista como agenda (En vivo · Más tarde · Terminados) con la hora a la izquierda, escudos y la probabilidad en barrita.
+const HM_COLFALLA="#4E7A6C";
+function hmColor(c){ const v=String(c||"").replace("#",""); return /^[0-9a-f]{6}$/i.test(v)?"#"+v:null; }
+function hmEsp(e){   // de un evento de ESPN a lo que pinta el diseño
+  const c=e.competitions?.[0]||{}, cs=c.competitors||[], H=cs.find(x=>x.homeAway==="home")||cs[0]||{}, A=cs.find(x=>x.homeAway==="away")||cs[1]||{}, k=mxCard(e,0);
+  const st=e.status?.type?.state, fav=id=>!!(id&&FAV.eq["f"+id]);
+  return {tipo:"f",abre:` data-hk="${e._k}" data-hid="${e.id}"`,liga:MARC_CORTO[e._k]||LEAGUES[e._k]?.label||"",lk:e._k,ts:+new Date(e.date)/1000,st:e._susp?"susp":st,min:e._susp||k.status,tbd:k.tbd,
+    eq:[[H,k.teams[0]],[A,k.teams[1]]].map(([x,t])=>({n:esTeam(t.n),logo:t.logo,score:t.score,win:t.win,c:hmColor(x.team?.color),c2:hmColor(x.team?.alternateColor),fav:fav(x.team?.id)})),
+    probs:k.probs?k.probs.map(p=>Math.round(p.p*100)):null}; }
+function hmNfl(x){
+  const L=NLIVE[x.id], fin=x.hs!=null||!!L?.done, vivo=!!L?.live&&!fin, eq=(ab,sc,w)=>{ const t=NT[ab]||{n:ab}; return {n:t.n,logo:t.logo,score:sc,win:w,c:t.c||null,c2:null,fav:!!FAV.eq["n"+ab]}; };
+  const sa=x.hs!=null?x.as_:L?.as, sh=x.hs!=null?x.hs:L?.hs;
+  return {tipo:"n",abre:` data-nid="${x.id}"`,liga:"NFL",lk:"nfl",ts:x.ko?+new Date(x.ko)/1000:0,st:fin?"post":vivo?"in":"pre",min:vivo?String(L.st).replace(" cuarto",""):fin?"Final":"",
+    eq:[eq(x.a,sa,fin&&sa>sh),eq(x.h,sh,fin&&sh>sa)],lin:x.sp==null?"":x.sp>0?`${x.h} −${Math.abs(x.sp)}`:x.sp<0?`${x.a} −${Math.abs(x.sp)}`:"Pick"}; }
+// El partido del día: en vivo primero, luego el que sigue, luego el último que terminó; dentro de cada uno, tus equipos y la liga más importante.
+function hmElige(L){ if(!L.length) return null; const orden=["mx","sel","nfl","ucl",...HOY_ORDEN.filter(k=>!["mx","sel","ucl"].includes(k))], now=Date.now()/1000;
+  const peso=x=>(x.eq.some(e=>e.fav)?0:1e3)+((orden.indexOf(x.lk)>>>0)%1e3);
+  const viv=L.filter(x=>x.st==="in"), pre=L.filter(x=>x.st==="pre"&&!x.tbd&&x.ts>now-600), post=L.filter(x=>x.st==="post");
+  const de=(G,f)=>G.sort((a,b)=>peso(a)-peso(b)||f(a,b))[0];
+  return de(viv,(a,b)=>a.ts-b.ts)||de(pre,(a,b)=>a.ts-b.ts)||de(post,(a,b)=>b.ts-a.ts); }
+function hmHeroHTML(x){ if(!x) return "";
+  const [h,a]=x.tipo==="n"?[x.eq[1],x.eq[0]]:x.eq, c1=h.c||HM_COLFALLA, c2=(a.c&&a.c.toLowerCase()!==c1.toLowerCase()?a.c:a.c2)||"#1F332D";
+  const vivo=x.st==="in", fin=x.st==="post", [d]=favsCuando(x.ts), hr=hoyHora(new Date(x.ts*1000));
+  const eqH=t=>`<span class="hmeq">${t.logo?`<span class="hmesc">${hoyLogo(t.logo)}</span>`:""}<b>${t.fav?"★ ":""}${hoyEsc(t.n)}</b></span>`;
+  const mid=vivo||fin?`<span class="hmsc"><b class="${h.win?"w":""}">${h.score??0}</b><i>–</i><b class="${a.win?"w":""}">${a.score??0}</b></span>`:`<span class="hmsc vs">${hoyEsc(hr)}</span>`;
+  const P=x.probs, pb=P?`<span class="hmprob" role="img" aria-label="Probabilidad: ${hoyEsc(h.n)} ${P[0]}%, empate ${P[1]}%, ${hoyEsc(a.n)} ${P[2]}%"><span class="hmbar"><i style="width:${P[0]}%;background:${c1}"></i><i style="width:${P[1]}%"></i><i style="width:${P[2]}%;background:${c2}"></i></span><span class="hmlab"><span>${hoyEsc(h.n)} ${P[0]}%</span><span>Empate ${P[1]}%</span><span>${hoyEsc(a.n)} ${P[2]}%</span></span></span>`
+    :x.lin&&!vivo&&!fin?`<span class="hmlin">Línea: ${hoyEsc(x.lin)}</span>`:"";
+  return `<button class="fvhero hmhero${vivo?" vivo":""}${fin?" fvfin":""}" style="--c1:${c1};--c2:${c2}"${x.abre}><span class="fvhbg"></span>
+    <span class="fvhtop"><span class="fvhtag">${vivo?`<i class="fvpulse"></i>En vivo · ${hoyEsc(x.min||"")}`:fin?"Terminó":"El partido del día"}</span><span class="fvhcomp">${hoyEsc(x.liga)}</span></span>
+    <span class="hmmid">${eqH(h)}${mid}${eqH(a)}</span>
+    ${pb}
+    <span class="fvhbot">${vivo?`<span>Toca para ver el partido</span>`:fin?`<span>${hoyEsc(x.min||"Final")} · ${hoyEsc(d.toLowerCase())}</span>`:`<span><b>${hoyEsc(d)}</b> · ${hoyEsc(hr)}</span><span class="fvhcd" data-fvcd="${x.ts}">${hoyEsc(favsFalta(x.ts)||"Ya empezó")}</span>`}</span></button>`; }
+function hmFila(x,conDia){ const [dd]=favsCuando(x.ts), hr=hoyHora(new Date(x.ts*1000)), vivo=x.st==="in", fin=x.st==="post"||x.st==="susp";
+  const t=vivo?`<b class="vivo">${hoyEsc(x.min||"En vivo")}</b>`:fin?`<small>${x.st==="susp"?hoyEsc(x.min):"Final"}</small>`:x.tbd?"<b>Por definir</b>":conDia?`<b>${hoyEsc(dd)}</b><small>${hoyEsc(hr)}</small>`:`<b>${hoyEsc(hr)}</b>`;
+  const P=x.probs, ganaP=P?(P[0]>=P[2]?0:2):-1;
+  const eq=(e,i)=>`<span class="hmr${e.win?" w":""}${fin&&!e.win?" pe":""}"><span class="hmesc s">${hoyLogo(e.logo)}</span><em>${e.fav?`<span class="favst" aria-label="Tu equipo">★</span>`:""}${hoyEsc(e.n)}</em>${vivo||fin?`<b>${e.score??"–"}</b>`:P&&ganaP===i*2?`<small class="pc">${P[ganaP]}%</small>`:""}</span>`;
+  return `<button class="fvar hmf${vivo?" en":""}"${x.abre}><span class="fvat">${t}</span><span class="hmeqs">${x.eq.map(eq).join("")}</span>${!vivo&&!fin&&x.lin?`<span class="chip">${hoyEsc(x.lin)}</span>`:FAVS_FLECHA}</button>`; }
+function hmAgenda(L){ const G=[["in","En vivo"],["pre","Más tarde"],["post","Terminados"]].map(([k,n])=>[n,L.filter(x=>k==="post"?(x.st==="post"||x.st==="susp"):x.st===k)]).filter(g=>g[1].length);
+  return `<div class="fvag hmag">${G.map(([n,X])=>`<div class="fvday"><h4>${n==="En vivo"?`<span class="hdot"></span>`:""}${n} <small>${X.length}</small></h4>${X.map(hmFila).join("")}</div>`).join("")}</div>`; }
 function hoyMarcHTML(){
   if(!D.hoy) return "";
   const dias=marcDias();
   if(!dias.length) return `<section class="hsec"><div class="hh"><h3>Partidos</h3></div><p class="hmsg">No hay partidos de nuestras competencias entre ayer y mañana.</p></section>`;
   let d=dias.find(x=>x.k===HOY.mdia); if(!d) d=dias.find(x=>x.k==="hoy")||dias.find(x=>x.k==="man")||dias[0];
+  const todos=[...d.ev.map(hmEsp),...d.nfl.map(hmNfl)], heroe=hmElige(todos.slice());
   const ligas=marcLigas(d); let L=ligas.find(x=>x.k===HOY.mliga?.[d.k]); if(!L) L=ligas.find(x=>x.vivo)||ligas[0];
-  const ab=HOY.abiertos.has("m"+d.k+L.k), filas=hoyUlt(ab?L.filas:L.filas.slice(0,MARC_MAX));
+  const X=todos.filter(x=>x.lk===L.k&&x!==heroe).sort((a,b)=>a.ts-b.ts), ab=HOY.abiertos.has("m"+d.k+L.k), Xv=ab?X:X.slice(0,MARC_MAX);
   const fecha=pzDTF("es-MX",{timeZone:TZ,weekday:"long",day:"numeric",month:"long"}).format(new Date(d.fecha+"T12:00:00-06:00"));
   const ver=L.k==="nfl"?`<button class="hlink" data-hact="nfl" data-w="${(L.et.match(/\d+/)||[])[0]||""}">Ver semana</button>`
     :`<button class="hlink" data-hact="liga" data-hk="${L.k}">${LEAGUES[L.k]?.tipo==="liga"&&/^Jornada/.test(L.et)?"Ver jornada":"Ver partidos"}</button>`;
-  return `<section class="hsec hmarc"><div class="hh"><h3>Partidos<small>${fecha}</small></h3><div class="hseg">${dias.map(x=>`<button data-md="${x.k}" aria-pressed="${x===d}">${x.lab}</button>`).join("")}</div></div>
+  return `<section class="hsec hmarc hmarc2"><div class="hh"><h3>Partidos<small>${fecha}</small></h3><div class="hseg">${dias.map(x=>`<button data-md="${x.k}" aria-pressed="${x===d}">${x.lab}</button>`).join("")}</div></div>
+    ${hmHeroHTML(heroe)}
     <div class="mchips" role="group" aria-label="Competencia">${ligas.map(x=>`<button data-ml="${x.k}" aria-pressed="${x===L}">${x.vivo?`<span class="hdot"></span>`:""}${hoyEsc(x.lab)}<small>${x.n}</small></button>`).join("")}</div>
     <div class="mcab"><b>${hoyEsc(L.k==="nfl"?"NFL":LEAGUES[L.k].label)}${L.et?` · ${hoyEsc(L.et)}`:""}</b>${ver}</div>
-    <div class="hlist dos">${filas.join("")}${L.n>MARC_MAX?`<button class="hmas2" data-hact="mas" data-hk="m${d.k}${L.k}">${ab?"Ver menos":`Ver los ${L.n} partidos`}</button>`:""}</div></section>`;
+    ${X.length?hmAgenda(Xv):`<p class="hmsg">El de arriba es el único de ${hoyEsc(L.lab)} ${d.k==="hoy"?"hoy":d.k==="man"?"mañana":"ayer"}.</p>`}
+    ${X.length>MARC_MAX?`<button class="hmas2" data-hact="mas" data-hk="m${d.k}${L.k}">${ab?"Ver menos":`Ver los ${X.length} partidos`}</button>`:""}</section>`;
 }
 // ---------- Mis equipos (8 oct 2026, parte 1: elegir y guardar) ----------
 // localStorage "pz_fav" = {eq:{clave:{n,logo,lg}}, jug:{clave:{n,club,lg}}}. Claves: "f<id>" equipo de fútbol (API-Football;
@@ -12971,7 +13039,7 @@ function hoyNflHTML(){
   const tem=T&&(T.w+T.l+T.p)>(U.R.w+U.R.l+U.R.p)?`<span class="hrect">${T.w}-${T.l}${T.p?`-${T.p}`:""} en la temporada${tj?` (${Math.round(T.w/tj*100)}%)`:""}</span>`:"";
   const rec=U?`<button class="hrec" data-hact="lpz"><b>${U.txt}</b><span><span>contra el spread: los picks de La Pizarra ${U.va?"van así":""} en la semana ${U.w}.</span>${tem} <em>Ver los de esta semana</em></span></button>`:"";
   return `<section class="hsec"><div class="hh"><h3>NFL · Semana ${w}</h3><button class="hlink" data-hact="nfl" data-w="${w}">Ver semana</button></div>
-    <div class="hnflw">${rec}<div class="hlist dos">${hoyUlt(G.map(x=>hoyNflFila(x,false))).join("")}</div></div></section>`;
+    <div class="hnflw">${rec}<div class="fvag hmag"><div class="fvday">${G.map(x=>hmFila(hmNfl(x),1)).join("")}</div></div></div></section>`;
 }
 // ---- Lo de La Pizarra ----
 // Rachas de Liga MX (torneo actual): {eq, logo, n, tipo, ult}
