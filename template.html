@@ -12494,7 +12494,10 @@ const HM_GRANDES=["mx","sel","nfl","ucl","eng","esp","lib","ccc"];
 function hmDestacados(L){ const orden=HM_GRANDES, now=Date.now()/1000, imp=x=>x.eq.some(e=>e.fav)||orden.includes(x.lk);
   const est=x=>x.st==="in"?0:x.st==="pre"&&!x.tbd&&x.ts>now-600?1:x.st==="post"?2:9;
   const R=L.filter(x=>imp(x)&&est(x)<9).sort((a,b)=>est(a)-est(b)||(a.eq.some(e=>e.fav)?0:1)-(b.eq.some(e=>e.fav)?0:1)||orden.indexOf(a.lk)-orden.indexOf(b.lk)||(est(a)===2?b.ts-a.ts:a.ts-b.ts));
-  const out=R.slice(0,3); if(!out.length){ const h=hmElige(L); if(h) out.push(h); } return out; }
+  let out=R.slice(0,3);
+  // 2 dic 2026: el de Liga MX del día (en Liguilla, sobre todo) siempre entra, aunque haya muchos en vivo de Europa
+  const mx=R.find(x=>x.lk==="mx"&&x.st!=="post"); if(mx&&!out.includes(mx)) out=[out[0],mx,...out.slice(1)].filter(Boolean).slice(0,3);
+  if(!out.length){ const h=hmElige(L); if(h) out.push(h); } return out; }
 function hmElige(L){ if(!L.length) return null; const orden=["mx","sel","nfl","ucl",...HOY_ORDEN.filter(k=>!["mx","sel","ucl"].includes(k))], now=Date.now()/1000;
   const peso=x=>(x.eq.some(e=>e.fav)?0:1e3)+((orden.indexOf(x.lk)>>>0)%1e3);
   const viv=L.filter(x=>x.st==="in"), pre=L.filter(x=>x.st==="pre"&&!x.tbd&&x.ts>now-600), post=L.filter(x=>x.st==="post");
