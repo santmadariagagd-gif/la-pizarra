@@ -172,7 +172,7 @@ class Correos:
             nj = NJ.get(j, f"la jornada {j}")
             Q = self.db.donde("qmx_picks", "jid", "in", [jid, prev])
             jug = {d.get("uid") for d in Q if d.get("jid") == prev}
-            if j == "llave": jug = set(self.quien())      # la Llave es para todos (18 nov 2026), no solo para quien jugó la 17
+            if j == "llave" or j == 1: jug = set(self.quien())      # la Llave y la jornada 1 de cada torneo son para todos
             hechos = {d.get("uid") for d in Q if d.get("jid") == jid and (d.get("p") or {})}
             for uid in jug - hechos:
                 S = self.av.subs.get(uid)

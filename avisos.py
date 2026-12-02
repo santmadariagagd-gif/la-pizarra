@@ -323,10 +323,13 @@ class Avisos:
             Q = self.db.donde("qmx_picks", "jid", "in", [jid, prev])
             jug = {d.get("uid") for d in Q if d.get("jid") == prev}
             hechos = {d.get("uid") for d in Q if d.get("jid") == jid and (d.get("p") or {})}
+            if j == 1 and sl and sl[1:].isdigit():   # 2 dic 2026: jornada 1 de un torneo nuevo → a quien jugó el torneo anterior
+                ant = f"A{int(sl[1:]) - 1}" if sl[0] == "C" else f"C{sl[1:]}"
+                jug = {d.get("uid") for d in self.db.donde("qmx_picks", "s", "==", ant)}
             for uid in (jug - hechos) & set(self.subs):
                 t = elige(f"{jid}{uid}", [f"⏰ {nj.capitalize()} cierra en {falta(ts)}", f"⏰ ¡Ojo! Quedan {falta(ts)} para tus picks", f"⏰ Se te va {nj}"])
                 self.manda(uid, "cie", t, "Todavía no haces tus picks de la Quiniela Liga MX.", "/#quinielamx", f"cie-q-{jid}-{uid[:8]}")
-            if j == "llave" or j > 17: continue   # el Survivor no sigue en la Liguilla
+            if j == "llave" or j > 17 or j == 1: continue   # el Survivor no sigue en la Liguilla; en la 1 nadie ha jugado todavía
             S = self.db.donde("smx_picks", "jid", "in", [jid, prev])
             try: TS = lee("smx_tabla.json"); TS = TS.get("t") if TS.get("s") == sl else {}
             except Exception: TS = {}
@@ -367,7 +370,70 @@ class Avisos:
             while (d.get(f.isoformat()) or {}).get("w") == 1: r += 1; f -= timedelta(days=1)
             t = f"🔥 Racha de {r}: falta el jugador del día" if r >= 2 else "🔎 ¿Le atinas otra vez? El jugador del día te espera"
             b = "Tienes hasta la medianoche para adivinarlo." if not (d.get(hoy) or {}).get("g") else f"Llevas {len(d[hoy]['g'])} de 6 intentos; tienes hasta la medianoche."
-            self.manda(uid, "cie", t, b, "/?jugador=1", f"jdr-{hoy}-{uid[:8]}")
+            self.manda(uid, "jd", t, b, "/?jugador=mx", f"jdr-{hoy}-{uid[:8]}")
+
+    def jd_diario(self):
+        """1 dic 2026: de 10:30 am a 1 pm, "ya salieron los jugadores del día". A quien jugó alguno en los últimos 14 días, diario;
+        a los demás solo lunes y jueves (para no cansar). Nunca a quien ya jugó hoy. Categoría "jd" (se apaga en la campanita)."""
+        mx = datetime.fromtimestamp(self.now, ZoneInfo("America/Mexico_City"))
+        if not ((mx.hour == 10 and mx.minute >= 30) or 11 <= mx.hour < 13): return
+        hoy = mx.date().isoformat(); lim = (mx.date() - timedelta(days=14)).isoformat()
+        for uid in list(self.subs):
+            if f"jdd-{hoy}-{uid[:8]}" in self.E["env"]: continue
+            try: J = json.loads(self.db.usuario(uid).get("jd") or "{}")
+            except Exception: J = {}
+            dias = [J.get("d") or {}] + list((J.get("x") or {}).values())
+            if any((d.get(hoy) or {}).get("g") for d in dias): continue   # ya empezó alguno hoy
+            reciente = any(f >= lim for d in dias for f, v in d.items() if (v or {}).get("w") is not None)
+            if not reciente and mx.weekday() not in (0, 3): continue
+            t = "🔎 Ya salieron los jugadores del día"
+            b = "Liga MX, Europa y NFL: adivina a cada uno en 6 intentos." if reciente else "¿Adivinas al jugador de hoy? Liga MX, Europa y NFL, en 6 intentos."
+            self.manda(uid, "jd", t, b, "/?jugador=1", f"jdd-{hoy}-{uid[:8]}")
+
+    def qmx_ida(self):
+        """2 dic 2026: cuando terminan todos los partidos de ida de una ronda de la Liguilla: cómo quedaron y a cuántos le atinaste.
+        A quien tiene picks de esa ronda en la Quiniela Liga MX. Una vez por ronda (E["qmxida"]). Sin nombres de personas en el log."""
+        try:
+            import re as _re
+            h = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs", "index.html"), encoding="utf-8").read()
+            Q = json.loads(_re.search(r"^const D = (.*);$", h, _re.M).group(1)).get("qmx") or {}
+        except Exception: return
+        sl, J = Q.get("s"), Q.get("J") or {}
+        for j in (18, 19, 20):
+            X = J.get(str(j)) or J.get(j)
+            if not X or not X.get("p"): continue
+            P = X["p"]; ida, vta = P[:max(1, len(P) // 2)], P[max(1, len(P) // 2):]
+            clave = f"{sl}-{j}"
+            if clave in (self.E.get("qmxida") or []): continue
+            ult = max(r[1] for r in ida)
+            if self.now < ult + 105 * 60: continue                        # todavía se juega la ida
+            if self.now > ult + 14 * 3600 or (vta and self.now > min(r[1] for r in vta)): # muy tarde: ya no se avisa
+                self.E.setdefault("qmxida", []).append(clave); continue
+            F = af("fixtures", ids="-".join(str(r[0]) for r in ida))
+            if len(F) < len(ida) or any((f.get("fixture", {}).get("status") or {}).get("short") not in ("FT", "AET", "PEN") for f in F): continue
+            corto = {"Guadalajara Chivas": "Chivas", "Club America": "América", "U.N.A.M. - Pumas": "Pumas", "Atletico San Luis": "San Luis", "Club Queretaro": "Querétaro"}
+            nom = lambda t: corto.get(t.get("name", ""), t.get("name", ""))
+            res = {}; txt = []
+            for f in sorted(F, key=lambda f: f["fixture"]["timestamp"]):
+                gl, gv = f["goals"]["home"], f["goals"]["away"]
+                res[str(f["fixture"]["id"])] = "L" if gl > gv else "V" if gl < gv else "E"
+                txt.append(f"{nom(f['teams']['home'])} {gl}-{gv} {nom(f['teams']['away'])}")
+            ronda = {18: "los cuartos de final", 19: "las semifinales", 20: "la final"}[j]
+            vuelta = ""
+            if vta:
+                d = datetime.fromtimestamp(min(r[1] for r in vta), MX)
+                vuelta = " La vuelta es el " + ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"][d.weekday()] + "."
+            n = 0
+            for d in self.db.donde("qmx_picks", "jid", "==", f"{sl}-{j}"):
+                uid, p = d.get("uid"), d.get("p") or {}
+                if uid not in self.subs: continue
+                tiene = [k for k in res if k in p]
+                if not tiene: continue
+                ok = sum(1 for k in tiene if p[k] == res[k])
+                b = f"{', '.join(txt)}. Le atinaste a {ok} de {len(res)}.{vuelta}"
+                self.manda(uid, "cie", f"📊 Así quedó la ida de {ronda}", b, "/#quinielamx", f"qida-{sl}-{j}-{uid[:8]}"); n += 1
+            print(f"Liguilla: terminó la ida de {ronda}; avisos {n}")
+            self.E.setdefault("qmxida", []).append(clave)
 
     def qmx_resultado(self):
         """Cuando termina una jornada de la Quiniela Liga MX: tus aciertos, tu lugar en la general y en tu grupo (sin nombres: el log es público)."""
@@ -588,8 +654,12 @@ class Avisos:
         except Exception as e: print("Cierres:", e)
         try: self.jd_racha()
         except Exception as e: print("Jugador del día:", repr(e)[:150])
+        try: self.jd_diario()
+        except Exception as e: print("Jugador del día (diario):", repr(e)[:150])
         try: self.qmx_resultado()
         except Exception as e: print("Quiniela, resultado:", repr(e)[:150])
+        try: self.qmx_ida()
+        except Exception as e: print("Liguilla, ida:", repr(e)[:150])
         try: self.semanal()
         except Exception as e: print("Resumen semanal:", e)
         try: self.periodico()

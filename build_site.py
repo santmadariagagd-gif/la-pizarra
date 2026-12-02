@@ -1638,11 +1638,25 @@ def af_torneo(f):
     return f["_t"] if "_t" in f else af_torneo_pref(f)
 def af_regular(f):
     return str((f.get("league") or {}).get("round") or "").rsplit("-",1)[-1].strip().isdigit()
-def af_torneo_actual(F):
+def af_torneo_actual(F,ahora=None):
     reg=[f for f in F if af_regular(f) and af_torneo(f)]
     if not reg: return None
-    ya=[f for f in reg if f["fixture"]["timestamp"]<=time.time()]
-    return af_torneo(max(ya,key=lambda f:f["fixture"]["timestamp"]) if ya else min(reg,key=lambda f:f["fixture"]["timestamp"]))
+    now=ahora or time.time(); ts=lambda f:f["fixture"]["timestamp"]
+    ya=[f for f in reg if ts(f)<=now]
+    t=af_torneo(max(ya,key=ts) if ya else min(reg,key=ts))
+    # 2 dic 2026 (Clausura 2027): cuando el torneo ya terminó, se pasa al siguiente ANTES de que empiece, para que la jornada 1
+    # de la quiniela y del Survivor se abra a tiempo. "Terminó" = ya se jugó su final (o, si no se encuentra, falta menos de una
+    # semana para el siguiente) y no queda ningún partido suyo por jugarse.
+    fut=[f for f in reg if ts(f)>now and af_torneo(f)!=t]
+    if fut:
+        sig=min(fut,key=ts); FINS=("FT","AET","PEN","AWD","WO")
+        st=lambda f:(f["fixture"].get("status") or {}).get("short")
+        mio=[f for f in F if af_torneo(f)==t]
+        pend=[f for f in mio if st(f) not in FINS+("PST","CANC","ABD") and ts(f)>now-4*3600]
+        rd=lambda f:str((f.get("league") or {}).get("round") or "").lower()
+        final=[f for f in mio if "final" in rd(f) and "semi" not in rd(f) and "quarter" not in rd(f) and "1/" not in rd(f)]
+        if not pend and ((final and all(st(f) in FINS for f in final)) or ts(sig)-now<7*86400): t=af_torneo(sig)
+    return t
 # El jugador del día (27 nov 2026): juego tipo Wordle. Lista de jugadores de la Liga MX con minutos en el torneo actual y su edad,
 # nacionalidad y foto (API-Football /players, ~25 páginas, con caché). La página escoge al del día con la fecha (igual para todos).
 NAC_ES={"Mexico":"México","Argentina":"Argentina","Colombia":"Colombia","Uruguay":"Uruguay","Paraguay":"Paraguay","Chile":"Chile","Ecuador":"Ecuador",
@@ -2518,7 +2532,7 @@ try:   # se empieza limpio en cada corrida
     os.makedirs(os.path.join(aqui,'docs','datos'),exist_ok=True)
     json.dump({"al":datetime.now(ZoneInfo("UTC")).strftime("%Y-%m-%dT%H:%MZ"),"errores":[]},open(os.path.join(aqui,'docs','datos','estado_build.json'),'w',encoding='utf-8'))
 except Exception: pass
-QMX_DESDE=13   # primera jornada de la quiniela (la página usa lo mismo)
+QMX_DESDE_T={"A2026":13}   # primera jornada de la quiniela por torneo (la página usa lo mismo); desde el Clausura 2027, la 1
 def _alias_uid(db,uid):
     """Nombre corto de un usuario para las tablas: alias de La Quinteta, nombre de la cuenta ("Santiago M.") o lo que va antes de la @."""
     try:
@@ -2686,12 +2700,12 @@ def _qmx():
     try:
         import hashlib
         from firebase_admin import auth as _fa
-        cerr=sorted([int(j) for j,x in J.items() if x["pr"]<=ahora and int(j)>=QMX_DESDE])
+        cerr=sorted([int(j) for j,x in J.items() if x["pr"]<=ahora and int(j)>=QMX_DESDE_T.get(slug,1)])
         U={}; ULL={}
         for d in db.collection('qmx_picks').where('s','==',slug).stream():
             x=d.to_dict() or {}
             if x.get("uid") and x.get("j")=="llave": ULL[x["uid"]]=x; continue
-            if x.get("uid") and str(x.get("j")) in J and int(x.get("j"))>=QMX_DESDE: U.setdefault(x["uid"],{})[int(x["j"])]=x
+            if x.get("uid") and str(x.get("j")) in J and int(x.get("j"))>=QMX_DESDE_T.get(slug,1): U.setdefault(x["uid"],{})[int(x["j"])]=x
         FIN=("FT","AET","PEN","AWD","WO")
         res=lambda r:None if r[6] not in FIN or r[4] is None else ("L" if r[4]>r[5] else "V" if r[4]<r[5] else "E")
         JJ={}

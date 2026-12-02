@@ -2705,6 +2705,8 @@ html.pzapp,html.pzapp body{touch-action:manipulation;-webkit-text-size-adjust:10
 .q5ok{position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;background:var(--mark);color:#15241F;font:800 12px/20px var(--body);font-style:normal;text-align:center;border:2px solid var(--bg)}
 .q5save{width:100%;max-width:640px;min-height:52px;border-radius:16px;font:400 20px var(--tab);text-transform:uppercase}
 .smxc.mal b{background:#F29C8C;color:#15241F}.smxc.mal img{opacity:.5;filter:grayscale(.6)}.smxc.vivo b{background:#F2D466;color:#15241F}
+.hmserie{position:relative;display:block;font:600 13px var(--body);opacity:.95;text-align:center}.hmserie b{font-weight:800}
+.hmhero.mini .hmserie{font-size:12px;text-align:left}
 </style>
 <script>
 // Google Analytics 4. build_site.py cambia __GA_ID__ por el ID de google_analytics.txt (G-XXXXXXX);
@@ -7684,6 +7686,8 @@ const qmxLpz=pr=>pr?["L","E","V"][pr.indexOf(Math.max(...pr))]:null;
 // 13 nov 2026: la Liguilla entra a la quiniela como 18 = cuartos, 19 = semis y 20 = final (ida y vuelta juntas)
 const QMX_NJ={18:["Cuartos de final","Cuartos"],19:["Semifinales","Semis"],20:["Final","Final"]};
 const qmxNomJ=j=>QMX_NJ[j]?.[0]||`Jornada ${j}`, qmxCorJ=j=>QMX_NJ[j]?.[1]||`J${j}`, qmxDeJ=j=>QMX_NJ[j]?(+j===20?"de la final":`de ${QMX_NJ[j][0].toLowerCase()==="semifinales"?"las semifinales":"los cuartos de final"}`):`de la jornada ${j}`;
+// 2 dic 2026: primera jornada de la quiniela por torneo (en el Apertura 2026 arrancó en la 13; desde el Clausura 2027, la 1)
+const qmxDesde=()=>({A2026:13})[qmxD()?.s]??1;
 function qmxJornadas(){ const J=qmxD()?.J||{}; return Object.keys(J).map(Number).sort((a,b)=>a-b); }
 function qmxAbierta(){ const J=qmxD().J, L=qmxJornadas(), now=Date.now()/1000; return L.find(j=>J[j].pr>now)??null; }
 function qmxDefault(){ const J=qmxD().J, L=qmxJornadas(), now=Date.now()/1000;
@@ -7981,7 +7985,7 @@ async function qmxGrRender(){
 async function qmxTabla(g){
   const box=$("#qmxTabla"); const ms=await ACCT.db.collection(`grupos/${g.id}/miembros`).get().catch(()=>null); if(!ms) { box.innerHTML=`<p class="note">No pudimos cargar el grupo.</p>`; return; }
   QMX.prem=null; const M=ms.docs.map(d=>({uid:d.id,...d.data()})), J=qmxD().J, now=Date.now()/1000;
-  const desde=13, Ls=qmxJornadas().filter(j=>j>=desde&&J[j].pr<=now);
+  const desde=qmxDesde(), Ls=qmxJornadas().filter(j=>j>=desde&&J[j].pr<=now);
   const T=Object.fromEntries(M.map(m=>[m.uid,{n:m.nombre||"Jugador",pts:0,gan:0,err:0,ult:null}]));
   const [Gen,H]=await Promise.all([qmxTablaGen(),Promise.all(M.map(m=>q5Hash(m.uid))),qmxVivoYa(Ls)]); M.forEach((m,i)=>m.h=H[i]);
   let ultJ=null, ultP={};
@@ -8007,7 +8011,7 @@ async function qmxTabla(g){
     ${qmxEscogio(P,M,ultP,yo)}<details class="pzdet"><summary>Picks ${qmxDeJ(ultJ)} en tabla</summary><div class="tbl qmxpk"><table><thead><tr><th class="l">Partido</th>${M.map(m=>`<th>${acctEsc((m.nombre||"").split(" ")[0])}</th>`).join("")}</tr></thead><tbody>${P.map(r=>{ const R=qmxRes(r,QMX.vivo);
       return `<tr><td class="l">${hoyEsc(qmxEq(r[2]).ab||qmxEq(r[2]).n)} ${R.gl!=null&&(R.fin||R.vivo)?`${R.gl}-${R.gv}`:"vs"} ${hoyEsc(qmxEq(r[3]).ab||qmxEq(r[3]).n)}</td>${M.map(m=>{ const k=ultP[m.uid]?.pk?.p?.[r[0]]; return `<td class="${R.fin&&k?(k===R.r?"ok":"mal"):""}">${k||"–"}</td>`; }).join("")}</tr>`; }).join("")}</tbody></table></div></details>
     <p class="note">Desempate de cada jornada: goles más cercanos. En la tabla, empate en puntos: más jornadas ganadas.</p>`
-    :`<p class="note">La tabla arranca cuando cierre la primera jornada (la ${qmxAbierta()??13}). Los picks de los demás se ven en cuanto se cierra.</p>`;
+    :`<p class="note">La tabla arranca cuando cierre la primera jornada (la ${qmxAbierta()??qmxDesde()}). Los picks de los demás se ven en cuanto se cierra.</p>`;
 }
 async function qmxJoinRender(){
   const id=QMX.join; let el=$("#qmxJoin"); if(!id){ el?.remove(); return; }
@@ -10763,7 +10767,7 @@ const duT=d=>d?.tipo==="fan"&&/^MX/.test(String(d.k||""))?["Fantasy Liga MX","#9
 // Lo que se puede retar ahorita: la siguiente jornada de cada juego que todavía no empieza
 async function duOpciones(){
   const O=[], now=Date.now()/1000;
-  try{ const Q=qmxD(), j=Q?qmxAbierta():null; if(j!=null&&j>=13) O.push({tipo:"mx",k:qmxJid(j),e:qmxNomJ(j),cierre:Q.J[j].pr,det:"Gana quien le atine a más partidos. Desempate: los goles más cercanos."}); }catch(e){}
+  try{ const Q=qmxD(), j=Q?qmxAbierta():null; if(j!=null&&j>=qmxDesde()) O.push({tipo:"mx",k:qmxJid(j),e:qmxNomJ(j),cierre:Q.J[j].pr,det:"Gana quien le atine a más partidos. Desempate: los goles más cercanos."}); }catch(e){}
   for(const Lg of ["ucl","mx"]) try{ const F=await duFanD(Lg); if(F?.j){ const ks=Object.entries(F.j).sort((a,b)=>a[1].pr-b[1].pr).map(([k])=>k), L=ks.filter((k,i)=>i>=Math.max(0,ks.indexOf(F.desde)));
     const k=L.find(k=>F.j[k].pr>now); if(k) O.push({tipo:"fan",k:`${F.slug||"UCL"+F.s}-${k}`,e:F.j[k].n||k,cierre:F.j[k].pr,det:"Gana quien haga más puntos con su once en esa jornada."}); } }catch(e){}
   const m=rdMas(rdHoy(),1), fm=pzDTF("es-MX",{timeZone:"UTC",weekday:"long",day:"numeric"}).format(new Date(m+"T12:00:00Z"));
@@ -11008,7 +11012,7 @@ async function hoyJdPinta(){ const el=$("#hoyJd"); if(!el) return; jdBtnPinta();
   const f=jdFecha(), st=JD_ORD.map(k=>jdEstado(k)), falta=st.filter(e=>e!=="fin").length;
   el.innerHTML=`<section class="jdhoy" aria-label="Juegos del día"><div class="jdhoyh"><span class="jdico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span><div><small>Juegos del día</small><b>El jugador del día</b><em>${falta?`Adivina al jugador en ${JD_MAX} intentos · te ${falta===1?"falta 1":`faltan ${falta}`}`:"Ya jugaste los 3 de hoy. Mañana hay más."}</em></div></div>
     <div class="jdhoyb">${JD_ORD.map((k,i)=>{ const H=jdDias(jdLs(),k)[f]; return `<button data-jdabre="${k}" class="${st[i]}"><span aria-hidden="true">${JD_DEPS[k].ico}</span><b>${JD_DEPS[k].n}</b><small>${st[i]==="fin"?(H.w?`✓ en ${H.g.length}`:"✗ no salió"):st[i]==="va"?`Vas ${H.g.length}/${JD_MAX}`:"Jugar"}</small></button>`; }).join("")}</div></section>`; }
-(()=>{ try{ const j=new URLSearchParams(location.search).get("jugador"); if(j) setTimeout(()=>jdAbre(JD_DEPS[j]?j:"mx"),900); }catch(e){} setTimeout(()=>{ hoyJdPinta().catch(()=>{}); },600); })();
+(()=>{ try{ const j=new URLSearchParams(location.search).get("jugador"); if(j) setTimeout(()=>jdAbre(JD_DEPS[j]?j:undefined),900); }catch(e){} setTimeout(()=>{ hoyJdPinta().catch(()=>{}); },600); })();
 // ---------- Tu portada (28 oct 2026): escoge qué sale en Hoy y en qué orden ----------
 // localStorage "pz_hoy" = {o: [secciones ocultas], ord: [orden de las de la columna principal]}; viaja con tu cuenta.
 const HOY_SEC=[["hoyPor","Saludo y tus pendientes","Tu equipo de hoy, el cierre de tus picks y tu semana",0],["hoyRd","Reto del día","Una pregunta al día; si le atinas, tu racha sube",0],["hoyVivo","En vivo","Los partidos que se están jugando",0],
@@ -12496,6 +12500,19 @@ function hmElige(L){ if(!L.length) return null; const orden=["mx","sel","nfl","u
   const viv=L.filter(x=>x.st==="in"), pre=L.filter(x=>x.st==="pre"&&!x.tbd&&x.ts>now-600), post=L.filter(x=>x.st==="post");
   const de=(G,f)=>G.sort((a,b)=>peso(a)-peso(b)||f(a,b))[0];
   return de(viv,(a,b)=>a.ts-b.ts)||de(pre,(a,b)=>a.ts-b.ts)||de(post,(a,b)=>b.ts-a.ts); }
+// 2 dic 2026: en la Liguilla, el partido grande dice si es ida o vuelta y, en la vuelta, el global y quién va pasando
+// (empate en el global: pasa el mejor de la tabla, con los lugares de qmx.L.sem).
+function hmSerie(x){ if(x.lk!=="mx"||x.tipo!=="f") return ""; let Q; try{ Q=qmxD(); }catch(e){ return ""; } if(!Q?.J) return "";
+  for(const j of [18,19,20]){ const X=Q.J[j]; if(!X?.p) continue; const i=X.p.findIndex(r=>String(r[0])===String(x.vid)); if(i<0) continue;
+    const n=Math.max(1,X.p.length/2), ida=i<n, r=X.p[i], sem=(Q.L?.sem||[]).map(Number), sd=id=>sem.indexOf(+id)+1, ronda=QMX_NJ[j][0].replace(/es$/,"").replace(/s$/,"").toLowerCase();
+    const etq=`${ida?"Ida":"Vuelta"} · ${j===20?"final":ronda==="semifinal"?"semifinal":"cuartos"}${sd(r[2])&&sd(r[3])?` · ${Math.min(sd(r[2]),sd(r[3]))} vs ${Math.max(sd(r[2]),sd(r[3]))}`:""}`;
+    if(ida) return `<span class="hmserie">${hoyEsc(etq)}</span>`;
+    const o=X.p.find((q,k)=>k<n&&+q[2]===+r[3]&&+q[3]===+r[2]); if(!o||o[4]==null||o[5]==null) return `<span class="hmserie">${hoyEsc(etq)}</span>`;
+    const vivo=x.st==="in"||x.st==="post", gh=(vivo?+(x.eq[0].score||0):0)+(+o[5]), ga=(vivo?+(x.eq[1].score||0):0)+(+o[4]);   // local de la vuelta = visitante de la ida
+    const nm=id=>qmxEq(id).n, pasa=gh>ga?r[2]:ga>gh?r[3]:(sd(r[2])&&sd(r[3])?(sd(r[2])<sd(r[3])?r[2]:r[3]):null);
+    const verbo=x.st==="post"?"pasa":x.st==="in"?"va pasando":"pasaría";
+    return `<span class="hmserie"><b>Global ${gh}-${ga}</b> · ${hoyEsc(etq)}${pasa?` · ${verbo} <b>${hoyEsc(nm(pasa))}</b>${gh===ga?" (mejor lugar)":""}`:""}</span>`; }
+  return ""; }
 function hmHeroHTML(x,mini){ if(!x) return "";
   const [h,a]=x.tipo==="n"?[x.eq[1],x.eq[0]]:x.eq, oscuro=c=>c&&(.299*parseInt(c.slice(1,3),16)+.587*parseInt(c.slice(3,5),16)+.114*parseInt(c.slice(5,7),16))<=125;
   const c1=hmOsc([h.c,h.c2].find(oscuro)||h.c||HM_COLFALLA), c2=hmOsc([a.c,a.c2].find(c=>oscuro(c)&&c.toLowerCase()!==c1.toLowerCase())||a.c||"#1F332D");
@@ -12509,7 +12526,7 @@ function hmHeroHTML(x,mini){ if(!x) return "";
   return `<button class="fvhero hmhero${mini?" mini":""}${vivo?" vivo":""}${fin?" fvfin":""}" style="--c1:${c1};--c2:${c2}"${x.abre}${vv}><span class="fvhbg"></span>
     <span class="fvhtop"><span class="fvhtag">${vivo?`<i class="fvpulse"></i>En vivo · ${hoyEsc(x.min||"")}`:fin?"Terminó":mini?hoyEsc(hr):"El partido del día"}</span><span class="fvhcomp">${hoyEsc(x.liga)}</span></span>
     <span class="hmmid">${eqH(h)}${mid}${eqH(a)}</span>
-    ${pb}
+    ${hmSerie(x)}${pb}
     <span class="fvhbot">${vivo?`<span>Toca para ver el partido</span>`:fin?`<span>${hoyEsc(x.min||"Final")} · ${hoyEsc(d.toLowerCase())}</span>`:`<span><b>${hoyEsc(d)}</b> · ${hoyEsc(hr)}</span><span class="fvhcd" data-fvcd="${x.ts}">${hoyEsc(favsFalta(x.ts)||"Ya empezó")}</span>`}</span></button>`; }
 function hmFila(x,conDia){ const [dd]=favsCuando(x.ts), hr=hoyHora(new Date(x.ts*1000)), vivo=x.st==="in", fin=x.st==="post"||x.st==="susp";
   const t=vivo?`<b class="vivo">${hoyEsc(x.min||"En vivo")}</b>`:fin?`<small>${x.st==="susp"?hoyEsc(x.min):"Final"}</small>`:x.tbd?"<b>Por definir</b>":conDia?`<b>${hoyEsc(dd)}</b><small>${hoyEsc(hr)}</small>`:`<b>${hoyEsc(hr)}</b>`;
@@ -13661,7 +13678,7 @@ function ntPinta(){
 // ----- Avisos al teléfono (29 oct 2026) -----
 // Se pide permiso, Firebase Cloud Messaging da una clave de este aparato y se guarda en avisos_tk/{uid} (solo tú la lees).
 // El robot avisos.py (GitHub, cada 10 min) manda los avisos; sw.js los muestra aunque la página esté cerrada.
-const PUSH_K="pz_push", PUSH_P={eq:["Partidos de tus equipos","Cuando están por empezar y el resultado final"],gol:["Goles","Cada gol de tus equipos de fútbol"],soc:["Amigos","Solicitudes y comentarios en tus posts"],ret:["Retos","Cuando un amigo te reta a un duelo"],riv:["Sufrimiento ajeno","Cuando pierde el rival de toda la vida de tu equipo"],cie:["Recordatorios y resumen","Si está por cerrar algo y no has jugado, tu lugar al terminar cada jornada, tu racha del jugador del día y tu semana cada lunes"],fantasy:["Tu fantasy en vivo","Jugadas grandes de tus titulares, si tu rival te pasa y el resultado final"]};
+const PUSH_K="pz_push", PUSH_P={eq:["Partidos de tus equipos","Cuando están por empezar y el resultado final"],gol:["Goles","Cada gol de tus equipos de fútbol"],soc:["Amigos","Solicitudes y comentarios en tus posts"],ret:["Retos","Cuando un amigo te reta a un duelo"],riv:["Sufrimiento ajeno","Cuando pierde el rival de toda la vida de tu equipo"],cie:["Recordatorios y resumen","Si está por cerrar algo y no has jugado, tu lugar al terminar cada jornada y tu semana cada lunes"],jd:["El jugador del día","Cuando sale el de hoy y si tu racha está en riesgo"],fantasy:["Tu fantasy en vivo","Jugadas grandes de tus titulares, si tu rival te pasa y el resultado final"]};
 const pushLs=()=>{ try{ return JSON.parse(localStorage.getItem(PUSH_K)||"{}")||{}; }catch(e){ return {}; } };
 const pushGuardaLs=o=>{ try{ localStorage.setItem(PUSH_K,JSON.stringify(o)); }catch(e){} };
 const pushIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -13687,7 +13704,7 @@ async function pushToken(){
 }
 async function pushDoc(f){ const ref=ACCT.db.doc(`avisos_tk/${ACCT.user.uid}`); let d={}; try{ d=(await ref.get()).data()||{}; }catch(e){}
   const n=f(d); await ref.set({tk:n.tk,p:n.p,t:firebase.firestore.FieldValue.serverTimestamp()}); return n; }
-const PUSH_P0={eq:1,gol:1,soc:1,ret:1,riv:1,cie:1};
+const PUSH_P0={eq:1,gol:1,soc:1,ret:1,riv:1,cie:1,jd:1};
 async function pushActiva(){
   const per=await Notification.requestPermission(); if(per!=="granted") return per;   // se pide primero (en iPhone tiene que ser justo al picar)
   const tk=await pushToken(); if(!tk) throw new Error("sin clave");
