@@ -2605,6 +2605,28 @@ body:has(.fanpick){overflow:hidden}
 .jdhoyb button>span{font-size:20px}.jdhoyb b{font:700 15px var(--display)}.jdhoyb small{font:700 12.5px var(--body);color:var(--mark)}
 .jdhoyb button.va{border-style:dashed}.jdhoyb button.fin{border-color:var(--line);background:none}.jdhoyb button.fin small{color:var(--good)}
 .jdtabs{margin-right:48px}@media (max-width:460px){.jdtabs button>span{display:none}.jdtabs button{font-size:13.5px;gap:4px}}
+/* 2 dic 2026: Hoy, diseño C (portada + atajos) */
+.hat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+@media (min-width:721px){.hat{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.hatb{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:92px;padding:12px;border-radius:16px;background:var(--surface,#263D36);border:1px solid var(--line,#3A554C);color:var(--ink);text-align:left;cursor:pointer;font:inherit;-webkit-tap-highlight-color:transparent}
+.hatb.on{border:2px solid var(--mark);padding:11px}
+.hatb svg{margin-bottom:2px}.hatb .i-jd{color:var(--mark)}.hatb .i-rd{color:#C9A7F0}.hatb .i-viv{color:#F29C8C}.hatb .i-bol{color:#9CC7E6}
+.hatb b{font:700 16px var(--display)}.hatb small{font:600 12.5px var(--body);color:var(--muted)}.hatb small.y{color:var(--mark);font-weight:700}.hatb small.ok{color:var(--good)}.hatb small.r{color:#F29C8C;font-weight:700}
+.hatb:focus-visible{outline:2px solid var(--mark);outline-offset:2px}
+#hoy #hoyJd{display:none}
+#hoy:not(:has(.hoyuna)) #hoyRd,#hoy:not(:has(.hoyuna)) #hoyVivo,#hoy #hoyBoleta{display:none}
+#hoy[data-hat="rd"] #hoyRd,#hoy[data-hat="viv"] #hoyVivo,#hoy[data-hat="bol"] #hoyBoleta{display:block;animation:fansube .25s ease-out}
+.bienv.bienv1{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:12px;background:rgba(242,212,102,.1);border:0;margin:0 0 12px;font-size:13.5px;line-height:1.4}
+.bienv.bienv1 .q5link{font-weight:700;padding:0;min-height:0}.bienv.bienv1 .pfnx{position:static;flex:none}
+#htab-rk{display:none}
+@media (max-width:720px){
+  #hoy:not(:has(.hoyuna)) #htab-rk{display:block}
+  #hoy:not(:has(.hoyuna)) .hoyside{display:none}
+  #hoy[data-htab="rk"]:not(:has(.hoyuna)) .hoyside{display:block}
+}
+@media (min-width:721px){#hoy[data-htab="rk"] .hoymain>[data-hgrp="ult"]{display:block}}
+@media(min-width:1000px){#hoy>#hoyAt{grid-column:2;grid-row:2;align-self:start;margin-top:22px;grid-template-columns:repeat(2,minmax(0,1fr))}#hoy>#hoyBoleta{grid-column:1/-1;grid-row:auto;margin-top:0}}
+@media (max-width:720px){#hoy:not(:has(.hoyuna)) .htabs button{flex:1 1 auto;padding:0 2px;font-size:13px;letter-spacing:0}}
 </style>
 <script>
 // Google Analytics 4. build_site.py cambia __GA_ID__ por el ID de google_analytics.txt (G-XXXXXXX);
@@ -2709,6 +2731,7 @@ if(/^G-[A-Z0-9]+$/.test(window.PZ_GA)){
   <div class="hoyhead"><div><h2><span class="hm">Hoy</span><span class="hd">Hoy en La Pizarra</span></h2><p id="hoyFecha"></p></div><div class="hoyacc"><div class="hseg" id="hoyFiltro" role="group" aria-label="Filtrar por deporte"></div><button class="hcfgbtn" id="hoyCfg" aria-label="Personalizar tu portada" title="Personalizar tu portada"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div></div>
   <div id="hoyFf"></div>
   <div id="hoyPortada"></div>
+  <nav id="hoyAt" class="hat" aria-label="Atajos de hoy"></nav>
   <div id="hoyJd"></div>
   <div id="hoyBoleta"></div>
   <div id="hoyBv"></div>
@@ -10005,9 +10028,8 @@ document.addEventListener("click",ev=>{ const t=ev.target; if(!t.closest) return
 });
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) setTimeout(()=>pasosPinta().catch(()=>{}),600); });
 function bienvHTML(){ if(typeof acctOk!=="function"||acctOk()||!D.fb?.apiKey) return ""; try{ if(sessionStorage.getItem("pz_bienvx")) return ""; }catch(e){} const n=invNom();
-  return `<div class="bienv"><button class="pfnx" data-bienvx="1" aria-label="Cerrar">×</button><b>${n?`${hoyEsc(n)} te invitó a La Pizarra`:"Juega con tus amigos, gratis"}</b>
-    <ul><li><span>🏆</span>Quinielas de Liga MX y NFL</li><li><span>🛡️</span>Survivor: un equipo por jornada, sin repetir</li><li><span>⚽</span>Fantasy de Champions y Liga MX</li><li><span>❓</span>Un reto nuevo cada día</li></ul>
-    <span class="bienvb"><button class="btn" data-acct>${n?"Entrar y jugar con "+hoyEsc(n.split(" ")[0]):"Crear mi cuenta"}</button><small>Con Google, en 10 segundos. Sin costo.</small></span></div>`; }
+  // 2 dic 2026 (Hoy C): en una sola línea
+  return `<div class="bienv bienv1"><span>${n?`<b>${hoyEsc(n)}</b> te invitó: juega contra tus amigos, gratis.`:"Juega contra tus amigos, gratis."} <button class="q5link" data-acct>${n?"Entrar y jugar con "+hoyEsc(n.split(" ")[0]):"Crea tu cuenta"}</button></span><button class="pfnx" data-bienvx="1" aria-label="Cerrar">×</button></div>`; }
 document.addEventListener("click",ev=>{ if(ev.target.closest?.("[data-bienvx]")){ try{ sessionStorage.setItem("pz_bienvx","1"); }catch(e){} ev.target.closest(".bienv")?.remove(); pzTrack("bienvenida_x",{}); } });
 function perfNudgePinta(){ const bv=$("#hoyBv"); if(bv) bv.innerHTML=bienvHTML(); const el=$("#hoyPf"); if(el) el.innerHTML=perfNudgeHTML()||(typeof pushNudgeHTML==="function"?pushNudgeHTML():"")||sufNudgeHTML()||(typeof invNudgeHTML==="function"?invNudgeHTML():""); if(typeof invCarga==="function"&&amOk()&&!INV.L) invCarga().then(()=>{ if(!el.innerHTML.trim()) el.innerHTML=invNudgeHTML(); }); }
 // 3 nov 2026: mucha gente no ha visto el Sufrómetro (vive en Favoritos, a media página). Tarjeta en Hoy hasta que lo vea o la cierre.
@@ -10597,7 +10619,7 @@ async function rdPinta(){
       ${yo?.r?`<span class="vfl rdfl">${VIDA_FLAMA}${yo.r}</span>`:""}</div>
     <b class="rdq">${hoyEsc(T.q)}</b>${opsH}${estado}
     <div class="rdpie">${!cerr?`<span class="rdcd" data-rdcd="${c.ts}"></span>`:ayerH||"<span></span>"}<button class="q5link" data-rdsem="1">Tu semana</button></div></section>`;
-  RD.k=0; rdTick();
+  RD.k=0; rdTick(); HAT.rd=null; try{ hoyAtPinta(); }catch(e){}
 }
 function rdTick(){ for(const e of document.querySelectorAll("[data-rdcd]")){ let s=Math.max(0,Math.round(+e.dataset.rdcd-Date.now()/1000)); if(!s){ rdPinta(); return; }
   const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; e.textContent=`Cierra en ${h?h+":":""}${String(m).padStart(h?2:1,"0")}:${String(x).padStart(2,"0")}`; } }
@@ -10859,7 +10881,7 @@ document.addEventListener("click",ev=>{ const t=ev.target; if(!t.closest) return
   if(t.closest("#jdShare")) return jdComparte();
   if((b=t.closest("[data-jdabre]"))) return jdAbre(b.dataset.jdabre||undefined); });
 // Botón fijo arriba (con puntito si te falta jugar alguno hoy)
-function jdBtnPinta(){ const b=$("#jdBtn"); if(!b) return; const falta=JD_ORD.filter(k=>jdEstado(k)!=="fin").length; b.classList.toggle("falta",falta>0);
+function jdBtnPinta(){ try{ hoyAtPinta(); }catch(e){} const b=$("#jdBtn"); if(!b) return; const falta=JD_ORD.filter(k=>jdEstado(k)!=="fin").length; b.classList.toggle("falta",falta>0);
   b.setAttribute("aria-label",falta?`Juegos del día: te faltan ${falta}`:"Juegos del día: ya jugaste todos"); }
 // Tarjeta en Hoy: los 3 juegos
 async function hoyJdPinta(){ const el=$("#hoyJd"); if(!el) return; jdBtnPinta();
@@ -12870,7 +12892,37 @@ async function hoyFfCarga(){
 setInterval(()=>{ if(!document.hidden&&!$("#hoy")?.classList.contains("hidden")) hoyFfCarga(); },60e3);
 // ---- Pestañas de Hoy (23 nov 2026): arriba lo esencial (nota principal, Tu boleta, reto, en vivo); lo demás en 4 pestañas,
 // una a la vez. Se recuerda la última que viste.
-const HOY_TABS=[["ult","Lo último"],["par","Partidos"],["eq","Mis equipos"],["vid","Videos"]];
+const HOY_TABS=[["ult","Lo último"],["par","Partidos"],["eq","Mis equipos"],["rk","Rankings"],["vid","Videos"]];
+// ---- Hoy, diseño C (2 dic 2026): portada + 4 atajos (Jugador del día, Reto, En vivo, Tus quinielas). Cada atajo abre su
+// sección justo debajo (una a la vez) o el juego; los rankings y tablas de "Lo de La Pizarra" pasan a la pestaña Rankings en celular.
+const HAT={k:"",rd:null};
+const HAT_ICO={jd:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',rd:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',
+  viv:'<circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="9"/>',bol:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>'};
+const HAT_SEC={rd:"hoyRd",viv:"hoyVivo",bol:"hoyBoleta"};
+function hatCuenta(s){ if(s<=0) return "ya"; const h=Math.floor(s/3600), m=Math.floor(s%3600/60); return h>=24?`${Math.floor(h/24)}d ${h%24}h`:h?`${h}h ${String(m).padStart(2,"0")}m`:`${m} min`; }
+async function hoyAtPinta(){ const el=$("#hoyAt"); if(!el) return; const now=Date.now()/1000, T=[];
+  // Jugador del día
+  try{ const n=JD_ORD.filter(k=>jdEstado(k)!=="fin").length; T.push({k:"jd",n:"Jugador del día",s:n?(n===3?"Te faltan los 3":`Te ${n===1?"falta 1":`faltan ${n}`} de 3`):"✓ Jugaste los 3",c:n?"y":"ok"}); }catch(e){}
+  // Reto del día
+  try{ const f=rdHoy(), D_=HAT.rd||await rdDatos(); HAT.rd=D_; const c=D_?.[f], mi=c?await rdMiResp(f):null;
+    T.push({k:"rd",n:c?.tg?"Reto de Thanksgiving":"Reto del día",s:!c?"Hoy no hay":mi?(c.res&&c.res!=="x"?(mi===c.res?"✓ Le atinaste":"✗ No le atinaste"):"✓ Ya contestaste"):c.ts<=now?"Ya cerró":`Cierra en ${hatCuenta(c.ts-now)}`,c:!c?"":mi?"ok":c.ts<=now?"":"y"}); }catch(e){ T.push({k:"rd",n:"Reto del día",s:"Ver el de hoy",c:""}); }
+  // En vivo
+  try{ const n=(hoyVivoHTML().match(/class="hv"/g)||[]).length; T.push({k:"viv",n:"En vivo",s:n?`${n} ${n===1?"partido":"partidos"} ahora`:"Nada ahora · ver partidos",c:n?"r":""}); }catch(e){}
+  // Tus quinielas (Tu boleta)
+  try{ const h=hoyBoletaHTML(), n=(h.match(/class="hbr"/g)||[]).length, pr=(h.match(/<em[^>]*>([^<]*)<\/em>/)||[])[1];
+    T.push({k:"bol",n:"Tus quinielas",s:n?`${n} ${n===1?"pendiente":"pendientes"}${pr?` · ${pr.trim()}`:""}`:"✓ Al día",c:n?"y":"ok"}); }catch(e){}
+  const html=T.map(t=>`<button class="hatb${HAT.k===t.k?" on":""}" data-hat="${t.k}" aria-expanded="${t.k in HAT_SEC?HAT.k===t.k:"false"}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="i-${t.k}">${HAT_ICO[t.k]}</svg><b>${hoyEsc(t.n)}</b><small class="${t.c}">${hoyEsc(t.s)}</small></button>`).join("");
+  if(el.innerHTML!==html) el.innerHTML=html; }
+function hatAbre(k){ const hoy=$("#hoy"); if(!hoy) return;
+  if(k==="jd"){ HAT.k=""; hoy.dataset.hat=""; hoyAtPinta(); return jdAbre(); }
+  if(k==="viv"&&!(hoyVivoHTML().match(/class="hv"/g)||[]).length){ try{ localStorage.setItem("pz_hoy_tab","par"); }catch(e){} hoyTabsPinta(); HAT.k=""; hoy.dataset.hat=""; hoyAtPinta();
+    const y=$("#hoyTabs").getBoundingClientRect().top+scrollY-12; return window.scrollTo({top:y,behavior:PZ_RM()?"auto":"smooth"}); }
+  if(k==="bol"&&!hoyBoletaHTML()){ return showSport("retas"); }
+  HAT.k=HAT.k===k?"":k; hoy.dataset.hat=HAT.k; pzTrack("hoy_atajo",{k});
+  const sec=HAT.k&&$("#"+HAT_SEC[HAT.k]); if(sec){ $("#hoyAt").after(sec); if(k==="rd"&&typeof rdPinta==="function"){ RD.pt=Date.now(); rdPinta(); } }
+  hoyAtPinta(); }
+document.addEventListener("click",ev=>{ const b=ev.target.closest?.("#hoyAt [data-hat]"); if(b) hatAbre(b.dataset.hat); });
+setInterval(()=>{ if(!document.hidden&&!$("#hoy")?.classList.contains("hidden")) hoyAtPinta().catch(()=>{}); },30e3);
 function hoyTab(){ let t=null; try{ t=localStorage.getItem("pz_hoy_tab"); }catch(e){} return HOY_TABS.some(x=>x[0]===t)?t:"ult"; }
 function hoyTabsPinta(){ const el=$("#hoyTabs"); if(!el) return; const t=hoyTab();
   $("#hoy").dataset.htab=t;
@@ -13028,6 +13080,7 @@ function hoyPaint(){
   hoyArma();
   $("#hoyFecha").textContent=cap(fDay(new Date())); $("#hoyFiltro").innerHTML=hoyFiltroHTML();
   try{ $("#hoyPortada").innerHTML=hoyPortadaHTML(); $("#hoyBoleta").innerHTML=hoyBoletaHTML(); }catch(e){ console.warn("Portada:",e); }
+  hoyAtPinta().catch(e=>console.warn("Atajos:",e));
   hoyFfCarga();
   hoyTabsPinta();
   const st=$("#hoyVivo .hstrip"), x=st?st.scrollLeft:0;
