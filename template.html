@@ -15,7 +15,18 @@
 }catch(e){} })();
 </script>
 <title>La Pizarra · Quiniela, fútbol, NFL y NBA</title>
-<meta name="description" content="Quiniela de la NFL entre amigos, Liga MX y fútbol de Europa, fantasy, la Bota de Oro y La Quinteta de la NBA. Gratis, en español.">
+<meta name="description" content="Quinielas, survivor, fantasy y el jugador del día de Liga MX, NFL, NBA y Europa, contra tus amigos. Gratis, en español.">
+<!-- Vista previa al compartir el link (WhatsApp, iMessage, X) · 2 dic 2026 -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="La Pizarra">
+<meta property="og:locale" content="es_MX">
+<meta property="og:url" content="https://lapizarra.mx/">
+<meta property="og:title" content="La Pizarra · Quinielas, fantasy y el jugador del día">
+<meta property="og:description" content="Quinielas, survivor, fantasy y el jugador del día de Liga MX, NFL, NBA y Europa, contra tus amigos. Gratis, en español.">
+<meta property="og:image" content="https://lapizarra.mx/og/general.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lapizarra.mx/og/general.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20x%3D%226.5%22%20y%3D%227.5%22%20width%3D%2251%22%20height%3D%2239%22%20rx%3D%223%22%20style%3D%22fill%3A%231F332D%3Bstroke%3A%23F2D466%3Bstroke-width%3A4.5%22%3E%3C/rect%3E%3Crect%20x%3D%2212.5%22%20y%3D%2255%22%20width%3D%2239%22%20height%3D%224%22%20rx%3D%222%22%20style%3D%22fill%3A%23F2D466%22%3E%3C/rect%3E%3Cg%20transform%3D%22translate%2832%2027.5%29%20scale%280.84%29%20translate%28-32%20-29%29%22%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2215%22%20r%3D%223%22%20style%3D%22fill%3Anone%3Bstroke%3A%23F2D466%3Bstroke-width%3A2.8%22%3E%3C/circle%3E%3Cpath%20d%3D%22M15%2020%20V40%20H26%20M22.5%2036.5%20L26%2040%20L22.5%2043.5%22%20style%3D%22fill%3Anone%3Bstroke%3A%23EFEBDD%3Bstroke-width%3A3.5%3Bstroke-linecap%3Around%3Bstroke-linejoin%3Around%22%3E%3C/path%3E%3Cpath%20d%3D%22M36%2037%20V14%20H40%20C50%2014%2050%2029%2040%2029%20H37.5%20M41.5%2025%20L37.5%2029%20L41.5%2033%22%20style%3D%22fill%3Anone%3Bstroke%3A%23EFEBDD%3Bstroke-width%3A3.5%3Bstroke-linecap%3Around%3Bstroke-linejoin%3Around%22%3E%3C/path%3E%3Cpath%20d%3D%22M33.5%2041%20L38.5%2046%20M38.5%2041%20L33.5%2046%22%20style%3D%22fill%3Anone%3Bstroke%3A%23F2D466%3Bstroke-width%3A2.8%3Bstroke-linecap%3Around%22%3E%3C/path%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -7621,7 +7632,7 @@ async function q5Tabla(){
 // ----- Grupos de La Quinteta (separados de los de la quiniela NFL) -----
 // Mismo lugar en Firebase que los de la quiniela (grupos/{g} con modos:["q5"] y grupos/{g}/miembros/{uid}), pero la lista
 // de tus grupos de La Quinteta va en tu cuenta (q5.g), así no aparecen en la quiniela. Invitación: lapizarra.mx/?q5g=ID
-const q5Link=id=>`https://lapizarra.mx/?q5g=${id}${pzDe()}`;
+const q5Link=id=>`https://lapizarra.mx/invita/?q5g=${id}${pzDe()}`;
 async function q5GrRender(){
   const box=$("#q5Grp"); if(!box) return;
   if(!(typeof acctOk==="function"&&acctOk())){ box.innerHTML=`<p class="note">Entra con tu cuenta para crear un grupo con tus amigos o unirte a uno.</p>`; return; }
@@ -7842,7 +7853,7 @@ document.addEventListener("click",ev=>{ const b=ev.target.closest?.("[data-ll]")
 });
 
 // ----- Grupos de la Quiniela Liga MX -----
-const qmxLink=id=>`https://lapizarra.mx/?qmxg=${id}${pzDe()}`;
+const qmxLink=id=>`https://lapizarra.mx/invita/?qmxg=${id}${pzDe()}`;
 async function qmxPicksDe(jid,uid){   // picks de otro (o tuyos) de una jornada ya cerrada; las cerradas y terminadas se guardan en el navegador
   const ck=`pz_qmxp_${jid}_${uid}`; try{ const c=JSON.parse(localStorage.getItem(ck)||"null"); if(c) return c; }catch(e){}
   let r=null; try{ const s=await ACCT.db.doc(`qmx_picks/${jid}_${uid}`).get(); if(s.exists) r={p:s.data().p||{},g:s.data().g??null}; }catch(e){ console.warn("Quiniela MX: picks de",jid,e?.code||e); }
@@ -8526,7 +8537,7 @@ async function fanGrupos(){   // Retas v2 (29 oct 2026): Tabla = general y tus g
     <div class="q5new" id="fanNuevo"${FAN.nuevo||(chat&&!G.length)?"":" hidden"}><input id="fanGrNom" maxlength="40" placeholder="Nombre del grupo" aria-label="Nombre del grupo"><button class="q5save" id="fanGrCrear">Crear grupo</button></div><p class="note" id="fanGrMsg"></p>
     ${chat&&!G.length?`<p class="note">Crea un grupo y manda el link a tus amigos: aquí platican y juegan mano a mano cada jornada.</p>`:""}
     <div id="fanGrTabla">${pzSkel(2)}</div>
-    ${g&&!chat?`<p class="note"><a class="q5link" href="https://wa.me/?text=${encodeURIComponent(`Únete a mi grupo «${g.nombre}» de Fantasy en La Pizarra (Champions y Liga MX): https://lapizarra.mx/?fang=${g.id}${pzDe()}`)}" target="_blank" rel="noopener">Invitar por WhatsApp</a> · <button class="q5link" data-fancopy="${g.id}">Copiar link</button> · <button class="q5link" data-fansalir="${g.id}">Salir</button></p>`:""}
+    ${g&&!chat?`<p class="note"><a class="q5link" href="https://wa.me/?text=${encodeURIComponent(`Únete a mi grupo «${g.nombre}» de Fantasy en La Pizarra (Champions y Liga MX): https://lapizarra.mx/invita/?fang=${g.id}${pzDe()}`)}" target="_blank" rel="noopener">Invitar por WhatsApp</a> · <button class="q5link" data-fancopy="${g.id}">Copiar link</button> · <button class="q5link" data-fansalir="${g.id}">Salir</button></p>`:""}
     ${!cuenta?`<div class="qgate"><b>¿Juegas con tus amigos?</b><span>Entra con tu cuenta para crear un grupo, jugar mano a mano y platicar en el chat.</span><button class="btn" data-acct>Entrar</button></div>`:""}`;
   if(!chat&&FAN.tab==="gen"){ chatCierra(); return fanGeneral($("#fanGrTabla")); }
   if(!g){ $("#fanGrTabla").innerHTML=""; return; }
@@ -8617,7 +8628,7 @@ document.addEventListener("click",async ev=>{
       await b.commit(); fanSetIds([...fanIds(),ref.id]); FAN.tab=ref.id; FAN.nuevo=false; pzTrack("fan_crear_grupo",{}); fanGrupos();
     }catch(e){ console.warn("Fantasy: no se pudo crear el grupo",e?.code||e); $("#fanGrMsg").textContent="No se pudo crear el grupo. Intenta de nuevo."; t.disabled=false; }
     return; }
-  if(t.closest("[data-fancopy]")){ const id=t.closest("[data-fancopy]").dataset.fancopy, u=`https://lapizarra.mx/?fang=${id}${pzDe()}`; try{ await navigator.clipboard.writeText(u); t.textContent="¡Copiado!"; setTimeout(()=>{t.textContent="Copiar link";},1500);}catch(e){ prompt("Copia este link:",u); } return; }
+  if(t.closest("[data-fancopy]")){ const id=t.closest("[data-fancopy]").dataset.fancopy, u=`https://lapizarra.mx/invita/?fang=${id}${pzDe()}`; try{ await navigator.clipboard.writeText(u); t.textContent="¡Copiado!"; setTimeout(()=>{t.textContent="Copiar link";},1500);}catch(e){ prompt("Copia este link:",u); } return; }
   if(t.closest("[data-fansalir]")){ const id=t.closest("[data-fansalir]").dataset.fansalir; if(!confirm("¿Salir de este grupo?")) return;
     try{ await ACCT.db.doc(`grupos/${id}/miembros/${ACCT.user.uid}`).delete(); }catch(e){} fanSetIds(fanIds().filter(x=>x!==id)); FAN.tab=null; fanGrupos(); return; }
   if(t.closest("#fanUnir")){ const id=FAN.join; t.disabled=true;
@@ -10306,7 +10317,7 @@ async function amSugeridos(){
   await Promise.all([...M.keys()].slice(0,20).map(perfCargaP));
   AM.sug=[...M.entries()].slice(0,20).map(([uid,n])=>({uid,n})); return AM.sug;
 }
-const amLink=()=>`https://lapizarra.mx/?amigo=${ACCT.user.uid}${pzDn()}`;
+const amLink=()=>`https://lapizarra.mx/invita/?amigo=${ACCT.user.uid}${pzDn()}`;
 // ---- publicar ----
 async function amPublica(clave,o){
   if(!amOk()) return; const yo=ACCT.user.uid, pid=`${yo}_${clave}`.replace(/[^A-Za-z0-9_-]/g,"-").slice(0,140);
@@ -10988,7 +10999,7 @@ async function jdImagen(dep){ const f=jdFecha(), C=JD_DEPS[dep], a=JD.M[dep].get
   return await new Promise(r=>c.toBlob(r,"image/png"));
 }
 async function jdComparte(){ const dep=JD.dep, f=jdFecha(), a=JD.M[dep].get(JD.D[dep].dia[f]), H=jdDias(jdLs(),dep)[f]; if(!H) return;
-  const tx=`La Pizarra · Jugador del día ${JD_DEPS[dep].n} #${jdNum(f,dep)} · ${H.w?H.g.length:"X"}/${JD_MAX}\n${jdCuadros(H.g,a,dep).join("\n")}\nlapizarra.mx/?jugador=${dep}`;
+  const tx=`La Pizarra · Jugador del día ${JD_DEPS[dep].n} #${jdNum(f,dep)} · ${H.w?H.g.length:"X"}/${JD_MAX}\n${jdCuadros(H.g,a,dep).join("\n")}\nhttps://lapizarra.mx/jugador/?jugador=${dep}`;
   pzTrack("jd_comparte",{dep});
   let b=null; try{ b=await jdImagen(dep); }catch(e){ console.warn("jdImagen",e); }
   if(b) return pzCompartir(null,"historia-jugador",{blob:b,titulo:"Presume tu resultado",texto:tx});
@@ -11696,7 +11707,7 @@ async function tuGrupos(){ const el=$("#tuGr"); if(!el) return;
 document.addEventListener("click",ev=>{ const b=ev.target.closest?.("[data-tuact]"); if(!b) return; const k=b.dataset.tuact; pzTrack("tu_accion",{k});
   if(k==="perfil") return perfAbre(); if(k==="pers") return persAbre(); if(k==="avisos") return ntAbre();
   if(k==="cuenta") return (typeof acctOpen==="function"?acctOpen():$("#acctBtn")?.click());
-  if(k==="invita"){ const t=`Juega conmigo en La Pizarra: quinielas, retos y fantasy gratis. https://lapizarra.mx/?vuelve=0${typeof pzDe==="function"?pzDe():""}`;
+  if(k==="invita"){ const t=`Juega conmigo en La Pizarra: quinielas, retos y fantasy gratis. https://lapizarra.mx/invita/?vuelve=0${typeof pzDe==="function"?pzDe():""}`;
     if(navigator.share) navigator.share({text:t}).catch(()=>{}); else window.open(`https://wa.me/?text=${encodeURIComponent(t)}`,"_blank","noopener"); } });
 function favsRender(){
   const b=$("#favsBody"); if(!b) return; const E=Object.keys(FAV.eq), J=Object.keys(FAV.jug);
@@ -11974,7 +11985,7 @@ var GR={ids:[],loaded:false,info:{},cur:null,mode:"ats",join:null,joinInfo:null,
 const grFV=()=>firebase.firestore.FieldValue;
 const grMe=()=>ACCT.user;
 const grName=()=>{const u=grMe(); return ((u?.displayName||(u?.email||"").split("@")[0]||"Jugador").trim()).slice(0,40);};
-const grLink=id=>`https://lapizarra.mx/?g=${id}${pzDe()}`;
+const grLink=id=>`https://lapizarra.mx/invita/?g=${id}${pzDe()}`;
 async function grLoadIds(){
   GR.loaded=false; GR.ids=[]; if(!acctOk()) return;
   try{const s=await ACCT.db.doc(`misgrupos/${grMe().uid}`).get(); GR.ids=(s.data()?.ids)||[];}catch(e){console.warn("Grupos:",e?.code||e);}

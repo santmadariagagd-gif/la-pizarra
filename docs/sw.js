@@ -29,6 +29,8 @@ self.addEventListener("fetch", e => {
     }))));
     return;
   }
+  // Las páginas de vista previa (/invita/, /jugador/) solo redirigen a "/": no se guardan como si fueran la página (2 dic 2026)
+  if (pagina && url.pathname !== "/" && url.pathname !== "/index.html") return;
   if (!pagina && !url.pathname.startsWith("/datos/") && !url.pathname.startsWith("/iconos/")) return;
   const llave = pagina ? "/" : url.pathname;   // sin "?v=…": una sola copia por archivo (no se acumulan versiones)
   e.respondWith(
