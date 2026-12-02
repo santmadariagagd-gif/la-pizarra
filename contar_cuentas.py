@@ -154,6 +154,28 @@ try:
     except Exception: pass
     try: extra["j2"]["llave"] = sum(1 for x in docs("qmx_picks", "j") if x.get("j") == "llave")
     except Exception: pass
+    # El jugador del día (2 dic 2026): cuántas cuentas juegan cada día y en qué deporte (usuarios.jd; solo cuentas con sesión)
+    try:
+        hoyj = datetime.now(MX).date(); D14 = [(hoyj - timedelta(days=13 - i)).isoformat() for i in range(14)]
+        por = {d: [set(), set(), Counter()] for d in D14}; nunca = 0; con = set(); rachas = []
+        for d in db.collection("usuarios").select(["jd"]).stream():
+            try: J = json.loads((d.to_dict() or {}).get("jd") or "{}")
+            except Exception: continue
+            deps = {"mx": J.get("d") or {}, **{k: v for k, v in (J.get("x") or {}).items() if isinstance(v, dict)}}
+            if any(deps.values()): con.add(d.id)
+            for dep, dd in deps.items():
+                for f, h in dd.items():
+                    if f in por:
+                        por[f][0].add(d.id); por[f][2][dep] += 1
+                        if (h or {}).get("w"): por[f][1].add(d.id)
+                # racha actual (días seguidos ganando hasta hoy o ayer)
+                r, k = 0, hoyj if (dd.get(hoyj.isoformat()) or {}).get("w") else hoyj - timedelta(days=1)
+                while (dd.get(k.isoformat()) or {}).get("w"): r += 1; k -= timedelta(days=1)
+                if r: rachas.append(r)
+        extra["jd"] = dict(dias=[[f, len(por[f][0]), len(por[f][1]), dict(por[f][2])] for f in D14], cuentas=len(con),
+                           s7=len(set().union(*[por[f][0] for f in D14[-7:]])), racha=max(rachas or [0]))
+    except Exception as ex:
+        print("Tablero v2: jugador del día", repr(ex)[:120])
     # avisos al teléfono y correos (sistema/avisos: lo escribe avisos.py)
     try:
         EA = db.document("sistema/avisos").get().to_dict() or {}

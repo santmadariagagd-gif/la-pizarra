@@ -3862,7 +3862,7 @@ function tbV2(X,SA){
   const wf=X.wf||[], fallas=wf.reduce((a,w)=>a+(w.fallas||0),0), act=wf.find(w=>w.n==="Actualizar La Pizarra"), af=SA.af||{}, cf=SA.cfbd||{}, mes=new Date().toISOString().slice(0,7), cv=(X.cfbv||{})[mes];
   const ats=typeof lpzRecord==="function"?lpzRecord("ats"):null, su=typeof lpzRecord==="function"?lpzRecord("su"):null, v3=typeof lpzRecord==="function"?lpzRecord("ats",null,11):null;
   const rec=r=>r?`${r.w}-${r.l}${r.p?`-${r.p}`:""}`:"–", pr=r=>r&&r.w+r.l?Math.round(100*r.w/(r.w+r.l))+"%":"";
-  const NP={cie:"Cierres de quiniela",eq:"Tus equipos",gol:"Goles",riv:"Rivales",ret:"Retos",soc:"Amigos",fantasy:"Fantasy en vivo",otro:"Otros"};
+  const NP={cie:"Cierres de quiniela",eq:"Tus equipos",gol:"Goles",riv:"Rivales",ret:"Retos",soc:"Amigos",fantasy:"Fantasy en vivo",jd:"Jugador del día",otro:"Otros"};
   const pushT={}; (X.push||[]).forEach(([d,n,c])=>Object.entries(c||{}).forEach(([k,v])=>pushT[k]=(pushT[k]||0)+v));
   const NM={semana:"Tu semana (lunes)",cierre:"Cierre de quiniela",racha:"Racha del reto",extranamos:"Te extrañamos",llave:"Llena tu Llave"};
   return `${(SA.alertas||[]).length?`<div class="tbal" role="alert"><b>Revisar</b><ul>${SA.alertas.map(a=>`<li>${hoyEsc(a)}</li>`).join("")}</ul></div>`:""}<h3>Salud de la página</h3><div class="tbks">
@@ -3876,6 +3876,12 @@ function tbV2(X,SA){
       ${tile("Cuentas del último mes",pc(R.nuevas_30?.[1]||0,R.nuevas_30?.[0]),`${R.nuevas_30?.[1]??"–"} de ${R.nuevas_30?.[0]??"–"} volvieron`)}
       ${tile("Usaron la página esta semana",R.semana??"–","de las que regresaron")}</div>
     <p class="note">"Regresaron" = usaron la página después del día en que se registraron (cuentas de 2 días o más).</p>
+    ${X.jd?(()=>{ const J=X.jd, h=J.dias.at(-1)||[], dep=h[3]||{};
+      return `<h3>El jugador del día</h3><div class="tbks">
+      ${tile("Jugaron hoy",h[1]??0,`${h[2]??0} lo adivinaron · MX ${dep.mx||0} · Europa ${dep.eu||0} · NFL ${dep.nfl||0}`)}
+      ${tile("Últimos 7 días",J.s7??0,`cuentas distintas · ${J.cuentas??0} lo han jugado alguna vez`)}
+      ${tile("Racha más larga ahora",J.racha||0,"días seguidos adivinando")}</div>
+      ${tbCols(J.dias.map(([d,n])=>[d,n]))}<p class="note">Solo cuenta a quien juega con su cuenta abierta (sin cuenta se guarda en el navegador y no lo vemos).</p>`; })():""}
     <h3>¿Cómo le va a La Pizarra?</h3><div class="tbks">
       ${tile("Picks NFL contra el spread",rec(ats),pr(ats)?`${pr(ats)} en la temporada`:"",ats&&ats.w>ats.l?"bien":"")}
       ${tile("Regla nueva (desde sem. 11)",rec(v3),pr(v3)||"")}
