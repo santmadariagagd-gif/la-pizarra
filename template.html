@@ -11353,6 +11353,8 @@ function fvvMomento(fid,f){
   if(M.ult&&m>=M.ult.m){ const bin=Math.min(17,Math.floor(Math.max(0,m-1)/5)), b=M.b[bin]||(M.b[bin]={h:0,a:0}); b.h+=Math.max(0,now.h-M.ult.h); b.a+=Math.max(0,now.a-M.ult.a); }
   M.ult={...now,m}; try{ localStorage.setItem(K,JSON.stringify(M)); }catch(e){}
   const B={}; for(const [k,v] of Object.entries(M.b)) B[k]={h:v.h,a:v.a};
+  // lo del robot manda (tiene el partido completo); lo del navegador solo llena las cubetas que el robot todavía no tiene
+  if(f._rey?.b) for(const [k,v] of Object.entries(f._rey.b)) B[k]={h:v[0]||0,a:v[1]||0};
   for(const e of f.events||[]) if(e.type==="Goal"&&e.detail!=="Missed Penalty"){ const bin=Math.min(17,Math.floor(Math.max(0,(e.time?.elapsed||1)-1)/5)), b=B[bin]||(B[bin]={h:0,a:0}); b[e.team?.id===H?"h":"a"]+=3; }
   return B;
 }
@@ -11386,7 +11388,14 @@ function fvvFutPinta(el,x,f){
       return `<span class="fvve ${gol?"gol":"roja"}${alt?" alt":""}" style="left:${t}%"><small>${hoyEsc(ap)} ${e.time?.elapsed}'</small><i class="${gol?"bal":"rj"}"></i></span>`; }).join(""); }
   fvvBarras(el.querySelector("[data-fvst]"),[["Ball Possession","Posesión",1],["Shots on Goal","Tiros a gol"],["Total Shots","Tiros"],["Corner Kicks","Tiros de esquina"]].map(([t,n,pc])=>{ const h=fvvStat(f,H.id,t), a=fvvStat(f,A.id,t); return h==null&&a==null?null:{n,h:h||0,a:a||0,pc}; }).filter(Boolean),cH,cA);
 }
-async function fvvFut(x){ const L=await afList("fixtures",`id=${x.vid}&${AF_TZ}`).catch(()=>null); return L?.[0]||null; }
+async function fvvFut(x){ const [L,R]=await Promise.all([afList("fixtures",`id=${x.vid}&${AF_TZ}`).catch(()=>null),fvvRey()]); const f=L?.[0]||null; if(f&&R?.[String(x.vid)]) f._rey=R[String(x.vid)]; return f; }
+// 2 dic 2026: lo que guarda el robot (rey_vivo.py) cada 5-10 min en Firestore vivo/fut, leído con un GET a la API REST (sin Firebase)
+const FVV_REY={t:0,j:null,p:null};
+function fvvRey(){ if(Date.now()-FVV_REY.t<60e3&&FVV_REY.j) return Promise.resolve(FVV_REY.j); if(FVV_REY.p) return FVV_REY.p;
+  const fb=D.fb||{}; if(!fb.projectId) return Promise.resolve(null);
+  FVV_REY.p=fetch(`https://firestore.googleapis.com/v1/projects/${fb.projectId}/databases/(default)/documents/vivo/fut?key=${fb.apiKey}`).then(r=>r.ok?r.json():null)
+    .then(d=>{ const j=d?.fields?.j?.stringValue; FVV_REY.j=j?JSON.parse(j):FVV_REY.j; FVV_REY.t=Date.now(); return FVV_REY.j; }).catch(()=>FVV_REY.j).finally(()=>{ FVV_REY.p=null; });
+  return FVV_REY.p; }
 
 // ===== NFL =====
 const fvvNflDD=(s)=>{ if(!s||s.down==null||s.down<1) return ""; const d=["","1ª","2ª","3ª","4ª"][s.down]||s.down; const gol=s.yardsToEndzone!=null&&s.distance>=s.yardsToEndzone; return `${d} y ${gol?"gol":s.distance} en ${s.possessionText||""}`.trim(); };

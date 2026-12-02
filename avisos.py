@@ -570,6 +570,9 @@ class Avisos:
         try:   # marcadores en vivo del colegial (19 nov 2026)
             import cfb_vivo; cfb_vivo.corre(self)
         except Exception as e: print("Colegial en vivo:", repr(e))
+        try:   # El rey del partido completo desde el minuto 1 (2 dic 2026)
+            import rey_vivo; rey_vivo.corre(self, af)
+        except Exception as e: print("Rey del partido:", repr(e)[:150])
         try:   # correos (13 nov 2026): le llegan también a quien no prendió los avisos al teléfono
             from correos import Correos
             C = Correos(self); C.corre()
