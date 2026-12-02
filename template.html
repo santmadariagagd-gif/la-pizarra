@@ -11366,7 +11366,7 @@ function fvvFutHTML(x,f){
   const lg=(t,mio)=>{ if(mio) return favsLogo(x.k,46); const c=PZ_COL[t?.id]||["#4E7A6C","#1F332D"]; return fvvLogo(t.logo,favIni(esTeam(afNombre(t))),c[0],c[1]); };
   return `<span class="fvvsc"><span class="fvvt">${lg(H,mioH)}<b>${hoyEsc(esTeam(afNombre(H)))}</b></span>${fvvMarc(f.goals.home??0,f.goals.away??0)}<span class="fvvt">${lg(A,!mioH)}<b>${hoyEsc(esTeam(afNombre(A)))}</b></span></span>
     <span class="fvvmin" data-fvmin>${hoyEsc(fvvMin(f))}</span>
-    <span class="fvvrey" style="--ch:${cH};--ca:${cA}"><span class="fvvreyt"><b>El rey del partido</b><small>quién manda, cada 5 min</small></span>
+    <span class="fvvrey" style="--ch:${cH};--ca:${cA}"><span class="fvvreyt"><b>El rey del partido</b><small>quién manda</small></span>
       <span class="fvvevr" data-fvevh></span><span class="fvvmom" data-fvmom><s></s></span>
       <span class="fvvtrack"><i data-fvfill></i><s style="left:50%"></s></span><span class="fvvlab"><small>0'</small><small>45'</small><small>90'</small></span><span class="fvvevr a" data-fveva></span></span>
     <span class="fvvst" data-fvst></span>`;
