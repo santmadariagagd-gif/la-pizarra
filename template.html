@@ -2658,6 +2658,8 @@ body:has(.fanpick){overflow:hidden}
 .hmhero.mini .hmeq b{font-size:16px}.hmhero.mini .hmsc{font-size:30px}.hmhero.mini .hmsc.vs{font-size:13px;padding:4px 8px}.hmhero.mini .fvhbot{display:none}
 .hmhero.mini .hmlab{font-size:11px}.hmhero.mini .hmbar{height:7px}
 @media (min-width:721px){.hmdest{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.hmdest .hmhero:first-child{grid-row:span 2}.hmhero{max-width:none}}
+/* 2 dic 2026: las barras de la votación se aplastaban por la regla global .vr (cuadrito de 32 px de "Mi vida") */
+.hvoto .vr{display:grid;width:auto;height:auto;border-radius:0;background:none;color:inherit;font-style:normal;font-weight:inherit;margin:0;animation:none}
 </style>
 <script>
 // Google Analytics 4. build_site.py cambia __GA_ID__ por el ID de google_analytics.txt (G-XXXXXXX);
@@ -11551,13 +11553,18 @@ const FVV_T={fut:[fvvFut,f=>f?fvvEstado(f):"pre",fvvFutHTML,fvvFutPinta],nfl:[fv
   f1:[fvvF1,d=>d?.estado||"pre",fvvF1HTML,fvvF1Pinta],ten:[fvvTen,d=>d?.estado||"pre",fvvTenHTML,fvvTenPinta]};
 async function fvvRevisa(){
   if($("#favs")?.classList.contains("hidden")||document.hidden) return;
-  const el=$("#favsBody .fvhero[data-vk]"); if(!el) return; const T=FVV_T[el.dataset.vk]; if(!T) return;
+  const el=$("#favsBody .fvhero[data-vk]"); if(!el) return; return fvvMonta(el); }
+// 2 dic 2026: también en Hoy, en "El partido del día" cuando está en vivo (El rey del partido, goles y estadísticas, como en Tú)
+async function fvvHoy(){ if(document.hidden||$("#hoy")?.classList.contains("hidden")) return; const el=$("#hoyMarc .hmhero[data-vk]"); if(el) return fvvMonta(el); }
+setInterval(()=>{ fvvHoy().catch(()=>{}); },30e3);
+async function fvvMonta(el){
+  const T=FVV_T[el.dataset.vk]; if(!T) return;
   const x={vk:el.dataset.vk,vid:el.dataset.vid,k:el.dataset.k,tour:el.dataset.tour,n:(FAV.eq[el.dataset.k]||FAV.jug[el.dataset.k])?.n||""};
   if(x.vk!=="f1"&&+el.dataset.ts>Date.now()/1000+60) return;
   if(FVV.p[el.dataset.vk]) return; FVV.p[el.dataset.vk]=1;
   try{ const d=await T[0](x); const e=T[1](d); if(!d||e==="pre"||(x.vk==="f1"&&!d.D)) return;
     if(!el.isConnected) return;
-    if(!el.classList.contains("fvlive")){ el.classList.add("fvlive","vivo","fv-"+x.vk); el.querySelector(".fvhmid").outerHTML=`<span class="fvhmid fvvbox">${T[2](x,d)}</span>`; el.querySelector(".fvhbot")?.remove(); }
+    if(!el.classList.contains("fvlive")){ el.classList.add("fvlive","vivo","fv-"+x.vk); el.querySelector(".fvhmid,.hmmid").outerHTML=`<span class="fvhmid fvvbox">${T[2](x,d)}</span>`; el.querySelector(".fvhbot")?.remove(); el.querySelector(".hmprob")?.remove(); }
     T[3](el,x,d); el.dataset.listo="1";
   } finally { delete FVV.p[el.dataset.vk]; }
 }
@@ -12374,7 +12381,7 @@ function hmColor(c){ const v=String(c||"").replace("#",""); return /^[0-9a-f]{6}
 function hmEsp(e){   // de un evento de ESPN a lo que pinta el diseño
   const c=e.competitions?.[0]||{}, cs=c.competitors||[], H=cs.find(x=>x.homeAway==="home")||cs[0]||{}, A=cs.find(x=>x.homeAway==="away")||cs[1]||{}, k=mxCard(e,0);
   const st=e.status?.type?.state, fav=id=>!!(id&&FAV.eq["f"+id]);
-  return {tipo:"f",abre:` data-hk="${e._k}" data-hid="${e.id}"`,liga:MARC_CORTO[e._k]||LEAGUES[e._k]?.label||"",lk:e._k,ts:+new Date(e.date)/1000,st:e._susp?"susp":st,min:e._susp||k.status,tbd:k.tbd,
+  return {tipo:"f",vk:comercial(LEAGUES[e._k])?"fut":"",vid:e.id,abre:` data-hk="${e._k}" data-hid="${e.id}"`,liga:MARC_CORTO[e._k]||LEAGUES[e._k]?.label||"",lk:e._k,ts:+new Date(e.date)/1000,st:e._susp?"susp":st,min:e._susp||k.status,tbd:k.tbd,
     eq:[[H,k.teams[0]],[A,k.teams[1]]].map(([x,t])=>({n:esTeam(t.n),logo:t.logo,score:t.score,win:t.win,c:hmColor(x.team?.color),c2:hmColor(x.team?.alternateColor),fav:fav(x.team?.id)})),
     probs:k.probs?k.probs.map(p=>Math.round(p.p*100)):null}; }
 function hmNfl(x){
@@ -12402,7 +12409,8 @@ function hmHeroHTML(x,mini){ if(!x) return "";
   const mid=vivo||fin?`<span class="hmsc"><b class="${h.win?"w":""}">${h.score??0}</b><i>–</i><b class="${a.win?"w":""}">${a.score??0}</b></span>`:`<span class="hmsc vs">${mini?"vs":hoyEsc(hr)}</span>`;
   const P=x.probs, pb=P?`<span class="hmprob" role="img" aria-label="Probabilidad: ${hoyEsc(h.n)} ${P[0]}%, empate ${P[1]}%, ${hoyEsc(a.n)} ${P[2]}%"><span class="hmbar"><i style="width:${P[0]}%;background:${b1}"></i><i style="width:${P[1]}%"></i><i style="width:${P[2]}%;background:${b2}"></i></span><span class="hmlab"><span>${hoyEsc(h.n)} ${P[0]}%</span><span>Empate ${P[1]}%</span><span>${hoyEsc(a.n)} ${P[2]}%</span></span></span>`
     :x.lin&&!vivo&&!fin?`<span class="hmlin">Línea: ${hoyEsc(x.lin)}</span>`:"";
-  return `<button class="fvhero hmhero${mini?" mini":""}${vivo?" vivo":""}${fin?" fvfin":""}" style="--c1:${c1};--c2:${c2}"${x.abre}><span class="fvhbg"></span>
+  const vv=!mini&&vivo&&x.vk?` data-vk="${x.vk}" data-vid="${hoyEsc(String(x.vid))}" data-k="f0" data-ts="${x.ts}"`:"";
+  return `<button class="fvhero hmhero${mini?" mini":""}${vivo?" vivo":""}${fin?" fvfin":""}" style="--c1:${c1};--c2:${c2}"${x.abre}${vv}><span class="fvhbg"></span>
     <span class="fvhtop"><span class="fvhtag">${vivo?`<i class="fvpulse"></i>En vivo · ${hoyEsc(x.min||"")}`:fin?"Terminó":mini?hoyEsc(hr):"El partido del día"}</span><span class="fvhcomp">${hoyEsc(x.liga)}</span></span>
     <span class="hmmid">${eqH(h)}${mid}${eqH(a)}</span>
     ${pb}
@@ -12414,6 +12422,9 @@ function hmFila(x,conDia){ const [dd]=favsCuando(x.ts), hr=hoyHora(new Date(x.ts
   return `<button class="fvar hmf${vivo?" en":""}"${x.abre}><span class="fvat">${t}</span><span class="hmeqs">${x.eq.map(eq).join("")}</span>${!vivo&&!fin&&x.lin?`<span class="chip">${hoyEsc(x.lin)}</span>`:FAVS_FLECHA}</button>`; }
 function hmAgenda(L){ const G=[["in","En vivo"],["pre","Más tarde"],["post","Terminados"]].map(([k,n])=>[n,L.filter(x=>k==="post"?(x.st==="post"||x.st==="susp"):x.st===k)]).filter(g=>g[1].length);
   return `<div class="fvag hmag">${G.map(([n,X])=>`<div class="fvday"><h4>${n==="En vivo"?`<span class="hdot"></span>`:""}${n} <small>${X.length}</small></h4>${X.map(hmFila).join("")}</div>`).join("")}</div>`; }
+function hoyMarcPon(){ const b=$("#hoyMarc"); if(!b) return; const viejo=b.querySelector(".hmhero.fvlive");
+  b.innerHTML=hoyMarcHTML(); const nh=b.querySelector(".hmhero[data-vk]");
+  if(viejo&&nh&&nh.dataset.vid===viejo.dataset.vid) nh.replaceWith(viejo); else if(nh) fvvMonta(nh).catch(()=>{}); }
 function hoyMarcHTML(){
   if(!D.hoy) return "";
   const dias=marcDias();
@@ -13168,7 +13179,7 @@ function hoyPaint(){
   hoyTabsPinta();
   const st=$("#hoyVivo .hstrip"), x=st?st.scrollLeft:0;
   $("#hoyVivo").innerHTML=hoyVivoHTML(); const st2=$("#hoyVivo .hstrip"); if(st2) st2.scrollLeft=x;
-  $("#hoyFav").innerHTML=hoyFavHTML(); $("#hoySem").innerHTML=hoySemHTML(); $("#hoyMarc").innerHTML=hoyMarcHTML(); $("#hoyUlt").innerHTML=hoyUltHTML();
+  $("#hoyFav").innerHTML=hoyFavHTML(); $("#hoySem").innerHTML=hoySemHTML(); hoyMarcPon(); $("#hoyUlt").innerHTML=hoyUltHTML();
   $("#hoyNfl").innerHTML=hoyNflHTML(); $("#hoyLpz").innerHTML=hoyLpzHTML();
   if(typeof votosPinta==="function") votosPinta();
   if(typeof vidaPinta==="function") vidaPinta();
@@ -13280,8 +13291,8 @@ $("#hoy").addEventListener("click",ev=>{
   const f=ev.target.closest("[data-hf]"); if(f){ HOY.f=f.dataset.hf; try{localStorage.setItem("pz_hoyf",HOY.f);}catch(e){} pzTrack("hoy_filtro",{f:HOY.f}); return hoyPaint(); }
   const uf=ev.target.closest("[data-uf]"); if(uf){ HOY.uf=uf.dataset.uf; HOY.abiertos.delete("ult"); pzTrack("hoy_ult_filtro",{f:HOY.uf}); return ($("#hoyUlt").innerHTML=hoyUltHTML()); }
   const tg=ev.target.closest("[data-tg]"); if(tg){ HOY_TABS[tg.dataset.tg]=tg.dataset.tk; return hoyPaint(); }
-  const md=ev.target.closest("[data-md]"); if(md){ HOY.mdia=md.dataset.md; return ($("#hoyMarc").innerHTML=hoyMarcHTML()); }
-  const ml=ev.target.closest("[data-ml]"); if(ml){ const dk=$("#hoyMarc [data-md][aria-pressed=true]")?.dataset.md||"hoy"; HOY.mliga=HOY.mliga||{}; HOY.mliga[dk]=ml.dataset.ml; pzTrack("hoy_liga",{k:ml.dataset.ml}); return ($("#hoyMarc").innerHTML=hoyMarcHTML()); }
+  const md=ev.target.closest("[data-md]"); if(md){ HOY.mdia=md.dataset.md; return hoyMarcPon(); }
+  const ml=ev.target.closest("[data-ml]"); if(ml){ const dk=$("#hoyMarc [data-md][aria-pressed=true]")?.dataset.md||"hoy"; HOY.mliga=HOY.mliga||{}; HOY.mliga[dk]=ml.dataset.ml; pzTrack("hoy_liga",{k:ml.dataset.ml}); return hoyMarcPon(); }
   const t=ev.target.closest("[data-ht]"); if(t){ HOY.tab=t.dataset.ht; return ($("#hoySem").innerHTML=hoySemHTML(), typeof votosPinta==="function"&&votosPinta()); }
   const a=ev.target.closest("[data-hact]");
   if(a){ const act=a.dataset.hact; pzTrack("hoy_toque",{que:act});
