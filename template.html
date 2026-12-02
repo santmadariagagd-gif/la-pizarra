@@ -2676,6 +2676,35 @@ body:has(.fanpick){overflow:hidden}
 .fvvreyt small{text-transform:uppercase;letter-spacing:.08em;font-weight:700;font-size:10.5px}
 /* 2 dic 2026: app del homescreen sin zoom (doble toque) */
 html.pzapp,html.pzapp body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+/* 2 dic 2026: Survivor y Quinteta con el estilo nuevo */
+.svchips{gap:8px;margin-top:10px}
+.svc,.smxc{position:relative;display:inline-flex;flex-direction:column;align-items:center;gap:2px;width:54px;padding:6px 0 4px;border-radius:14px;background:var(--surface);border:1px solid var(--line);font-size:12px}
+.svc img,.smxc img{width:30px;height:30px;object-fit:contain}.svc>i,.smxc>i{width:30px;height:30px;display:grid;place-items:center;font-style:normal;color:var(--muted)}
+.svc b,.smxc b{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:800 12px var(--body);background:#3A554C;color:var(--ink);border:2px solid var(--bg)}
+.svc.ok b{background:#8FD6A6;color:#15241F}.svc.ko b{background:#F29C8C;color:#15241F}.svc.ko img{opacity:.5;filter:grayscale(.6)}
+.svc small,.smxc small{font:700 11px var(--body);color:var(--muted)}
+.svmine{position:relative;padding:14px 16px;border-radius:18px;border-color:#4B6A5F}
+.svmine>b{font:400 20px var(--tab);text-transform:uppercase;letter-spacing:.02em}
+.svest{position:absolute;top:12px;right:12px;padding:3px 10px;border-radius:10px;font:800 12px var(--body);letter-spacing:.08em;text-transform:uppercase}
+.svmine.vivo .svest{background:#8FD6A6;color:#15241F}.svmine.fuera .svest{background:#F29C8C;color:#15241F}.svmine.fuera{border-color:rgba(242,156,140,.5)}
+.svbar{display:block;height:6px;border-radius:3px;background:#3A554C;margin-top:5px;overflow:hidden;max-width:220px}.svbar i{display:block;height:100%;border-radius:3px;background:var(--c);filter:brightness(1.25) saturate(1.1)}
+.qsv li{padding:8px 0}
+.svteam{position:relative;overflow:hidden}.svteam::before{content:"";position:absolute;left:0;top:0;bottom:0;width:var(--p);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--c) 22%,transparent));pointer-events:none}
+.svteam>*{position:relative}.svteam.mine{box-shadow:inset 0 0 0 2px var(--mark);border-radius:10px}
+.svh,.smxh{font:400 20px var(--tab)!important;text-transform:uppercase;letter-spacing:.02em;color:var(--ink)!important;margin:16px 0 6px!important}
+.smxc{width:54px}.smxc.ok b,.smxc.g b{background:#8FD6A6;color:#15241F}
+.q5res2{gap:12px}
+.q5slots div{height:auto;min-height:86px;padding:8px 2px;border-radius:14px}
+.q5lg{width:40px;height:40px;border-radius:50%;background:#F4F6F0;display:grid;place-items:center}.q5lg img{width:30px;height:30px;object-fit:contain}
+.q5lg.vac{background:none;border:1.5px dashed #6F8A80;color:var(--muted);font:700 20px var(--body)}
+.q5slots div.on>span:last-child{padding:0 7px;border-radius:7px;background:var(--mark);color:#15241F;font-weight:700}
+.q5bud{margin:0}
+.q5eqs button{position:relative;min-height:56px;border-radius:14px}.q5eqs button b{padding:1px 8px;border-radius:8px;background:var(--mark);color:#15241F;font-size:15px}
+.q5eqs button.no b{background:none;border:1px solid var(--line);color:inherit}
+.q5eqs button[aria-pressed="true"]{border:2px solid var(--mark)}.q5eqs button[aria-pressed="true"] b{color:#15241F}
+.q5ok{position:absolute;top:-7px;right:-7px;width:20px;height:20px;border-radius:50%;background:var(--mark);color:#15241F;font:800 12px/20px var(--body);font-style:normal;text-align:center;border:2px solid var(--bg)}
+.q5save{width:100%;max-width:640px;min-height:52px;border-radius:16px;font:400 20px var(--tab);text-transform:uppercase}
+.smxc.mal b{background:#F29C8C;color:#15241F}.smxc.mal img{opacity:.5;filter:grayscale(.6)}.smxc.vivo b{background:#F2D466;color:#15241F}
 </style>
 <script>
 // Google Analytics 4. build_site.py cambia __GA_ID__ por el ID de google_analytics.txt (G-XXXXXXX);
@@ -4227,8 +4256,9 @@ function svGroupRun(uids,pk,vidas,desde,cur,lastKo){
   return {S,saved,winner:uids.length>1&&vivos.length===1&&uids.some(u=>S[u].out!=null)?vivos[0]:null};
 }
 const SV_R={win:"ganó",loss:"perdió",tie:"empató",repeat:"repetido",nopick:"sin pick"};
-function svChip(h){ const c=h.r==="win"||h.r==="tie"?"ok":h.r?"ko":"pend";
-  return `<span class="svchip ${c}" title="Semana ${h.w}${h.r?`: ${SV_R[h.r]}`:""}${h.salvado?" (todos cayeron: siguen todos)":""}">S${h.w} ${h.t||"—"}${h.r?` · ${SV_R[h.r]}`:""}</span>`; }
+// 2 dic 2026: tu camino como fichas con el escudo de cada semana (✓ ganó, ✗ perdió, · pendiente)
+function svChip(h){ const c=h.r==="win"||h.r==="tie"?"ok":h.r?"ko":"pend", lg=h.t&&NT[h.t]?.logo;
+  return `<span class="svchip svc ${c}" title="Semana ${h.w}${h.t?` · ${(NT[h.t]||{n:h.t}).n}`:""}${h.r?`: ${SV_R[h.r]}`:""}${h.salvado?" (todos cayeron: siguen todos)":""}">${lg?`<img src="${lg}" alt="" loading="lazy">`:`<i>–</i>`}<b>${c==="ok"?"✓":c==="ko"?"✗":"·"}</b><small>S${h.w}</small></span>`; }
 function svDoPick(w,k,t){
   if(+w<SV_DESDE) return false;
   if(svKo(w,k)<=Date.now()) return false;
@@ -4243,7 +4273,7 @@ function svMineBox(P){
   const st=svRun(x=>M[x]||null,1,SV_DESDE,w), gt=acctGate();
   const grp=typeof GR!=="undefined"&&acctOk()?GR.ids.map(id=>GR.info[id]).filter(i=>i&&i.surv):[];
   box.innerHTML=gt+(w<SV_DESDE?`<div class="qmine"><b>Tu survivor</b><span>El survivor de La Pizarra empieza en la semana ${SV_DESDE}.</span></div>`:
-    `<div class="qmine"><b>Tu survivor</b>
+    `<div class="qmine svmine ${st.out!=null?"fuera":"vivo"}"><span class="svest">${st.out!=null?"Fuera":"Vivo"}</span><b>Tu survivor</b>
       <span>${st.out!=null?`Te eliminaron en la semana ${st.out}.`:cur?`Semana ${w}: <b>${(NT[cur.t]||{n:cur.t}).n}</b>${svKo(w,cur.k)<=Date.now()?"":" · lo puedes cambiar hasta que empiece su partido"}`:`Semana ${w}: todavía no escoges. Si no escoges, quedas eliminado.`}</span>
       ${st.hist.filter(h=>h.w<w||h.r).length?`<span class="svchips">${st.hist.filter(h=>h.w<w||h.r).map(svChip).join("")}</span>`:""}
       <small>${grp.length?`Cuenta en ${grp.map(i=>`«${acctEsc(i.nombre)}» (${i.surv.vidas} ${i.surv.vidas===1?"vida":"vidas"})`).join(", ")}. <button class="alink" data-qview="grupos">Ver tabla</button>`:"Un equipo por semana, sin repetir. Si pierde, quedas fuera; si empata, sigues vivo."}</small></div>`);
@@ -4256,7 +4286,7 @@ function svRender(P,box){   // Quiniela → Survivor: todos los partidos de la s
     L.push({t:g.a,o:g.h,p:q.p[0],home:false}); L.push({t:g.h,o:g.a,p:q.p[1],home:true});});
   L.sort((x,y)=>y.p-x.p);
   const top=L.filter(x=>U[x.t]==null).slice(0,5);
-  const fav=top.length?`<h3 class="svh">Los más seguros de la semana</h3><ul class="hon qsv">${top.map((x,i)=>`<li><span class="qrk">${i+1}</span>${logoImg(T(x.t).logo,"qlg")}<div class="hn"><b>${T(x.t).n}</b><small>${x.home?"vs":"en"} ${T(x.o).n}${lz&&lz.t===x.t?" · La Pizarra va con él":""}</small></div><span class="hc">${pc(x.p)}</span></li>`).join("")}</ul>`:"";
+  const fav=top.length?`<h3 class="svh">Los más seguros de la semana</h3><ul class="hon qsv">${top.map((x,i)=>`<li style="--c:${T(x.t).c||"#9CC7E6"}"><span class="qrk">${i+1}</span>${logoImg(T(x.t).logo,"qlg")}<div class="hn"><b>${T(x.t).n}</b><small>${x.home?"vs":"en"} ${T(x.o).n}${lz&&lz.t===x.t?" · La Pizarra va con él":""}</small><span class="svbar"><i style="width:${Math.round(x.p*100)}%"></i></span></div><span class="hc">${pc(x.p)}</span></li>`).join("")}</ul>`:"";
   const cards=G.map(g=>{
     const k=`${g.a}@${g.h}`, q=qnProb(g), started=g.lock||(g.ko&&+g.ko<=now), res=qnResult(w,g.a,g.h);
     const hora=g.ko?`<b>${cap(fDay(g.ko))}</b> · ${fHour(g.ko)}`:"<b>Fecha por definir</b>";
@@ -4265,7 +4295,8 @@ function svRender(P,box){   // Quiniela → Survivor: todos los partidos de la s
       :res?`<span>Final ${g.a} ${res.as}-${res.hs} ${g.h}</span>`:started?`<span>Ya empezó</span>`:"";
     const team=(t,home)=>{const X=T(t), my=mineHere&&cur.t===t, used=U[t]!=null, off=started||curLocked||used;
       const sub=[my?"Tu pick":"",home?"local":"",used?`ya lo usaste (sem. ${U[t]})`:""].filter(Boolean).join(" · ");
-      return `<div class="team${my?" mine":""}${off?" off":" pickable"}" data-st="${t}" data-sk="${k}" data-sw="${w}" role="button" tabindex="0" aria-pressed="${my}" aria-disabled="${off}">${logoImg(X.logo)||"<span></span>"}<span class="tn">${X.n}<small>${sub}</small></span><span class="ml">${q?pc(q.p[home?1:0]):""}</span></div>`;};
+      const pp=q?Math.round(q.p[home?1:0]*100):0;
+      return `<div class="team svteam${my?" mine":""}${off?" off":" pickable"}" style="--p:${pp}%;--c:${X.c||"#9CC7E6"}" data-st="${t}" data-sk="${k}" data-sw="${w}" role="button" tabindex="0" aria-pressed="${my}" aria-disabled="${off}">${logoImg(X.logo)||"<span></span>"}<span class="tn">${X.n}<small>${sub}</small></span><span class="ml">${q?pc(q.p[home?1:0]):""}</span></div>`;};
     return `<article class="game${started?" qlock":""}"><div class="when"><span>${hora}</span>${tag}</div>${team(g.a,false)}${team(g.h,true)}
       ${lz&&lz.k===k?`<div class="where"><span>La Pizarra va con <b>${T(lz.t).n}</b></span><span></span></div>`:""}</article>`;}).join("");
   box.className=""; box.innerHTML=`${fav}<h3 class="svh">Escoge tu equipo de la semana ${w}</h3>
@@ -7466,12 +7497,12 @@ async function q5Jugar(){
   const nombre=k=>NBA.eq?.[k]?.n||NBA_N[k];
   box.innerHTML=`<p class="note" style="max-width:640px">El precio de cada equipo son las victorias que esperan las casas de apuestas.${Q5.cambio?"":cerrado?` <b>La temporada ya empezó:</b> tus equipos cuentan desde mañana.`:""}</p>
     ${Q5.cambio?`<div class="qgate" style="max-width:640px"><b>Tu cambio de ${q5MesTxt(q5Mes())}</b><span>Quita 1 de tus equipos y pon otro sin pasarte del presupuesto. El nuevo cuenta desde mañana y los puntos que ya llevas se quedan. El siguiente cambio se abre el 1 del próximo mes.</span></div>`:""}
-    <div class="q5res"><div class="q5slots">${[0,1,2,3,4].map(i=>sel[i]?`<div class="on"><b>${sel[i]}</b><span>${NBA_PRECIO[sel[i]]}</span></div>`:`<div><b>+</b><span>libre</span></div>`).join("")}</div>
-      <div class="q5row"><span>Presupuesto usado</span><b style="color:var(--mark)">${gasto} de ${NBA_PRESUP}</b></div>
-      <div class="q5bar"><i style="width:${Math.min(100,gasto/NBA_PRESUP*100)}%"></i></div>
-      <p class="note">${sel.length<5?`Te faltan ${5-sel.length} equipo${5-sel.length>1?"s":""} · te quedan ${resta}`:`Lista · te sobran ${resta}`}</p></div>
+    <div class="q5res q5res2"><div class="q5slots">${[0,1,2,3,4].map(i=>sel[i]?`<div class="on"><span class="q5lg">${nbaLogo(sel[i])}</span><b>${sel[i]}</b><span>${NBA_PRECIO[sel[i]]}</span></div>`:`<div><span class="q5lg vac">+</span><span>libre</span></div>`).join("")}</div>
+      <div class="fanbud q5bud"><div><div class="fanbudh"><span>Te quedan</span><span>de ${NBA_PRESUP}</span></div><b class="${resta<0?"mal":"y"}">${resta}</b><div class="fanbar${resta<0?" mal":""}"><i style="width:${Math.min(100,gasto/NBA_PRESUP*100).toFixed(0)}%"></i></div></div>
+        <div><div class="fanbudh"><span>Equipos</span></div><b>${sel.length}<small> / 5</small></b><div class="fandots" aria-hidden="true">${[0,1,2,3,4].map(i=>`<i${i<sel.length?' class="on"':""}></i>`).join("")}</div></div></div>
+      <p class="note">${sel.length<5?`Te faltan ${5-sel.length} equipo${5-sel.length>1?"s":""}. El número de cada equipo es su precio.`:`Lista · te sobran ${resta}`}</p></div>
     <div class="q5eqs">${T.map(k=>{ const on=sel.includes(k), cabe=on||(!lleno&&NBA_PRECIO[k]<=resta);
-      return `<button data-q5="${k}" aria-pressed="${on}"${cabe?"":' class="no"'} aria-label="${hoyEsc(nombre(k))}, precio ${NBA_PRECIO[k]}">${nbaLogo(k)}<span>${hoyEsc(nombre(k))}</span><b>${NBA_PRECIO[k]}</b></button>`; }).join("")}</div>
+      return `<button data-q5="${k}" aria-pressed="${on}"${cabe?"":' class="no"'} aria-label="${hoyEsc(nombre(k))}, precio ${NBA_PRECIO[k]}">${nbaLogo(k)}<span>${hoyEsc(nombre(k))}</span><b>${NBA_PRECIO[k]}</b>${on?`<i class="q5ok">✓</i>`:""}</button>`; }).join("")}</div>
     <div class="q5acc"><button class="q5save" id="q5Save"${ok?"":" disabled"}>${ok?(Q5.cambio?"Hacer mi cambio":"Guardar mi quinteta"):Q5.cambio&&sel.length===5&&quedan<4?"Solo puedes cambiar 1 equipo":Q5.cambio&&sel.length===5&&quedan===5?"Cambia 1 equipo":`Escoge ${Math.max(0,5-sel.length)} más`}</button>${q.eq?.length===5?`<button class="q5link" id="q5Cancel">Cancelar</button>`:""}</div>
     ${acctOk&&acctOk()?`<label class="q5alias">Tu nombre en la tabla <input id="q5Alias" maxlength="24" value="${hoyEsc(q.a||q5AliasDef())}"></label>`:""}
     ${q5Cuenta()}
