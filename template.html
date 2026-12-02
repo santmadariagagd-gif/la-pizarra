@@ -3014,7 +3014,7 @@ if(/^G-[A-Z0-9]+$/.test(window.PZ_GA)){
     <ul class="ffben">
       <li><span aria-hidden="true">📈</span><div><b>Tu matchup en vivo</b><small>Marcador, para cuánto vas y tu probabilidad de ganar, jugada por jugada</small></div></li>
       <li><span aria-hidden="true">🔔</span><div><b>Avisos al teléfono</b><small>Cuando tus jugadores suman o tu rival te pasa</small></div></li>
-      <li><span aria-hidden="true">🧠</span><div><b>Qué cambiar</b><small>Alertas de tu alineación, agentes libres e intercambios</small></div></li>
+      <li><span aria-hidden="true">🧠</span><div><b>¿Qué cambiar?</b><small>Alertas de tu alineación, agentes libres e intercambios</small></div></li>
       <li><span aria-hidden="true">📰</span><div><b>El Pizarrón</b><small>El periódico semanal de tu liga</small></div></li>
     </ul>
     <div class="bar">
@@ -3784,7 +3784,7 @@ async function tbAbre(){
     <h3>Reto del día · respuestas por día</h3>${tbCols(X.rd||[])}
     <div class="tbdos"><div><h3>Quiniela Liga MX por jornada</h3>${tbBarras(X.qmx||[],nomJ)}</div><div><h3>Survivor por jornada</h3>${tbBarras(X.smx||[],nomJ)}</div><div><h3>Fantasy por jornada</h3>${tbBarras(X.fan||[],nomJ)}</div></div>
     <h3>Cuentas nuevas</h3>${tabla(["Apodo","Se registró","Entró con","Última vez"],(X.nuevas||[]).map(r=>[r[0],TB_F(r[1]),r[2]==="google"?"Google":r[2]==="password"?"Correo":r[2],r[3]?TB_F(r[3]):"–"]))}
-    <h3>Quién trae más gente</h3>${tabla(["Invitó","Se unieron"],(X.inv||[]).map(r=>[r[0],String(r[1])]))}
+    <h3>¿Quién trae más gente?</h3>${tabla(["Invitó","Se unieron"],(X.inv||[]).map(r=>[r[0],String(r[1])]))}
     <h3>Pedidos de El Pizarrón</h3>${tabla(["Liga","Carrilla","Pidió","Fecha","Estado"],(X.pizarron||[]).map(p=>[p.nom||p.liga,p.picante,p.quien,p.f?TB_F(p.f):"",p.est==="activo"?"Activo":"Por activar"]))}
     <p class="note">Las visitas sin cuenta (cuánta gente abre la página) están en Google Analytics.</p></div>`;
 }
@@ -5862,7 +5862,7 @@ async function detGraf(f,lgk){
   // Cuándo meten y reciben goles
   const pan=[[H,tH],[A,tA]].filter(([,t])=>t?.goals&&(t.fixtures?.played?.total||0)>=3);
   if(pan.length){
-    h+=`<div class="dbox grminbox"><span class="dk">Cuándo meten y reciben goles</span><div class="grleg"><span><i style="background:var(--good)"></i>A favor</span><span><i style="background:var(--bad)"></i>En contra</span></div>
+    h+=`<div class="dbox grminbox"><span class="dk">¿Cuándo meten y reciben goles?</span><div class="grleg"><span><i style="background:var(--good)"></i>A favor</span><span><i style="background:var(--bad)"></i>En contra</span></div>
       ${pan.map(([t,x])=>{ const F=grTramos(x.goals.for.minute), C=grTramos(x.goals.against.minute), nmx=nm(t), fr=grMinutosFrase(nmx,F,C);
         return `<div class="grmt"><b>${logoImg(t.logo,"tlogo")}${grEsc(nmx)}</b><small>${x.fixtures.played.total} partidos · ${F.reduce((a,b)=>a+b,0)} a favor, ${C.reduce((a,b)=>a+b,0)} en contra</small>${grMinutosSVG(F,C,nmx)}${fr?`<p class="grfr">${fr}</p>`:""}</div>`; }).join("")}
       <p class="grnota">Goles de esta temporada en ${grEsc(f.league?.name||"la liga")}, por tramos de 15 minutos (76-90+ incluye el tiempo agregado).</p></div>`;
@@ -7871,7 +7871,7 @@ function qmxEscogio(P,M,ultP,yo){
       <div class="pzeb">${seg("L")}${seg("E")}${seg("V")}</div>
       <div class="pzeq">${["L","E","V"].filter(k=>by[k].length).map(k=>`<span><small>${hoyEsc(nom[k])}</small>${by[k].map((z,i)=>`<em style="background:${z.c};animation-delay:${(i*.05).toFixed(2)}s">${hoyEsc(z.n)}</em>`).join("")}</span>`).join("")}</div>
       ${val&&!R.fin?`<p class="grnota">Si sale, solo tú sumas.</p>`:""}</div>`; }).join("");
-  return cards?`<h3 style="margin:18px 0 6px">Qué escogió el grupo</h3><div class="pzescs">${cards}</div>`:"";
+  return cards?`<h3 style="margin:18px 0 6px">¿Qué escogió el grupo?</h3><div class="pzescs">${cards}</div>`:"";
 }
 async function qmxTablaGen(){ if(QMX.gen&&Date.now()-QMX.genT<5*60e3) return QMX.gen;
   QMX.gen=await fetch(`datos/qmx_tabla.json?v=${Math.floor(Date.now()/3e5)}`).then(r=>r.ok?r.json():null).catch(()=>null); QMX.genT=Date.now(); return QMX.gen; }
@@ -8023,7 +8023,7 @@ const RJ_DET={
 const RJ_AVISO={nflq:"Los picks de La Pizarra son predicciones con estadística, no una recomendación de apuesta. La Pizarra no se hace responsable de los resultados. Juega con responsabilidad.",
   nflsv:"Los consejos de La Pizarra son predicciones con estadística, no una recomendación de apuesta. Juega con responsabilidad."};
 function rjRegHTML(k){ const P=RJ_COMO[k]||[], X=RJ_DET[k]||[];
-  return `<h3 class="rjh3">Cómo se juega</h3><ol class="rjpasos">${P.map((x,i)=>`<li><span>${i+1}</span><p>${x}</p></li>`).join("")}</ol>
+  return `<h3 class="rjh3">¿Cómo se juega?</h3><ol class="rjpasos">${P.map((x,i)=>`<li><span>${i+1}</span><p>${x}</p></li>`).join("")}</ol>
     ${X.length?`<dl class="rjdet">${X.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>`:""}
     ${RJ_AVISO[k]?`<p class="rjaviso"><b>Aviso:</b> ${RJ_AVISO[k]}</p>`:""}<a class="rjterm" href="terminos.html">Términos y condiciones</a>`; }
 const rjDur=f=>{ f=Math.max(0,f); const d=Math.floor(f/86400), h=Math.floor(f%86400/3600), m=Math.max(1,Math.floor(f%3600/60)); return d?`${d}d ${h}h`:h?`${h}h ${m}m`:`${m} min`; };
@@ -8189,7 +8189,7 @@ async function smxRender(){
   const camino=C.L.length?`<h3 class="smxh">Tu camino</h3><div class="smxcam">${C.L.map(x=>smxChip(x.j,x.e,x.st)).join("")}</div>`:"";
   const G=[]; if(cuenta) for(const id of qmxIds()){ const I=await grInfo(id).catch(()=>null); if(I) G.push(I); }
   if(SMX.tab!=="gen"&&!G.some(g=>g.id===SMX.tab)) SMX.tab="gen";
-  box.innerHTML=`<div class="smx">${est}${pick}${camino}<h3 class="smxh">Quién sigue vivo</h3>
+  box.innerHTML=`<div class="smx">${est}${pick}${camino}<h3 class="smxh">¿Quién sigue vivo?</h3>
     <div class="hseg" style="display:inline-flex;flex-wrap:wrap;margin:0 0 10px"><button data-smxt="gen" aria-pressed="${SMX.tab==="gen"}">General</button>${G.map(g=>`<button data-smxt="${g.id}" aria-pressed="${SMX.tab===g.id}">${acctEsc(g.nombre)}</button>`).join("")}</div>
     <div id="smxTabla">${pzSkel(2)}</div>
     <details class="fanreglas"><summary>Reglas</summary><p class="note">Cada jornada escoges un equipo que gane su partido. Si gana, sigues; si empata o pierde, quedas fuera. No puedes repetir equipo en todo el torneo, y si no escoges, quedas fuera. Si el partido se pospone, sigues vivo. Se cierra con el primer partido de la jornada. Gana quien aguante más; si caen juntos, comparten el título.</p></details></div>`;
@@ -8361,7 +8361,7 @@ function fanOnce(){
     ${FAN.pick?fanLista():""}
     <p class="note" id="fanMsg"></p>
     ${D_fb_gate()}
-    <details class="fanreglas"><summary>Cómo se puntúa</summary><p>Jugar 60' o más +2 (menos +1) · Gol: portero y defensa +6, medio +5, delantero +4 · Asistencia +3 · Portería en cero (60'+): portero y defensa +4, medio +1 · Cada 3 atajadas +1 · Amarilla −1 · Roja −3 · Penal fallado −2 · Autogol −2 · Capitán x2. Si no guardas once en una jornada, cuenta el último. Los puntos se actualizan cada mañana. Los precios no cambian en la fase de liga.</p></details>`;
+    <details class="fanreglas"><summary>¿Cómo se puntúa?</summary><p>Jugar 60' o más +2 (menos +1) · Gol: portero y defensa +6, medio +5, delantero +4 · Asistencia +3 · Portería en cero (60'+): portero y defensa +4, medio +1 · Cada 3 atajadas +1 · Amarilla −1 · Roja −3 · Penal fallado −2 · Autogol −2 · Capitán x2. Si no guardas once en una jornada, cuenta el último. Los puntos se actualizan cada mañana. Los precios no cambian en la fase de liga.</p></details>`;
 }
 function D_fb_gate(){ if(typeof acctOk==="function"&&acctOk()) return ""; return `<div class="qgate" style="margin-top:12px;max-width:640px"><b>Entra con tu cuenta para competir</b><span>Sin cuenta tu once se queda en este navegador y no sale en la tabla ni en tus grupos.</span><button class="btn" data-acct>Entrar</button></div>`; }
 function fanForma5(id){ const ks=fanTodas().filter(k=>FAN.D.j[k].ok&&FAN.D.pts?.[k]).slice(-5); if(ks.length<2) return "";
@@ -9478,7 +9478,7 @@ function pzDomina(id,mh,ma){
   const p=Math.max(-1,Math.min(1,(b-a)/(a+b)*1.6)), prev=PZ_DOM.has(id)?PZ_DOM.get(id):0; PZ_DOM.set(id,p);
   const geo=x=>x<0?`left:${50+x*50}%;width:${-x*50}%`:`left:50%;width:${x*50}%`;
   const txt=Math.abs(p)<.15?"Parejo":p<0?"Domina el local":"Domina la visita";
-  return `<div class="pzdom"><span class="dk">Quién domina</span><div class="pzdomb"><i class="pzdomc"></i><i class="pzdomf ${p<0?"l":"v"}" style="${geo(prev)}" data-pzto="${geo(p)}"></i><i class="pzonda" style="left:calc(${50+prev*50}% - 13px)" data-pzto="left:calc(${50+p*50}% - 13px)"></i></div><div class="pzdomt"><span>${txt}</span></div></div>`;
+  return `<div class="pzdom"><span class="dk">¿Quién domina?</span><div class="pzdomb"><i class="pzdomc"></i><i class="pzdomf ${p<0?"l":"v"}" style="${geo(prev)}" data-pzto="${geo(p)}"></i><i class="pzonda" style="left:calc(${50+prev*50}% - 13px)" data-pzto="left:calc(${50+p*50}% - 13px)"></i></div><div class="pzdomt"><span>${txt}</span></div></div>`;
 }
 // Ficha del partido: entrada completa la primera vez en esta visita; franja de ¡GOL! cuando cambia el marcador en vivo
 function pzFicha(e,quiet){
@@ -11204,7 +11204,7 @@ async function sufImagen(U){
   const P=70; let y=118;
   x.font=F(700,54); x.fillStyle="#ECEFE7"; x.fillText("La",P,y); x.fillStyle="#F2D466"; x.fillText("Pizarra",P+x.measureText("La ").width,y);
   y+=100; x.font=F(800,104); x.fillStyle="#ECEFE7"; x.fillText("MI SUFRÓMETRO",P,y);
-  y+=50; x.font=F(400,34,"Barlow"); x.fillStyle="#C9D6CF"; x.fillText(U.modo==="temporada"?"Cómo me tienen mis equipos esta temporada":U.modo==="esperado"?"Lo que me han hecho sufrir, contra lo que se les exige":"Lo que me han hecho sufrir en los últimos años",P,y);
+  y+=50; x.font=F(400,34,"Barlow"); x.fillStyle="#C9D6CF"; x.fillText(U.modo==="temporada"?"¿Cómo me tienen mis equipos esta temporada?":U.modo==="esperado"?"Lo que me han hecho sufrir, contra lo que se les exige":"Lo que me han hecho sufrir en los últimos años",P,y);
   // medidor (a la izquierda) y veredicto (a la derecha)
   const cx=P+190, cy=y+250, r=170; x.lineWidth=40; x.lineCap="round";
   x.strokeStyle="rgba(255,255,255,.10)"; x.beginPath(); x.arc(cx,cy,r,Math.PI,2*Math.PI); x.stroke();
@@ -11366,7 +11366,7 @@ function fvvFutHTML(x,f){
   const lg=(t,mio)=>{ if(mio) return favsLogo(x.k,46); const c=PZ_COL[t?.id]||["#4E7A6C","#1F332D"]; return fvvLogo(t.logo,favIni(esTeam(afNombre(t))),c[0],c[1]); };
   return `<span class="fvvsc"><span class="fvvt">${lg(H,mioH)}<b>${hoyEsc(esTeam(afNombre(H)))}</b></span>${fvvMarc(f.goals.home??0,f.goals.away??0)}<span class="fvvt">${lg(A,!mioH)}<b>${hoyEsc(esTeam(afNombre(A)))}</b></span></span>
     <span class="fvvmin" data-fvmin>${hoyEsc(fvvMin(f))}</span>
-    <span class="fvvrey" style="--ch:${cH};--ca:${cA}"><span class="fvvreyt"><b>El rey del partido</b><small>quién manda</small></span>
+    <span class="fvvrey" style="--ch:${cH};--ca:${cA}"><span class="fvvreyt"><b>El rey del partido</b><small>¿quién manda?</small></span>
       <span class="fvvevr" data-fvevh></span><span class="fvvmom" data-fvmom><s></s></span>
       <span class="fvvtrack"><i data-fvfill></i><s style="left:50%"></s></span><span class="fvvlab"><small>0'</small><small>45'</small><small>90'</small></span><span class="fvvevr a" data-fveva></span></span>
     <span class="fvvst" data-fvst></span>`;
