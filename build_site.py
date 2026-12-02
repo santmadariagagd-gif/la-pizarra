@@ -3751,12 +3751,30 @@ _tpl=open(os.path.join(aqui,'template.html'),encoding='utf-8').read()
 # Página más rápida (23 nov 2026): el código (≈1 MB) va en un archivo aparte, docs/app/app.<huella>.js. Solo cambian cuando cambia template.html, así que el celular los guarda y en las siguientes visitas solo baja los datos
 # del día (≈80 KB comprimido en vez de ≈440 KB). El nombre lleva una huella del contenido: si cambia, es otro archivo y nunca
 # se mezcla código viejo con datos nuevos. Se guardan las últimas versiones para quien tenga la página vieja abierta.
+# 2 dic 2026: el código se comprime con terser (quita comentarios y espacios, acorta nombres internos): de ~410 a ~340 KB
+# comprimidos, ~0.4 s menos la primera vez en un celular con 4G lento. Solo corre cuando cambia el código (el nombre del
+# archivo sale de la huella del código original). Si terser o node fallan, se usa el código tal cual.
+def _minifica(js):
+    import subprocess, tempfile
+    try:
+        d=tempfile.mkdtemp(); src=os.path.join(d,'a.js'); dst=os.path.join(d,'a.min.js')
+        open(src,'w',encoding='utf-8').write(js)
+        r=subprocess.run(['npx','--yes','terser@5.36.0',src,'-c','-m','--ecma','2020','-o',dst],capture_output=True,text=True,timeout=300)
+        if r.returncode!=0 or not os.path.exists(dst): print("terser: no se pudo",(r.stderr or "")[-200:]); return js
+        ok=subprocess.run(['node','--check',dst],capture_output=True,text=True,timeout=60)
+        if ok.returncode!=0: print("terser: el resultado no pasa node --check"); return js
+        out=open(dst,encoding='utf-8').read()
+        if len(out)<len(js)*0.5 or len(out)>len(js): print("terser: tamaño raro, se usa el original"); return js
+        print(f"terser: {len(js)//1024} KB → {len(out)//1024} KB"); return out
+    except Exception as ex:
+        print("terser: no se pudo",repr(ex)[:150]); return js
+
 def _aparte(tpl):
     import hashlib as _hl
     dirapp=os.path.join(aqui,'docs','app'); os.makedirs(dirapp,exist_ok=True)
     def guarda(txt,ext):
         h=_hl.sha256(txt.encode('utf-8')).hexdigest()[:10]; nom=f'app.{h}.{ext}'; ruta=os.path.join(dirapp,nom)
-        if not os.path.exists(ruta): open(ruta,'w',encoding='utf-8').write(txt)
+        if not os.path.exists(ruta): open(ruta,'w',encoding='utf-8').write(_minifica(txt))
         return nom
     a='<script>\nconst D = __DATA__;\n'; i0=tpl.index(a); i1=tpl.index('</script>',i0)
     js=tpl[i0+len(a):i1]
