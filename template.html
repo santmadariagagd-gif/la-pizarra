@@ -2660,6 +2660,9 @@ body:has(.fanpick){overflow:hidden}
 @media (min-width:721px){.hmdest{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.hmdest .hmhero:first-child{grid-row:span 2}.hmhero{max-width:none}}
 /* 2 dic 2026: las barras de la votación se aplastaban por la regla global .vr (cuadrito de 32 px de "Mi vida") */
 .hvoto .vr{display:grid;width:auto;height:auto;border-radius:0;background:none;color:inherit;font-style:normal;font-weight:inherit;margin:0;animation:none}
+/* 2 dic 2026: títulos de las gráficas en mayúsculas (El rey del partido, ¿Quién gana?, El que más sumó) */
+.fvvreyt b,.hvoto .vt b,.fanmvp b{font:400 19px/1.1 var(--tab);text-transform:uppercase;letter-spacing:.03em}
+.fvvreyt small{text-transform:uppercase;letter-spacing:.08em;font-weight:700;font-size:10.5px}
 </style>
 <script>
 // Google Analytics 4. build_site.py cambia __GA_ID__ por el ID de google_analytics.txt (G-XXXXXXX);
