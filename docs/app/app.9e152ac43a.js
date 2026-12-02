@@ -664,7 +664,7 @@ async function tbAbre(){
     <h3>Reto del día · respuestas por día</h3>${tbCols(X.rd||[])}
     <div class="tbdos"><div><h3>Quiniela Liga MX por jornada</h3>${tbBarras(X.qmx||[],nomJ)}</div><div><h3>Survivor por jornada</h3>${tbBarras(X.smx||[],nomJ)}</div><div><h3>Fantasy por jornada</h3>${tbBarras(X.fan||[],nomJ)}</div></div>
     <h3>Cuentas nuevas</h3>${tabla(["Apodo","Se registró","Entró con","Última vez"],(X.nuevas||[]).map(r=>[r[0],TB_F(r[1]),r[2]==="google"?"Google":r[2]==="password"?"Correo":r[2],r[3]?TB_F(r[3]):"–"]))}
-    <h3>Quién trae más gente</h3>${tabla(["Invitó","Se unieron"],(X.inv||[]).map(r=>[r[0],String(r[1])]))}
+    <h3>¿Quién trae más gente?</h3>${tabla(["Invitó","Se unieron"],(X.inv||[]).map(r=>[r[0],String(r[1])]))}
     <h3>Pedidos de El Pizarrón</h3>${tabla(["Liga","Carrilla","Pidió","Fecha","Estado"],(X.pizarron||[]).map(p=>[p.nom||p.liga,p.picante,p.quien,p.f?TB_F(p.f):"",p.est==="activo"?"Activo":"Por activar"]))}
     <p class="note">Las visitas sin cuenta (cuánta gente abre la página) están en Google Analytics.</p></div>`;
 }
@@ -733,7 +733,7 @@ async function pzpAbre(){ pzTrack("pizarron_abre",{});
   const niv=X?.picante||"normal";
   $("#gbody").innerHTML=`<div class="pzp"><h2>El Pizarrón para tu liga</h2>
     <p>Cada martes, después del Monday Night, tu liga recibe su periódico: marcadores, crónicas, el roast de cada equipo, premios, la lotería del power ranking y la previa de la semana. ${id?"":"Conecta tu liga de Sleeper en Fantasy → Mi liga para pedirlo."}</p>
-    <a class="q5link" href="/periodico/ejemplo/" target="_blank" rel="noopener">Ver un ejemplo ›</a>
+    ${SL.paper&&id&&SL.paper.slug===id.replace(":","-")?`<a class="paper" href="${SL.paper.url}"><span>📰</span><div><b>${acctEsc(SL.paper.titulo)} · Semana ${SL.paper.w}</b><small>Tu liga ya lo recibe. Sale cada martes en la mañana.</small></div><em>Leer ›</em></a>`:`<a class="q5link" href="/periodico/ejemplo/" target="_blank" rel="noopener">Ver un ejemplo ›</a>`}
     ${id?`<label class="pzpl">Tu liga<input value="${hoyEsc(lg.name||id)}" disabled></label>`:`<label class="pzpl">Número de tu liga en Sleeper<input id="pzpLiga" inputmode="numeric" placeholder="Sale en el link: sleeper.com/leagues/NÚMERO"></label>`}
     ${ajeno?`<p class="note">Alguien más de tu liga ya lo pidió. Si quieres cambiar algo, pídeselo a esa persona.</p>`:`
     <h3 class="pet">¿Qué tan dura quieres la carrilla?</h3><div class="pzpn" role="radiogroup">${PZP_NIV.map(([k,n,d,e])=>`<label class="pzpo"><input type="radio" name="pzpniv" value="${k}"${k===niv?" checked":""}><span><b>${n}</b><small>${d}</small><i>${e}</i></span></label>`).join("")}</div>
@@ -757,12 +757,14 @@ document.addEventListener("click",async ev=>{ const t=ev.target; if(!t.closest) 
   b.disabled=false; });
 (()=>{ try{ if(new URLSearchParams(location.search).get("pizarron")==="1") setTimeout(()=>{ let n=0; const iv=setInterval(()=>{ if(typeof acctOk==="function"&&(acctOk()||++n>12)){ clearInterval(iv); pzpAbre(); } },500); },800); }catch(e){} })();
 // El periódico de la liga (lo publica periodico.py cada martes en /periodico/{liga}/; ultimo.json dice cuál es el más reciente)
+// 1 dic 2026: si tu liga ya tiene El Pizarrón, sale arriba del Matchup y en Mi liga, y ya no se ofrece "pedirlo" ni "ver un ejemplo".
 async function slPaperLoad(){
-  const a=$("#slPaper"); a.hidden=true; if(!SL.league) return;
+  const A=[$("#slPaper"),$("#fmPaper")].filter(Boolean); A.forEach(a=>a.hidden=true); SL.paper=null; const pide=$("#slPide"); if(pide) pide.hidden=false; if(!SL.league) return;
   const slug=String(SL.league.league_id).replace(":","-");
   try{const r=await fetch(`/periodico/${encodeURIComponent(slug)}/ultimo.json`,{cache:"no-store"}); if(!r.ok) return; const j=await r.json();
-    if(String(SL.league.league_id).replace(":","-")!==slug) return;
-    a.href=j.url; a.innerHTML=`<span>📰</span><div><b>${acctEsc(j.titulo)} · Semana ${j.w}</b><small>${acctEsc(j.titular||"Ya salió la edición de esta semana")}</small></div><em>Leer ›</em>`; a.hidden=false;
+    if(String(SL.league.league_id).replace(":","-")!==slug||!j?.url) return;
+    SL.paper={...j,slug}; if(pide) pide.hidden=true;
+    A.forEach(a=>{ a.href=j.url; a.innerHTML=`<span>📰</span><div><b>${acctEsc(j.titulo)} · Semana ${j.w}</b><small>${acctEsc(j.titular||"Ya salió la edición de esta semana")}</small></div><em>Leer ›</em>`; a.hidden=false; });
   }catch(e){}
 }
 // Lo más agregado en Sleeper (24 h): en la pestaña Waivers, con o sin liga conectada.
@@ -2740,7 +2742,7 @@ async function detGraf(f,lgk){
   // Cuándo meten y reciben goles
   const pan=[[H,tH],[A,tA]].filter(([,t])=>t?.goals&&(t.fixtures?.played?.total||0)>=3);
   if(pan.length){
-    h+=`<div class="dbox grminbox"><span class="dk">Cuándo meten y reciben goles</span><div class="grleg"><span><i style="background:var(--good)"></i>A favor</span><span><i style="background:var(--bad)"></i>En contra</span></div>
+    h+=`<div class="dbox grminbox"><span class="dk">¿Cuándo meten y reciben goles?</span><div class="grleg"><span><i style="background:var(--good)"></i>A favor</span><span><i style="background:var(--bad)"></i>En contra</span></div>
       ${pan.map(([t,x])=>{ const F=grTramos(x.goals.for.minute), C=grTramos(x.goals.against.minute), nmx=nm(t), fr=grMinutosFrase(nmx,F,C);
         return `<div class="grmt"><b>${logoImg(t.logo,"tlogo")}${grEsc(nmx)}</b><small>${x.fixtures.played.total} partidos · ${F.reduce((a,b)=>a+b,0)} a favor, ${C.reduce((a,b)=>a+b,0)} en contra</small>${grMinutosSVG(F,C,nmx)}${fr?`<p class="grfr">${fr}</p>`:""}</div>`; }).join("")}
       <p class="grnota">Goles de esta temporada en ${grEsc(f.league?.name||"la liga")}, por tramos de 15 minutos (76-90+ incluye el tiempo agregado).</p></div>`;
@@ -4749,7 +4751,7 @@ function qmxEscogio(P,M,ultP,yo){
       <div class="pzeb">${seg("L")}${seg("E")}${seg("V")}</div>
       <div class="pzeq">${["L","E","V"].filter(k=>by[k].length).map(k=>`<span><small>${hoyEsc(nom[k])}</small>${by[k].map((z,i)=>`<em style="background:${z.c};animation-delay:${(i*.05).toFixed(2)}s">${hoyEsc(z.n)}</em>`).join("")}</span>`).join("")}</div>
       ${val&&!R.fin?`<p class="grnota">Si sale, solo tú sumas.</p>`:""}</div>`; }).join("");
-  return cards?`<h3 style="margin:18px 0 6px">Qué escogió el grupo</h3><div class="pzescs">${cards}</div>`:"";
+  return cards?`<h3 style="margin:18px 0 6px">¿Qué escogió el grupo?</h3><div class="pzescs">${cards}</div>`:"";
 }
 async function qmxTablaGen(){ if(QMX.gen&&Date.now()-QMX.genT<5*60e3) return QMX.gen;
   QMX.gen=await fetch(`datos/qmx_tabla.json?v=${Math.floor(Date.now()/3e5)}`).then(r=>r.ok?r.json():null).catch(()=>null); QMX.genT=Date.now(); return QMX.gen; }
@@ -4901,7 +4903,7 @@ const RJ_DET={
 const RJ_AVISO={nflq:"Los picks de La Pizarra son predicciones con estadística, no una recomendación de apuesta. La Pizarra no se hace responsable de los resultados. Juega con responsabilidad.",
   nflsv:"Los consejos de La Pizarra son predicciones con estadística, no una recomendación de apuesta. Juega con responsabilidad."};
 function rjRegHTML(k){ const P=RJ_COMO[k]||[], X=RJ_DET[k]||[];
-  return `<h3 class="rjh3">Cómo se juega</h3><ol class="rjpasos">${P.map((x,i)=>`<li><span>${i+1}</span><p>${x}</p></li>`).join("")}</ol>
+  return `<h3 class="rjh3">¿Cómo se juega?</h3><ol class="rjpasos">${P.map((x,i)=>`<li><span>${i+1}</span><p>${x}</p></li>`).join("")}</ol>
     ${X.length?`<dl class="rjdet">${X.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>`:""}
     ${RJ_AVISO[k]?`<p class="rjaviso"><b>Aviso:</b> ${RJ_AVISO[k]}</p>`:""}<a class="rjterm" href="terminos.html">Términos y condiciones</a>`; }
 const rjDur=f=>{ f=Math.max(0,f); const d=Math.floor(f/86400), h=Math.floor(f%86400/3600), m=Math.max(1,Math.floor(f%3600/60)); return d?`${d}d ${h}h`:h?`${h}h ${m}m`:`${m} min`; };
@@ -4967,7 +4969,7 @@ async function rtRender(){
   const box=$("#rtBody"); if(!box) return;
   if(!CFBQ.TB&&!rtRender.cfb){ rtRender.cfb=1; cfbTabla().then(t=>{ if(t&&!$("#retas").classList.contains("hidden")) rtRender(); }).catch(()=>{}); }
   const st=rtVoy();
-  try{ const H=jdLs().d[jdFecha()], r=jdStats().racha; st.jd=H?.w!=null?[H.w?`✓ Lo sacaste en ${H.g.length}${r>1?` · racha ${r}`:""}`:"Hoy no salió","ok"]:H?.g?.length?[`Vas ${H.g.length} de 6`,"pend"]:["Nuevo jugador hoy","pend"]; }catch(e){}
+  try{ const E=JD_ORD.map(k=>jdEstado(k)), n=E.filter(e=>e==="fin").length; st.jd=n===E.length?["✓ Jugaste los 3 de hoy","ok"]:n?[`Llevas ${n} de 3 hoy`,"pend"]:["3 jugadores nuevos hoy","pend"]; }catch(e){}
   const L=(typeof vidaCierreDatos==="function"?vidaCierreDatos():[]).filter(x=>x.falta>0&&(x.pend||x.baja));
   const urg=L.sort((a,b)=>a.falta-b.falta).map(x=>{ const nv=vidaNivel(x.falta), [n,u]=vidaFalta(x.falta);
     const msg=x.k==="smx"?"Escoge tu equipo":x.k==="fan"?(x.baja?`${x.baja} ${x.baja===1?"jugador":"jugadores"} de baja`:"Arma tu once"):`Te faltan ${x.pend} de ${x.tot} picks`;
@@ -4986,7 +4988,7 @@ async function rtRender(){
     <section class="rtsec"><h3 class="rth3">Fantasy <small>Arma tu once</small></h3><div class="rtgrid">
       ${card("fanucl","⭐","Fantasy Champions","11 jugadores, 80 de presupuesto","#9FD3A8")}${card("fanmx","⭐","Fantasy Liga MX","Nuevo · el mismo juego con la Liga MX","#9FD3A8")}</div></section>
     <section class="rtsec"><h3 class="rth3">Más</h3><div class="rtgrid">
-      ${card("q5","🏀","Quinteta NBA","5 equipos, cada victoria suma","#E8A33D")}${card("rd","🎯","Reto del día","Una pregunta diaria, cuida tu racha","#C9A7F0")}${card("jd","🔎","El jugador del día","Adivínalo en 6 intentos, tipo Wordle","#8FD6A6")}${card("mock","📋","Mock draft NFL","Arma tu draft y compáralo con tus amigos","#9CC7E6")}</div></section></div>`;
+      ${card("q5","🏀","Quinteta NBA","5 equipos, cada victoria suma","#E8A33D")}${card("rd","🎯","Reto del día","Una pregunta diaria, cuida tu racha","#C9A7F0")}${card("jd","🔎","El jugador del día","Liga MX, Europa y NFL · 6 intentos, tipo Wordle","#8FD6A6")}${card("mock","📋","Mock draft NFL","Arma tu draft y compáralo con tus amigos","#9CC7E6")}</div></section></div>`;
   html=html.replace(/<section class="rtsec"><h3 class="rth3">[^<]*(?:<small>[^<]*<\/small>)?<\/h3><div class="rtgrid">\s*<\/div><\/section>/g,"");
   const tuy=arriba.length?`<section class="rtsec rttuyos"><h3 class="rth3">Los tuyos <small>Los juegos en los que estás</small></h3><div class="rtgrid">${arriba.join("")}</div></section>`:"";
   html=html.replace("@@TUYOS@@",()=>tuy);
@@ -5067,7 +5069,7 @@ async function smxRender(){
   const camino=C.L.length?`<h3 class="smxh">Tu camino</h3><div class="smxcam">${C.L.map(x=>smxChip(x.j,x.e,x.st)).join("")}</div>`:"";
   const G=[]; if(cuenta) for(const id of qmxIds()){ const I=await grInfo(id).catch(()=>null); if(I) G.push(I); }
   if(SMX.tab!=="gen"&&!G.some(g=>g.id===SMX.tab)) SMX.tab="gen";
-  box.innerHTML=`<div class="smx">${est}${pick}${camino}<h3 class="smxh">Quién sigue vivo</h3>
+  box.innerHTML=`<div class="smx">${est}${pick}${camino}<h3 class="smxh">¿Quién sigue vivo?</h3>
     <div class="hseg" style="display:inline-flex;flex-wrap:wrap;margin:0 0 10px"><button data-smxt="gen" aria-pressed="${SMX.tab==="gen"}">General</button>${G.map(g=>`<button data-smxt="${g.id}" aria-pressed="${SMX.tab===g.id}">${acctEsc(g.nombre)}</button>`).join("")}</div>
     <div id="smxTabla">${pzSkel(2)}</div>
     <details class="fanreglas"><summary>Reglas</summary><p class="note">Cada jornada escoges un equipo que gane su partido. Si gana, sigues; si empata o pierde, quedas fuera. No puedes repetir equipo en todo el torneo, y si no escoges, quedas fuera. Si el partido se pospone, sigues vivo. Se cierra con el primer partido de la jornada. Gana quien aguante más; si caen juntos, comparten el título.</p></details></div>`;
@@ -5239,7 +5241,7 @@ function fanOnce(){
     ${FAN.pick?fanLista():""}
     <p class="note" id="fanMsg"></p>
     ${D_fb_gate()}
-    <details class="fanreglas"><summary>Cómo se puntúa</summary><p>Jugar 60' o más +2 (menos +1) · Gol: portero y defensa +6, medio +5, delantero +4 · Asistencia +3 · Portería en cero (60'+): portero y defensa +4, medio +1 · Cada 3 atajadas +1 · Amarilla −1 · Roja −3 · Penal fallado −2 · Autogol −2 · Capitán x2. Si no guardas once en una jornada, cuenta el último. Los puntos se actualizan cada mañana. Los precios no cambian en la fase de liga.</p></details>`;
+    <details class="fanreglas"><summary>¿Cómo se puntúa?</summary><p>Jugar 60' o más +2 (menos +1) · Gol: portero y defensa +6, medio +5, delantero +4 · Asistencia +3 · Portería en cero (60'+): portero y defensa +4, medio +1 · Cada 3 atajadas +1 · Amarilla −1 · Roja −3 · Penal fallado −2 · Autogol −2 · Capitán x2. Si no guardas once en una jornada, cuenta el último. Los puntos se actualizan cada mañana. Los precios no cambian en la fase de liga.</p></details>`;
 }
 function D_fb_gate(){ if(typeof acctOk==="function"&&acctOk()) return ""; return `<div class="qgate" style="margin-top:12px;max-width:640px"><b>Entra con tu cuenta para competir</b><span>Sin cuenta tu once se queda en este navegador y no sale en la tabla ni en tus grupos.</span><button class="btn" data-acct>Entrar</button></div>`; }
 function fanForma5(id){ const ks=fanTodas().filter(k=>FAN.D.j[k].ok&&FAN.D.pts?.[k]).slice(-5); if(ks.length<2) return "";
@@ -6356,7 +6358,7 @@ function pzDomina(id,mh,ma){
   const p=Math.max(-1,Math.min(1,(b-a)/(a+b)*1.6)), prev=PZ_DOM.has(id)?PZ_DOM.get(id):0; PZ_DOM.set(id,p);
   const geo=x=>x<0?`left:${50+x*50}%;width:${-x*50}%`:`left:50%;width:${x*50}%`;
   const txt=Math.abs(p)<.15?"Parejo":p<0?"Domina el local":"Domina la visita";
-  return `<div class="pzdom"><span class="dk">Quién domina</span><div class="pzdomb"><i class="pzdomc"></i><i class="pzdomf ${p<0?"l":"v"}" style="${geo(prev)}" data-pzto="${geo(p)}"></i><i class="pzonda" style="left:calc(${50+prev*50}% - 13px)" data-pzto="left:calc(${50+p*50}% - 13px)"></i></div><div class="pzdomt"><span>${txt}</span></div></div>`;
+  return `<div class="pzdom"><span class="dk">¿Quién domina?</span><div class="pzdomb"><i class="pzdomc"></i><i class="pzdomf ${p<0?"l":"v"}" style="${geo(prev)}" data-pzto="${geo(p)}"></i><i class="pzonda" style="left:calc(${50+prev*50}% - 13px)" data-pzto="left:calc(${50+p*50}% - 13px)"></i></div><div class="pzdomt"><span>${txt}</span></div></div>`;
 }
 // Ficha del partido: entrada completa la primera vez en esta visita; franja de ¡GOL! cuando cambia el marcador en vivo
 function pzFicha(e,quiet){
@@ -6942,9 +6944,8 @@ document.addEventListener("click",ev=>{ const t=ev.target; if(!t.closest) return
 });
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden) setTimeout(()=>pasosPinta().catch(()=>{}),600); });
 function bienvHTML(){ if(typeof acctOk!=="function"||acctOk()||!D.fb?.apiKey) return ""; try{ if(sessionStorage.getItem("pz_bienvx")) return ""; }catch(e){} const n=invNom();
-  return `<div class="bienv"><button class="pfnx" data-bienvx="1" aria-label="Cerrar">×</button><b>${n?`${hoyEsc(n)} te invitó a La Pizarra`:"Juega con tus amigos, gratis"}</b>
-    <ul><li><span>🏆</span>Quinielas de Liga MX y NFL</li><li><span>🛡️</span>Survivor: un equipo por jornada, sin repetir</li><li><span>⚽</span>Fantasy de Champions y Liga MX</li><li><span>❓</span>Un reto nuevo cada día</li></ul>
-    <span class="bienvb"><button class="btn" data-acct>${n?"Entrar y jugar con "+hoyEsc(n.split(" ")[0]):"Crear mi cuenta"}</button><small>Con Google, en 10 segundos. Sin costo.</small></span></div>`; }
+  // 2 dic 2026 (Hoy C): en una sola línea
+  return `<div class="bienv bienv1"><span>${n?`<b>${hoyEsc(n)}</b> te invitó: juega contra tus amigos, gratis.`:"Juega contra tus amigos, gratis."} <button class="q5link" data-acct>${n?"Entrar y jugar con "+hoyEsc(n.split(" ")[0]):"Crea tu cuenta"}</button></span><button class="pfnx" data-bienvx="1" aria-label="Cerrar">×</button></div>`; }
 document.addEventListener("click",ev=>{ if(ev.target.closest?.("[data-bienvx]")){ try{ sessionStorage.setItem("pz_bienvx","1"); }catch(e){} ev.target.closest(".bienv")?.remove(); pzTrack("bienvenida_x",{}); } });
 function perfNudgePinta(){ const bv=$("#hoyBv"); if(bv) bv.innerHTML=bienvHTML(); const el=$("#hoyPf"); if(el) el.innerHTML=perfNudgeHTML()||(typeof pushNudgeHTML==="function"?pushNudgeHTML():"")||sufNudgeHTML()||(typeof invNudgeHTML==="function"?invNudgeHTML():""); if(typeof invCarga==="function"&&amOk()&&!INV.L) invCarga().then(()=>{ if(!el.innerHTML.trim()) el.innerHTML=invNudgeHTML(); }); }
 // 3 nov 2026: mucha gente no ha visto el Sufrómetro (vive en Favoritos, a media página). Tarjeta en Hoy hasta que lo vea o la cierre.
@@ -7534,7 +7535,7 @@ async function rdPinta(){
       ${yo?.r?`<span class="vfl rdfl">${VIDA_FLAMA}${yo.r}</span>`:""}</div>
     <b class="rdq">${hoyEsc(T.q)}</b>${opsH}${estado}
     <div class="rdpie">${!cerr?`<span class="rdcd" data-rdcd="${c.ts}"></span>`:ayerH||"<span></span>"}<button class="q5link" data-rdsem="1">Tu semana</button></div></section>`;
-  RD.k=0; rdTick();
+  RD.k=0; rdTick(); HAT.rd=null; try{ hoyAtPinta(); }catch(e){}
 }
 function rdTick(){ for(const e of document.querySelectorAll("[data-rdcd]")){ let s=Math.max(0,Math.round(+e.dataset.rdcd-Date.now()/1000)); if(!s){ rdPinta(); return; }
   const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; e.textContent=`Cierra en ${h?h+":":""}${String(m).padStart(h?2:1,"0")}:${String(x).padStart(2,"0")}`; } }
@@ -7697,77 +7698,152 @@ document.addEventListener("click",ev=>{ const t=ev.target; if(!t.closest) return
 });
 
 
-// ===== El jugador del día (27 nov 2026): tipo Wordle. Adivinas un jugador de la Liga MX en 6 intentos; cada intento te dice si le
-// atinaste a equipo, posición, país, edad, número y goles del torneo (verde = igual, amarillo = cerca, flecha = el bueno es más/menos).
-// Datos: datos/jdia_mx.json {dia:{fecha:id}, L:[[id,nombre,ab,equipo,pos,num,edad,país,región,goles,min]]} (lo arma build_site; el del día
-// lo escoge el build y es el mismo para todos). Tu juego: localStorage pz_jd = {d:{fecha:{g:[ids], w:1|0}}} (viaja con tu cuenta).
-const JD={p:null,D:null}, JD_INI="2026-11-27", JD_MAX=6;
+// ===== El jugador del día (27 nov 2026; Europa y NFL desde el 1 dic 2026): tipo Wordle. Adivinas un jugador en 6 intentos; cada intento
+// te dice en qué le atinaste (verde = igual, amarillo = cerca, flecha = el bueno tiene más ↑ o menos ↓).
+// Datos: datos/jdia_{mx|eu|nfl}.json {dia:{fecha:id}, L:[filas]} (lo arma build_site; el del día lo escoge el build y es el mismo para todos).
+//  mx: [id,nombre,ab,equipo,pos,num,edad,país,región,goles,min]   eu: lo mismo + [liga, asistencias]
+//  nfl: [id,nombre,equipo,apodo,pos,num,edad,división,años,TDs,juegos,pts fantasy,foto]
+// Tu juego: localStorage pz_jd = {d:{fecha:{g:[ids], w:1|0}} (Liga MX), x:{eu:{…}, nfl:{…}}} (viaja con tu cuenta).
+const JD={dep:"mx",p:{},D:{},M:{}}, JD_MAX=6;
+const JD_POS={G:"Portero",D:"Defensa",M:"Medio",F:"Delantero"}, JD_POSI={G:0,D:1,M:2,F:3};
+const JD_LADO={QB:"o",RB:"o",FB:"o",WR:"o",TE:"o",OL:"o",DL:"d",LB:"d",DB:"d",K:"e",P:"e",LS:"e"};
+const jdNumC=(x,y,cerca)=>x==null||y==null?["",x??"–"]:x===y?["ok",x]:[Math.abs(x-y)<=cerca?"cerca":"",`${x}${y>x?" ↑":" ↓"}`];
+const jdPosF=(g,a)=>[g[4]===a[4]?"ok":Math.abs(JD_POSI[g[4]]-JD_POSI[a[4]])===1&&g[4]!=="G"&&a[4]!=="G"?"cerca":"",JD_POS[g[4]]||g[4]];
+const jdFotoAF=a=>`https://media.api-sports.io/football/players/${a[0]}.png`;
+const JD_DEPS={
+  mx:{n:"Liga MX",ini:"2026-11-27",ico:"⚽",de:"de la Liga MX",
+    sub:()=>{ const q=String(qmxD()?.s||""); return q?`Liga MX · ${q[0]==="A"?"Apertura":"Clausura"} ${q.slice(1)}`:"Liga MX"; },
+    cols:["Equipo","Posición","País","Edad","Número","Goles"],
+    comp:(g,a)=>[[g[2]===a[2]?"ok":"",g[2]],jdPosF(g,a),[g[7]===a[7]?"ok":g[8]&&g[8]===a[8]?"cerca":"",g[7]],jdNumC(g[6],a[6],2),jdNumC(g[5],a[5],3),jdNumC(g[9],a[9],2)],
+    busca:(z,t)=>jdNorm(z[1]).includes(t)||jdNorm(z[3]).startsWith(t)||jdNorm(z[2])===t, sug:z=>`${z[3]||z[2]} · ${JD_POS[z[4]]||""}`, foto:jdFotoAF,
+    ficha:a=>`${a[3]||a[2]} · ${JD_POS[a[4]]||""} · ${a[7]} · ${a[6]??"–"} años · #${a[5]??"–"} · ${a[9]} ${a[9]===1?"gol":"goles"}`},
+  eu:{n:"Europa",ini:"2026-12-01",ico:"🌍",de:"de las 5 grandes ligas de Europa",
+    sub:()=>"Premier · LaLiga · Serie A · Bundesliga · Ligue 1",
+    cols:["Liga","Equipo","Posición","País","Edad","Goles"],
+    comp:(g,a)=>[[g[11]===a[11]?"ok":"",g[11]],[g[3]===a[3]?"ok":"",g[3]||g[2]],jdPosF(g,a),[g[7]===a[7]?"ok":g[8]&&g[8]===a[8]?"cerca":"",g[7]],jdNumC(g[6],a[6],2),jdNumC(g[9],a[9],2)],
+    busca:(z,t)=>jdNorm(z[1]).includes(t)||jdNorm(z[3]).startsWith(t), sug:z=>`${z[3]||z[2]} · ${JD_POS[z[4]]||""}`, foto:jdFotoAF,
+    ficha:a=>`${a[3]} (${a[11]}) · ${JD_POS[a[4]]||""} · ${a[7]} · ${a[6]??"–"} años · ${a[9]} ${a[9]===1?"gol":"goles"}`},
+  nfl:{n:"NFL",ini:"2026-12-01",ico:"🏈",de:"de la NFL",
+    sub:()=>`NFL · Temporada ${D.season||2026}`,
+    cols:["Equipo","Posición","Edad","Número","Años NFL","TDs"],
+    comp:(g,a)=>[[g[2]===a[2]?"ok":g[7]&&g[7]===a[7]?"cerca":"",g[2]],[g[4]===a[4]?"ok":JD_LADO[g[4]]&&JD_LADO[g[4]]===JD_LADO[a[4]]?"cerca":"",g[4]],jdNumC(g[6],a[6],2),jdNumC(g[5],a[5],3),jdNumC(g[8],a[8],1),jdNumC(g[9],a[9],2)],
+    busca:(z,t)=>jdNorm(z[1]).includes(t)||jdNorm(z[3]).startsWith(t)||jdNorm(z[2])===t, sug:z=>`${z[3]} · ${z[4]} · #${z[5]??"–"}`,
+    foto:a=>a[12]?(a[12].startsWith("http")?a[12]:`https://static.www.nfl.com/image/upload/f_auto,q_auto/league/${a[12]}`):"",
+    ficha:a=>`${a[3]} · ${a[4]} · #${a[5]??"–"} · ${a[6]??"–"} años · ${a[8]??0} ${a[8]===1?"año":"años"} en la NFL · ${a[9]} TDs`}
+};
+const JD_ORD=["mx","eu","nfl"];
 const jdFecha=()=>pzDTF("en-CA",{timeZone:"America/Mexico_City",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
-const jdNum=f=>Math.round((Date.parse(f+"T12:00:00Z")-Date.parse(JD_INI+"T12:00:00Z"))/864e5)+1;
-const jdLs=()=>{ try{ const o=JSON.parse(localStorage.getItem("pz_jd")||"{}"); return o&&o.d?o:{d:{}}; }catch(e){ return {d:{}}; } };
+const jdNum=(f,dep="mx")=>Math.round((Date.parse(f+"T12:00:00Z")-Date.parse(JD_DEPS[dep].ini+"T12:00:00Z"))/864e5)+1;
+const jdLs=()=>{ try{ const o=JSON.parse(localStorage.getItem("pz_jd")||"{}"); if(o&&typeof o==="object"){ o.d=o.d||{}; o.x=o.x||{}; return o; } }catch(e){} return {d:{},x:{}}; };
+const jdDias=(S,dep)=>dep==="mx"?S.d:(S.x[dep]||(S.x[dep]={}));
 const jdGuarda=o=>{ try{ localStorage.setItem("pz_jd",JSON.stringify(o)); }catch(e){} if(typeof acctPush==="function") acctPush(); };
 const jdNorm=t=>String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
-const JD_POS={G:"Portero",D:"Defensa",M:"Medio",F:"Delantero"}, JD_POSI={G:0,D:1,M:2,F:3};
-async function jdDatos(){ if(!JD.p) JD.p=fetch("datos/jdia_mx.json",{cache:"no-cache"}).then(r=>r.json()).then(j=>{ JD.D=j; JD.M=new Map(j.L.map(z=>[z[0],z])); return j; }).catch(e=>{ JD.p=null; throw e; }); return JD.p; }
-function jdStats(){ const d=jdLs().d, F=Object.keys(d).filter(f=>d[f].w!=null).sort(); let racha=0, mejor=0, cur=0, prev=null;
+async function jdDatos(dep=JD.dep){ if(!JD.p[dep]) JD.p[dep]=fetch(`datos/jdia_${dep}.json`,{cache:"no-cache"}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); }).then(j=>{ JD.D[dep]=j; JD.M[dep]=new Map(j.L.map(z=>[z[0],z])); return j; }).catch(e=>{ JD.p[dep]=null; throw e; }); return JD.p[dep]; }
+function jdStats(dep=JD.dep){ const d=jdDias(jdLs(),dep), F=Object.keys(d).filter(f=>d[f].w!=null).sort(); let racha=0, mejor=0, cur=0, prev=null;
   for(const f of F){ const ok=d[f].w===1, seguido=prev&&jdNum(f)-jdNum(prev)===1; cur=ok?(seguido?cur+1:1):0; mejor=Math.max(mejor,cur); prev=ok?f:null; }
   const hoy=jdFecha(), ult=F[F.length-1]; if(ult&&d[ult].w===1&&jdNum(hoy)-jdNum(ult)<=1) racha=cur;
   const dist=[0,0,0,0,0,0]; F.forEach(f=>{ if(d[f].w===1) dist[Math.min(5,d[f].g.length-1)]++; });
   return {jug:F.length, gan:F.filter(f=>d[f].w===1).length, racha, mejor, dist}; }
-// Comparación de un intento con el bueno: [clase, texto] por columna
-function jdCompara(g,a){ const num=(x,y,cerca)=>x==null||y==null?["",x??"–"]:x===y?["ok",x]:[Math.abs(x-y)<=cerca?"cerca":"",`${x}${y>x?" ↑":" ↓"}`];
-  return [[g[2]===a[2]?"ok":"",g[2]],[g[4]===a[4]?"ok":Math.abs(JD_POSI[g[4]]-JD_POSI[a[4]])===1&&g[4]!=="G"&&a[4]!=="G"?"cerca":"",JD_POS[g[4]]||g[4]],
-    [g[7]===a[7]?"ok":g[8]&&g[8]===a[8]?"cerca":"",g[7]],num(g[6],a[6],2),num(g[5],a[5],3),num(g[9],a[9],2)]; }
-function jdCuadros(G,a){ return G.map(id=>jdCompara(JD.M.get(id),a).map(c=>c[0]==="ok"?"🟩":c[0]==="cerca"?"🟨":"⬜").join("")); }
-async function jdAbre(){
-  $("#gbody").innerHTML=pzSkel(3); if(!dlg.open) dlg.showModal(); pzTrack("jd_abre",{});
-  try{ await jdDatos(); }catch(e){ $("#gbody").innerHTML=`<p class="note">No se pudo cargar el juego. Intenta en un rato.</p>`; return; }
+const jdCompara=(g,a,dep=JD.dep)=>JD_DEPS[dep].comp(g,a);
+function jdCuadros(G,a,dep=JD.dep){ return G.map(id=>jdCompara(JD.M[dep].get(id),a,dep).map(c=>c[0]==="ok"?"🟩":c[0]==="cerca"?"🟨":"⬜").join("")); }
+// estado de hoy de cada juego: "fin" (ya jugaste), "va" (empezaste), "" (no has jugado)
+function jdEstado(dep){ const H=jdDias(jdLs(),dep)[jdFecha()]; return H?.w!=null?"fin":H?.g?.length?"va":""; }
+function jdDepInicial(){ let d=null; try{ d=localStorage.getItem("pz_jd_dep"); }catch(e){} if(d&&JD_DEPS[d]&&jdEstado(d)!=="fin") return d;
+  return JD_ORD.find(k=>jdEstado(k)!=="fin")||(JD_DEPS[d]?d:"mx"); }
+async function jdAbre(dep){
+  JD.dep=JD_DEPS[dep]?dep:jdDepInicial(); try{ localStorage.setItem("pz_jd_dep",JD.dep); }catch(e){}
+  $("#gbody").innerHTML=pzSkel(3); if(!dlg.open) dlg.showModal(); pzTrack("jd_abre",{dep:JD.dep});
+  try{ await jdDatos(JD.dep); }catch(e){ $("#gbody").innerHTML=jdTabs()+`<p class="note">No se pudo cargar el juego. Intenta en un rato.</p>`; return; }
   jdPinta();
 }
+function jdTabs(){ return `<div class="jdtabs" role="tablist" aria-label="Deporte">${JD_ORD.map(k=>{ const e=jdEstado(k); return `<button role="tab" data-jddep="${k}" aria-selected="${k===JD.dep}"><span aria-hidden="true">${JD_DEPS[k].ico}</span>${JD_DEPS[k].n}${e==="fin"?`<i class="ok" aria-label="ya jugaste">✓</i>`:`<i class="pend" aria-label="te falta"></i>`}</button>`; }).join("")}</div>`; }
 function jdPinta(foco){
-  const box=$("#gbody"); if(!box||!JD.D) return; const f=jdFecha(), id=JD.D.dia?.[f], a=JD.M.get(id);
-  if(!a){ box.innerHTML=`<p class="note">El jugador de hoy todavía no está listo. Regresa en un rato.</p>`; return; }
-  const S=jdLs(), H=S.d[f]||{g:[]}, fin=H.w!=null, n=jdNum(f), tor=(()=>{ const q=String(qmxD()?.s||""); return q?`Liga MX · ${q[0]==="A"?"Apertura":"Clausura"} ${q.slice(1)}`:"Liga MX"; })();
-  const fila=gid=>{ const g=JD.M.get(gid), C=jdCompara(g,a); return `<div class="jdrow${gid===a[0]?" gano":""}"><b class="jdn">${hoyEsc(g[1])}</b><div class="jdcs">${C.map((c,i)=>`<span class="jdc ${c[0]}" style="animation-delay:${(i*.08).toFixed(2)}s"><small>${["Equipo","Posición","País","Edad","Número","Goles"][i]}</small>${hoyEsc(String(c[1]))}</span>`).join("")}</div></div>`; };
-  const st=jdStats();
-  box.innerHTML=`<div class="jd"><header class="jdhead"><span>${hoyEsc(tor)} · #${n}</span><h2>El jugador del día</h2><p>Adivínalo en ${JD_MAX} intentos. Verde: le atinaste; amarillo: estás cerca; la flecha dice si el bueno tiene más (↑) o menos (↓).</p></header>
+  const box=$("#gbody"), dep=JD.dep, C=JD_DEPS[dep], DD=JD.D[dep]; if(!box||!DD) return; const f=jdFecha(), id=DD.dia?.[f], a=JD.M[dep].get(id);
+  if(!a){ box.innerHTML=jdTabs()+`<p class="note">El jugador de hoy todavía no está listo. Regresa en un rato.</p>`; return; }
+  const S=jdLs(), H=jdDias(S,dep)[f]||{g:[]}, fin=H.w!=null, n=jdNum(f,dep);
+  const fila=gid=>{ const g=JD.M[dep].get(gid); if(!g) return ""; const X=C.comp(g,a); return `<div class="jdrow${gid===a[0]?" gano":""}"><b class="jdn">${hoyEsc(g[1])}</b><div class="jdcs">${X.map((c,i)=>`<span class="jdc ${c[0]}" style="animation-delay:${(i*.08).toFixed(2)}s"><small>${C.cols[i]}</small>${hoyEsc(String(c[1]))}</span>`).join("")}</div></div>`; };
+  const st=jdStats(dep), foto=C.foto(a);
+  box.innerHTML=`${jdTabs()}<div class="jd"><header class="jdhead"><span>${hoyEsc(C.sub())} · #${n}</span><h2>El jugador del día</h2><p>Adivina al jugador ${C.de} en ${JD_MAX} intentos. Verde: le atinaste; amarillo: estás cerca; la flecha dice si el bueno tiene más (↑) o menos (↓).</p></header>
     ${fin?"":`<div class="jdin"><label for="jdQ" class="sr">Escribe un jugador</label><input id="jdQ" type="search" autocomplete="off" placeholder="Escribe un jugador o un equipo…" aria-describedby="jdQuedan"><div id="jdSug" class="jdsug" role="listbox"></div><small id="jdQuedan">Te quedan ${JD_MAX-H.g.length} de ${JD_MAX}</small></div>`}
     <div class="jdlist">${H.g.slice().reverse().map(fila).join("")||`<p class="note">Empieza con cualquier jugador: las pistas te van acercando.</p>`}</div>
-    ${fin?`<section class="jdfin ${H.w?"si":"no"}"><img src="https://media.api-sports.io/football/players/${a[0]}.png" alt="" loading="lazy" onerror="this.remove()"><div><span>${H.w?`¡Lo sacaste en ${H.g.length}!`:"Hoy no salió"}</span><b>${hoyEsc(a[1])}</b><small>${hoyEsc(a[3]||a[2])} · ${JD_POS[a[4]]||""} · ${hoyEsc(a[7])} · ${a[6]??"–"} años · #${a[5]??"–"} · ${a[9]} ${a[9]===1?"gol":"goles"}</small></div></section>
-      <button class="btn jdshare" id="jdShare">Compartir mi resultado</button>
+    ${fin?`<section class="jdfin ${H.w?"si":"no"}">${foto?`<img src="${foto}" alt="" loading="lazy" onerror="this.remove()">`:""}<div><span>${H.w?`¡Lo sacaste en ${H.g.length}!`:"Hoy no salió"}</span><b>${hoyEsc(a[1])}</b><small>${hoyEsc(C.ficha(a))}</small></div></section>
+      <button class="btn jdshare" id="jdShare">📸 Presumir mi resultado</button>
+      ${(()=>{ const otro=JD_ORD.find(k=>k!==dep&&jdEstado(k)!=="fin"); return otro?`<button class="btn jdotro" data-jddep="${otro}">${JD_DEPS[otro].ico} Ahora juega el de ${JD_DEPS[otro].n}</button>`:""; })()}
       <div class="jdst"><div><b>${st.jug}</b><small>Jugados</small></div><div><b>${st.jug?Math.round(st.gan/st.jug*100):0}%</b><small>Ganados</small></div><div><b>${st.racha}</b><small>Racha</small></div><div><b>${st.mejor}</b><small>Mejor racha</small></div></div>
       <div class="jddist">${st.dist.map((v,i)=>`<div><span>${i+1}</span><i style="width:${Math.max(6,v/Math.max(1,...st.dist)*100)}%" class="${H.w&&H.g.length===i+1?"hoy":""}">${v}</i></div>`).join("")}</div>
       <p class="jdnext">El siguiente sale en</p><div class="pzcta" data-pzcta="${Math.floor(Date.parse(f+"T06:00:00Z")/1000)+86400}" role="timer"></div>`:""}</div>`;
   box.querySelectorAll("[data-pzcta]").forEach(pzCtaPinta);
   if(!fin&&foco!==false) setTimeout(()=>$("#jdQ")?.focus({preventScroll:true}),50);
 }
-function jdSugiere(q){ const box=$("#jdSug"); if(!box) return; const f=jdFecha(), H=jdLs().d[f]||{g:[]}, t=jdNorm(q).trim(); if(t.length<2){ box.innerHTML=""; return; }
-  const L=JD.D.L.filter(z=>!H.g.includes(z[0])&&(jdNorm(z[1]).includes(t)||jdNorm(z[3]).startsWith(t)||jdNorm(z[2])===t)).slice(0,7);
-  box.innerHTML=L.length?L.map((z,i)=>`<button role="option" data-jdpick="${z[0]}"${i?"":` aria-selected="true"`}><b>${hoyEsc(z[1])}</b><small>${hoyEsc(z[3]||z[2])} · ${JD_POS[z[4]]||""}</small></button>`).join(""):`<p class="note">Nadie con ese nombre (solo jugadores con minutos en este torneo).</p>`; }
-function jdIntenta(gid){ const f=jdFecha(), a=JD.M.get(JD.D.dia[f]), S=jdLs(), H=S.d[f]||(S.d[f]={g:[]}); if(H.w!=null||H.g.includes(gid)) return;
+function jdSugiere(q){ const box=$("#jdSug"); if(!box) return; const dep=JD.dep, C=JD_DEPS[dep], f=jdFecha(), H=jdDias(jdLs(),dep)[f]||{g:[]}, t=jdNorm(q).trim(); if(t.length<2){ box.innerHTML=""; return; }
+  const L=JD.D[dep].L.filter(z=>!H.g.includes(z[0])&&C.busca(z,t)).slice(0,7);
+  box.innerHTML=L.length?L.map((z,i)=>`<button role="option" data-jdpick="${z[0]}"${i?"":` aria-selected="true"`}><b>${hoyEsc(z[1])}</b><small>${hoyEsc(C.sug(z))}</small></button>`).join(""):`<p class="note">Nadie con ese nombre (solo jugadores con minutos esta temporada).</p>`; }
+function jdIntenta(gid){ const dep=JD.dep, f=jdFecha(), a=JD.M[dep].get(JD.D[dep].dia[f]), S=jdLs(), Dd=jdDias(S,dep), H=Dd[f]||(Dd[f]={g:[]}); if(H.w!=null||H.g.includes(gid)) return;
   H.g.push(gid); if(gid===a[0]) H.w=1; else if(H.g.length>=JD_MAX) H.w=0;
-  const ks=Object.keys(S.d).sort(); ks.slice(0,-120).forEach(k=>delete S.d[k]); jdGuarda(S); pzTrack("jd_intento",{n:H.g.length,w:H.w??-1});
-  jdPinta(); if(H.w===1){ setTimeout(()=>{ pzConfeti(); },350); } if(H.w!=null) hoyJdPinta(); }
-async function jdComparte(){ const f=jdFecha(), a=JD.M.get(JD.D.dia[f]), H=jdLs().d[f]; if(!H) return;
-  const tx=`La Pizarra · Jugador del día #${jdNum(f)} · ${H.w?H.g.length:"X"}/${JD_MAX}\n${jdCuadros(H.g,a).join("\n")}\nlapizarra.mx/?jugador=1`;
+  Object.keys(Dd).sort().slice(0,-120).forEach(k=>delete Dd[k]); jdGuarda(S); pzTrack("jd_intento",{dep,n:H.g.length,w:H.w??-1});
+  jdPinta(); if(H.w===1){ setTimeout(()=>{ pzConfeti(); },350); } if(H.w!=null){ hoyJdPinta(); jdBtnPinta(); } }
+// 2 dic 2026: imagen para presumir (1080×1920, para historias y WhatsApp). Sin el nombre del jugador, para no quemarlo:
+// solo tus intentos en cuadritos (verde = igual, amarillo = cerca), tu racha y "¿Tú lo adivinas?".
+async function jdImagen(dep){ const f=jdFecha(), C=JD_DEPS[dep], a=JD.M[dep].get(JD.D[dep].dia[f]), H=jdDias(jdLs(),dep)[f], st=jdStats(dep);
+  const W=1080,Hh=1920,c=document.createElement("canvas"); c.width=W; c.height=Hh; const x=c.getContext("2d");
+  try{ await Promise.all(['400 100px "Anton"','700 60px "Barlow Condensed"','400 40px "Barlow"','700 40px "Barlow"'].map(q=>document.fonts.load(q))); }catch(e){}
+  const F=(w,s,fam="Barlow")=>`${w} ${s}px "${fam}", "Arial Narrow", Arial, sans-serif`, P=84;
+  x.fillStyle="#1F332D"; x.fillRect(0,0,W,Hh);
+  for(const [cx,cy,r,al] of [[180,240,520,.05],[920,1250,600,.045]]){ const g=x.createRadialGradient(cx,cy,0,cx,cy,r); g.addColorStop(0,`rgba(255,255,255,${al})`); g.addColorStop(1,"rgba(255,255,255,0)"); x.fillStyle=g; x.fillRect(0,0,W,Hh); }
+  x.globalAlpha=.16; x.strokeStyle="#ECEFE7"; x.lineWidth=8; x.lineCap="round";
+  for(const ox of [720,840]){ x.beginPath(); x.arc(ox,250,28,0,Math.PI*2); x.stroke(); } x.beginPath(); x.moveTo(950,90); x.lineTo(995,135); x.moveTo(995,90); x.lineTo(950,135); x.stroke();
+  x.beginPath(); x.moveTo(720,220); x.quadraticCurveTo(740,140,930,120); x.stroke(); x.globalAlpha=1;
+  let y=170; x.font=F(700,62,"Barlow Condensed"); x.fillStyle="#ECEFE7"; x.fillText("La",P,y); x.fillStyle="#F2D466"; x.fillText("Pizarra",P+x.measureText("La ").width,y);
+  y+=130; x.font=F(700,34); x.fillStyle="#A8B8AF"; x.fillText(`EL JUGADOR DEL DÍA · ${C.n.toUpperCase()} · #${jdNum(f,dep)}`,P,y);
+  const l1=H.w?"LO SAQUÉ":"HOY NO", l2=H.w?`EN ${H.g.length} DE ${JD_MAX}`:"SALIÓ";
+  y+=150; x.font=F(400,140,"Anton"); x.fillStyle="#ECEFE7"; x.fillText(l1,P,y);
+  y+=150; x.fillStyle="#F2D466"; x.fillText(l2,P,y); const tw=Math.min(x.measureText(l2).width,W-2*P);
+  x.strokeStyle="#F2D466"; x.lineWidth=12; x.beginPath(); x.moveTo(P,y+38); x.bezierCurveTo(P+tw*.3,y+20,P+tw*.6,y+56,P+tw,y+32); x.stroke();
+  // los cuadritos
+  y+=120; const n=C.cols.length, gap=16, cw=Math.min(118,(W-2*P-gap*(n-1))/n), gx=(W-(n*cw+(n-1)*gap))/2;
+  x.font=F(700,22); x.fillStyle="#A8B8AF"; x.textAlign="center";
+  C.cols.forEach((t,i)=>x.fillText(t.toUpperCase(),gx+i*(cw+gap)+cw/2,y));
+  y+=24; const filas=H.g.map(id=>C.comp(JD.M[dep].get(id),a));
+  for(let r=0;r<JD_MAX;r++){ const X=filas[r];
+    for(let i=0;i<n;i++){ const k=X?.[i]?.[0]; x.fillStyle=!X?"rgba(255,255,255,.05)":k==="ok"?"#8FD6A6":k==="cerca"?"#F2D466":"#3A554C";
+      x.beginPath(); x.roundRect(gx+i*(cw+gap),y,cw,cw*.78,18); x.fill();
+      if(X&&k!=="ok"&&k!=="cerca"){ x.strokeStyle="rgba(255,255,255,.08)"; x.lineWidth=2; x.stroke(); } }
+    y+=cw*.78+gap; }
+  x.textAlign="left";
+  // racha y números
+  y+=30; const S=[[String(st.racha),"Racha"],[String(st.jug),"Jugados"],[`${st.jug?Math.round(st.gan/st.jug*100):0}%`,"Ganados"]], bw=(W-2*P-2*24)/3;
+  S.forEach(([v,t],i)=>{ const bx=P+i*(bw+24); x.fillStyle="#263D36"; x.strokeStyle="#4B6A5F"; x.lineWidth=3; x.beginPath(); x.roundRect(bx,y,bw,170,34); x.fill(); x.stroke();
+    x.textAlign="center"; x.font=F(400,84,"Anton"); x.fillStyle=i===0&&st.racha>1?"#F2D466":"#ECEFE7"; x.fillText(v,bx+bw/2,y+100); x.font=F(400,30); x.fillStyle="#C9D6CF"; x.fillText(t,bx+bw/2,y+145); x.textAlign="left"; });
+  x.save(); x.translate(P,Hh-140); x.rotate(-.05); x.font=F(400,74,"Anton"); x.fillStyle="#F2D466"; x.fillText("¿TÚ LO ADIVINAS?",0,0); x.restore();
+  x.font=F(700,40,"Barlow Condensed"); x.fillStyle="#A8B8AF"; x.textAlign="right"; x.fillText(`lapizarra.mx/?jugador=${dep}`,W-P,Hh-60); x.textAlign="left";
+  return await new Promise(r=>c.toBlob(r,"image/png"));
+}
+async function jdComparte(){ const dep=JD.dep, f=jdFecha(), a=JD.M[dep].get(JD.D[dep].dia[f]), H=jdDias(jdLs(),dep)[f]; if(!H) return;
+  const tx=`La Pizarra · Jugador del día ${JD_DEPS[dep].n} #${jdNum(f,dep)} · ${H.w?H.g.length:"X"}/${JD_MAX}\n${jdCuadros(H.g,a,dep).join("\n")}\nlapizarra.mx/?jugador=${dep}`;
+  pzTrack("jd_comparte",{dep});
+  let b=null; try{ b=await jdImagen(dep); }catch(e){ console.warn("jdImagen",e); }
+  if(b) return pzCompartir(null,"historia-jugador",{blob:b,titulo:"Presume tu resultado",texto:tx});
   try{ if(navigator.share){ await navigator.share({text:tx}); return; } }catch(e){ if(e?.name==="AbortError") return; }
   try{ await navigator.clipboard.writeText(tx); pzAviso("Copiado","Pégalo en WhatsApp o donde quieras"); }catch(e){ pzAviso("No se pudo copiar",""); } }
 document.addEventListener("input",ev=>{ if(ev.target.id==="jdQ") jdSugiere(ev.target.value); });
 document.addEventListener("keydown",ev=>{ if(ev.target.id!=="jdQ") return; const B=[...document.querySelectorAll("#jdSug [data-jdpick]")]; if(!B.length) return;
   let i=B.findIndex(b=>b.getAttribute("aria-selected")==="true");
   if(ev.key==="ArrowDown"||ev.key==="ArrowUp"){ ev.preventDefault(); B[i]?.removeAttribute("aria-selected"); i=(i+(ev.key==="ArrowDown"?1:-1)+B.length)%B.length; B[i].setAttribute("aria-selected","true"); B[i].scrollIntoView({block:"nearest"}); }
-  if(ev.key==="Enter"){ ev.preventDefault(); jdIntenta(+B[Math.max(0,i)].dataset.jdpick); } });
+  if(ev.key==="Enter"){ ev.preventDefault(); const v=B[Math.max(0,i)].dataset.jdpick; jdIntenta(JD.dep==="nfl"?v:+v); } });
 document.addEventListener("click",ev=>{ const t=ev.target; if(!t.closest) return; let b;
-  if((b=t.closest("[data-jdpick]"))) return jdIntenta(+b.dataset.jdpick);
+  if((b=t.closest("[data-jdpick]"))){ const v=b.dataset.jdpick; return jdIntenta(JD.dep==="nfl"?v:+v); }
+  if((b=t.closest("[data-jddep]"))){ ev.stopPropagation(); return jdAbre(b.dataset.jddep); }
   if(t.closest("#jdShare")) return jdComparte();
-  if(t.closest("[data-jdabre]")) return jdAbre(); });
-// Tarjeta en Hoy
-async function hoyJdPinta(){ const el=$("#hoyJd"); if(!el) return; try{ await jdDatos(); }catch(e){ el.innerHTML=""; return; }
-  const f=jdFecha(); if(!JD.D.dia?.[f]){ el.innerHTML=""; return; } const H=jdLs().d[f], st=jdStats(), a=JD.M.get(JD.D.dia[f]);
-  el.innerHTML=`<button class="jdcard" data-jdabre="1"><span class="jdico" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span>
-    <span class="jdct"><small>Juego del día · #${jdNum(f)}</small><b>El jugador del día</b><em>${H?.w!=null?`${H.w?`Lo sacaste en ${H.g.length}`:"Hoy no salió"}${st.racha>1?` · racha de ${st.racha}`:""}`:H?.g?.length?`Vas ${H.g.length} de ${JD_MAX} intentos`:`Adivina al jugador de la Liga MX en ${JD_MAX} intentos`}</em>
-    ${H?.w!=null&&a?`<span class="jdmini" aria-hidden="true">${jdCuadros(H.g,a).slice(-1)[0]}</span>`:""}</span><span class="jdgo">${H?.w!=null?"Ver":"Jugar"}</span></button>`; }
-(()=>{ try{ if(new URLSearchParams(location.search).get("jugador")==="1") setTimeout(jdAbre,900); }catch(e){} setTimeout(()=>hoyJdPinta().catch(()=>{}),600); })();
+  if((b=t.closest("[data-jdabre]"))) return jdAbre(b.dataset.jdabre||undefined); });
+// Botón fijo arriba (con puntito si te falta jugar alguno hoy)
+function jdBtnPinta(){ try{ hoyAtPinta(); }catch(e){} const b=$("#jdBtn"); if(!b) return; const falta=JD_ORD.filter(k=>jdEstado(k)!=="fin").length; b.classList.toggle("falta",falta>0);
+  b.setAttribute("aria-label",falta?`Juegos del día: te faltan ${falta}`:"Juegos del día: ya jugaste todos"); }
+// Tarjeta en Hoy: los 3 juegos
+async function hoyJdPinta(){ const el=$("#hoyJd"); if(!el) return; jdBtnPinta();
+  const f=jdFecha(), st=JD_ORD.map(k=>jdEstado(k)), falta=st.filter(e=>e!=="fin").length;
+  el.innerHTML=`<section class="jdhoy" aria-label="Juegos del día"><div class="jdhoyh"><span class="jdico" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></span><div><small>Juegos del día</small><b>El jugador del día</b><em>${falta?`Adivina al jugador en ${JD_MAX} intentos · te ${falta===1?"falta 1":`faltan ${falta}`}`:"Ya jugaste los 3 de hoy. Mañana hay más."}</em></div></div>
+    <div class="jdhoyb">${JD_ORD.map((k,i)=>{ const H=jdDias(jdLs(),k)[f]; return `<button data-jdabre="${k}" class="${st[i]}"><span aria-hidden="true">${JD_DEPS[k].ico}</span><b>${JD_DEPS[k].n}</b><small>${st[i]==="fin"?(H.w?`✓ en ${H.g.length}`:"✗ no salió"):st[i]==="va"?`Vas ${H.g.length}/${JD_MAX}`:"Jugar"}</small></button>`; }).join("")}</div></section>`; }
+(()=>{ try{ const j=new URLSearchParams(location.search).get("jugador"); if(j) setTimeout(()=>jdAbre(JD_DEPS[j]?j:"mx"),900); }catch(e){} setTimeout(()=>{ hoyJdPinta().catch(()=>{}); },600); })();
 // ---------- Tu portada (28 oct 2026): escoge qué sale en Hoy y en qué orden ----------
 // localStorage "pz_hoy" = {o: [secciones ocultas], ord: [orden de las de la columna principal]}; viaja con tu cuenta.
 const HOY_SEC=[["hoyPor","Saludo y tus pendientes","Tu equipo de hoy, el cierre de tus picks y tu semana",0],["hoyRd","Reto del día","Una pregunta al día; si le atinas, tu racha sube",0],["hoyVivo","En vivo","Los partidos que se están jugando",0],
@@ -8047,7 +8123,7 @@ async function sufImagen(U){
   const P=70; let y=118;
   x.font=F(700,54); x.fillStyle="#ECEFE7"; x.fillText("La",P,y); x.fillStyle="#F2D466"; x.fillText("Pizarra",P+x.measureText("La ").width,y);
   y+=100; x.font=F(800,104); x.fillStyle="#ECEFE7"; x.fillText("MI SUFRÓMETRO",P,y);
-  y+=50; x.font=F(400,34,"Barlow"); x.fillStyle="#C9D6CF"; x.fillText(U.modo==="temporada"?"Cómo me tienen mis equipos esta temporada":U.modo==="esperado"?"Lo que me han hecho sufrir, contra lo que se les exige":"Lo que me han hecho sufrir en los últimos años",P,y);
+  y+=50; x.font=F(400,34,"Barlow"); x.fillStyle="#C9D6CF"; x.fillText(U.modo==="temporada"?"¿Cómo me tienen mis equipos esta temporada?":U.modo==="esperado"?"Lo que me han hecho sufrir, contra lo que se les exige":"Lo que me han hecho sufrir en los últimos años",P,y);
   // medidor (a la izquierda) y veredicto (a la derecha)
   const cx=P+190, cy=y+250, r=170; x.lineWidth=40; x.lineCap="round";
   x.strokeStyle="rgba(255,255,255,.10)"; x.beginPath(); x.arc(cx,cy,r,Math.PI,2*Math.PI); x.stroke();
@@ -8199,6 +8275,8 @@ function fvvMomento(fid,f){
   if(M.ult&&m>=M.ult.m){ const bin=Math.min(17,Math.floor(Math.max(0,m-1)/5)), b=M.b[bin]||(M.b[bin]={h:0,a:0}); b.h+=Math.max(0,now.h-M.ult.h); b.a+=Math.max(0,now.a-M.ult.a); }
   M.ult={...now,m}; try{ localStorage.setItem(K,JSON.stringify(M)); }catch(e){}
   const B={}; for(const [k,v] of Object.entries(M.b)) B[k]={h:v.h,a:v.a};
+  // lo del robot manda (tiene el partido completo); lo del navegador solo llena las cubetas que el robot todavía no tiene
+  if(f._rey?.b) for(const [k,v] of Object.entries(f._rey.b)) B[k]={h:v[0]||0,a:v[1]||0};
   for(const e of f.events||[]) if(e.type==="Goal"&&e.detail!=="Missed Penalty"){ const bin=Math.min(17,Math.floor(Math.max(0,(e.time?.elapsed||1)-1)/5)), b=B[bin]||(B[bin]={h:0,a:0}); b[e.team?.id===H?"h":"a"]+=3; }
   return B;
 }
@@ -8207,7 +8285,7 @@ function fvvFutHTML(x,f){
   const lg=(t,mio)=>{ if(mio) return favsLogo(x.k,46); const c=PZ_COL[t?.id]||["#4E7A6C","#1F332D"]; return fvvLogo(t.logo,favIni(esTeam(afNombre(t))),c[0],c[1]); };
   return `<span class="fvvsc"><span class="fvvt">${lg(H,mioH)}<b>${hoyEsc(esTeam(afNombre(H)))}</b></span>${fvvMarc(f.goals.home??0,f.goals.away??0)}<span class="fvvt">${lg(A,!mioH)}<b>${hoyEsc(esTeam(afNombre(A)))}</b></span></span>
     <span class="fvvmin" data-fvmin>${hoyEsc(fvvMin(f))}</span>
-    <span class="fvvrey" style="--ch:${cH};--ca:${cA}"><span class="fvvreyt"><b>El rey del partido</b><small>quién manda, cada 5 min</small></span>
+    <span class="fvvrey" style="--ch:${cH};--ca:${cA}"><span class="fvvreyt"><b>El rey del partido</b><small>¿quién manda?</small></span>
       <span class="fvvevr" data-fvevh></span><span class="fvvmom" data-fvmom><s></s></span>
       <span class="fvvtrack"><i data-fvfill></i><s style="left:50%"></s></span><span class="fvvlab"><small>0'</small><small>45'</small><small>90'</small></span><span class="fvvevr a" data-fveva></span></span>
     <span class="fvvst" data-fvst></span>`;
@@ -8232,7 +8310,14 @@ function fvvFutPinta(el,x,f){
       return `<span class="fvve ${gol?"gol":"roja"}${alt?" alt":""}" style="left:${t}%"><small>${hoyEsc(ap)} ${e.time?.elapsed}'</small><i class="${gol?"bal":"rj"}"></i></span>`; }).join(""); }
   fvvBarras(el.querySelector("[data-fvst]"),[["Ball Possession","Posesión",1],["Shots on Goal","Tiros a gol"],["Total Shots","Tiros"],["Corner Kicks","Tiros de esquina"]].map(([t,n,pc])=>{ const h=fvvStat(f,H.id,t), a=fvvStat(f,A.id,t); return h==null&&a==null?null:{n,h:h||0,a:a||0,pc}; }).filter(Boolean),cH,cA);
 }
-async function fvvFut(x){ const L=await afList("fixtures",`id=${x.vid}&${AF_TZ}`).catch(()=>null); return L?.[0]||null; }
+async function fvvFut(x){ const [L,R]=await Promise.all([afList("fixtures",`id=${x.vid}&${AF_TZ}`).catch(()=>null),fvvRey()]); const f=L?.[0]||null; if(f&&R?.[String(x.vid)]) f._rey=R[String(x.vid)]; return f; }
+// 2 dic 2026: lo que guarda el robot (rey_vivo.py) cada 5-10 min en Firestore vivo/fut, leído con un GET a la API REST (sin Firebase)
+const FVV_REY={t:0,j:null,p:null};
+function fvvRey(){ if(Date.now()-FVV_REY.t<60e3&&FVV_REY.j) return Promise.resolve(FVV_REY.j); if(FVV_REY.p) return FVV_REY.p;
+  const fb=D.fb||{}; if(!fb.projectId) return Promise.resolve(null);
+  FVV_REY.p=fetch(`https://firestore.googleapis.com/v1/projects/${fb.projectId}/databases/(default)/documents/vivo/fut?key=${fb.apiKey}`).then(r=>r.ok?r.json():null)
+    .then(d=>{ const j=d?.fields?.j?.stringValue; FVV_REY.j=j?JSON.parse(j):FVV_REY.j; FVV_REY.t=Date.now(); return FVV_REY.j; }).catch(()=>FVV_REY.j).finally(()=>{ FVV_REY.p=null; });
+  return FVV_REY.p; }
 
 // ===== NFL =====
 const fvvNflDD=(s)=>{ if(!s||s.down==null||s.down<1) return ""; const d=["","1ª","2ª","3ª","4ª"][s.down]||s.down; const gol=s.yardsToEndzone!=null&&s.distance>=s.yardsToEndzone; return `${d} y ${gol?"gol":s.distance} en ${s.possessionText||""}`.trim(); };
@@ -8399,13 +8484,18 @@ const FVV_T={fut:[fvvFut,f=>f?fvvEstado(f):"pre",fvvFutHTML,fvvFutPinta],nfl:[fv
   f1:[fvvF1,d=>d?.estado||"pre",fvvF1HTML,fvvF1Pinta],ten:[fvvTen,d=>d?.estado||"pre",fvvTenHTML,fvvTenPinta]};
 async function fvvRevisa(){
   if($("#favs")?.classList.contains("hidden")||document.hidden) return;
-  const el=$("#favsBody .fvhero[data-vk]"); if(!el) return; const T=FVV_T[el.dataset.vk]; if(!T) return;
+  const el=$("#favsBody .fvhero[data-vk]"); if(!el) return; return fvvMonta(el); }
+// 2 dic 2026: también en Hoy, en "El partido del día" cuando está en vivo (El rey del partido, goles y estadísticas, como en Tú)
+async function fvvHoy(){ if(document.hidden||$("#hoy")?.classList.contains("hidden")) return; const el=$("#hoyMarc .hmhero[data-vk]"); if(el) return fvvMonta(el); }
+setInterval(()=>{ fvvHoy().catch(()=>{}); },30e3);
+async function fvvMonta(el){
+  const T=FVV_T[el.dataset.vk]; if(!T) return;
   const x={vk:el.dataset.vk,vid:el.dataset.vid,k:el.dataset.k,tour:el.dataset.tour,n:(FAV.eq[el.dataset.k]||FAV.jug[el.dataset.k])?.n||""};
   if(x.vk!=="f1"&&+el.dataset.ts>Date.now()/1000+60) return;
   if(FVV.p[el.dataset.vk]) return; FVV.p[el.dataset.vk]=1;
   try{ const d=await T[0](x); const e=T[1](d); if(!d||e==="pre"||(x.vk==="f1"&&!d.D)) return;
     if(!el.isConnected) return;
-    if(!el.classList.contains("fvlive")){ el.classList.add("fvlive","vivo","fv-"+x.vk); el.querySelector(".fvhmid").outerHTML=`<span class="fvhmid fvvbox">${T[2](x,d)}</span>`; el.querySelector(".fvhbot")?.remove(); }
+    if(!el.classList.contains("fvlive")){ el.classList.add("fvlive","vivo","fv-"+x.vk); el.querySelector(".fvhmid,.hmmid").outerHTML=`<span class="fvhmid fvvbox">${T[2](x,d)}</span>`; el.querySelector(".fvhbot")?.remove(); el.querySelector(".hmprob")?.remove(); }
     T[3](el,x,d); el.dataset.listo="1";
   } finally { delete FVV.p[el.dataset.vk]; }
 }
@@ -8532,7 +8622,9 @@ async function acctPull(){
   else N={fang:[...new Set([...(cloud.fang||[]),...(L.fang||[])])],qmxg:[...new Set([...(cloud.qmxg||[]),...(L.qmxg||[])])],q5:{...L.q5,...cloud.q5},fav:{eq:{...L.fav.eq,...cloud.fav.eq},jug:{...L.fav.jug,...cloud.fav.jug}},picks:acctMerge(cloud.picks,L.picks),surv:svMerge(cloud.surv,L.surv),sleeper:cloud.sleeper||L.sleeper,liga:cloud.sleeper?cloud.liga:L.liga,espn:cloud.espn||L.espn,fsrc:cloud.fsrc||L.fsrc};
   if(!(linked&&exists&&!dirty)&&!linked){ N.mock=cloud.mock||L.mock; try{ N.dsig=JSON.stringify([...new Set([...JSON.parse(cloud.dsig||"[]"),...JSON.parse(L.dsig||"[]")])]); }catch(e){ N.dsig=cloud.dsig||L.dsig; } }
   if(N.mock) acctLsSet("pz_mock",N.mock); if(N.dsig) acctLsSet("pz_draft_sig",N.dsig);
-  try{ const a=JSON.parse(cloud.jd||"{}"), b=JSON.parse(L.jd||"{}"), m={d:{...(b.d||{}),...(a.d||{})}}; for(const [k,v] of Object.entries(b.d||{})) if(v.w!=null&&m.d[k]?.w==null) m.d[k]=v;
+  try{ const a=JSON.parse(cloud.jd||"{}"), b=JSON.parse(L.jd||"{}");
+    const une=(A={},B={})=>{ const m={...B,...A}; for(const [k,v] of Object.entries(B)) if(v.w!=null&&m[k]?.w==null) m[k]=v; return m; };
+    const m={d:une(a.d,b.d)}, X={}; for(const k of new Set([...Object.keys(a.x||{}),...Object.keys(b.x||{})])) X[k]=une(a.x?.[k],b.x?.[k]); if(Object.keys(X).length) m.x=X;
     const js=JSON.stringify(m); if(js!=='{"d":{}}'){ N={...N,jd:js}; acctLsSet("pz_jd",js); if(typeof hoyJdPinta==="function") hoyJdPinta().catch(()=>{}); } }catch(e){}
   acctLsSet("pz_cuenta",u.uid);
   const pc=JSON.stringify(N.picks)!==JSON.stringify(L.picks)||JSON.stringify(N.surv||{})!==JSON.stringify(L.surv||{}), sc=N.sleeper!==L.sleeper||N.liga!==L.liga||N.espn!==L.espn||N.fsrc!==L.fsrc;
@@ -9211,20 +9303,76 @@ function marcLigas(d){   // [{k, lab, n, filas}] en orden de importancia (NFL de
     return {k,lab:MARC_CORTO[k]||LEAGUES[k].label,n:L.length,et:hoyEtapa(L,k),vivo:L.some(e=>e.status?.type?.state==="in"),filas:L.map(hoyFila)};
   });
 }
+// ---- Partidos de Hoy con el diseño de Tú (2 dic 2026): "El partido del día" en grande con los colores de los equipos, y la
+// lista como agenda (En vivo · Más tarde · Terminados) con la hora a la izquierda, escudos y la probabilidad en barrita.
+const HM_COLFALLA="#4E7A6C";
+// colores claros (blanco, amarillo) se oscurecen para que el texto blanco se lea
+function hmOsc(c){ if(!c) return c; let [r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)); const L=.299*r+.587*g+.114*b; if(L<=125) return c; const f=110/L; [r,g,b]=[r,g,b].map(v=>Math.round(v*f)); return "#"+[r,g,b].map(v=>v.toString(16).padStart(2,"0")).join(""); }
+function hmColor(c){ const v=String(c||"").replace("#",""); return /^[0-9a-f]{6}$/i.test(v)?"#"+v:null; }
+function hmEsp(e){   // de un evento de ESPN a lo que pinta el diseño
+  const c=e.competitions?.[0]||{}, cs=c.competitors||[], H=cs.find(x=>x.homeAway==="home")||cs[0]||{}, A=cs.find(x=>x.homeAway==="away")||cs[1]||{}, k=mxCard(e,0);
+  const st=e.status?.type?.state, fav=id=>!!(id&&FAV.eq["f"+id]);
+  return {tipo:"f",vk:comercial(LEAGUES[e._k])?"fut":"",vid:e.id,abre:` data-hk="${e._k}" data-hid="${e.id}"`,liga:MARC_CORTO[e._k]||LEAGUES[e._k]?.label||"",lk:e._k,ts:+new Date(e.date)/1000,st:e._susp?"susp":st,min:e._susp||k.status,tbd:k.tbd,
+    eq:[[H,k.teams[0]],[A,k.teams[1]]].map(([x,t])=>({n:esTeam(t.n),logo:t.logo,score:t.score,win:t.win,c:hmColor(x.team?.color),c2:hmColor(x.team?.alternateColor),fav:fav(x.team?.id)})),
+    probs:k.probs?k.probs.map(p=>Math.round(p.p*100)):null}; }
+function hmNfl(x){
+  const L=NLIVE[x.id], fin=x.hs!=null||!!L?.done, vivo=!!L?.live&&!fin, eq=(ab,sc,w)=>{ const t=NT[ab]||{n:ab}; return {n:t.n,logo:t.logo,score:sc,win:w,c:t.c||null,c2:null,fav:!!FAV.eq["n"+ab]}; };
+  const sa=x.hs!=null?x.as_:L?.as, sh=x.hs!=null?x.hs:L?.hs;
+  return {tipo:"n",abre:` data-nid="${x.id}"`,liga:"NFL",lk:"nfl",ts:x.ko?+new Date(x.ko)/1000:0,st:fin?"post":vivo?"in":"pre",min:vivo?String(L.st).replace(" cuarto",""):fin?"Final":"",
+    eq:[eq(x.a,sa,fin&&sa>sh),eq(x.h,sh,fin&&sh>sa)],lin:x.sp==null?"":x.sp>0?`${x.h} −${Math.abs(x.sp)}`:x.sp<0?`${x.a} −${Math.abs(x.sp)}`:"Pick"}; }
+// Los más importantes en grande (máx. 3): de tus equipos o de las ligas grandes; en vivo primero, luego los que siguen, luego los que terminaron.
+const HM_GRANDES=["mx","sel","nfl","ucl","eng","esp","lib","ccc"];
+function hmDestacados(L){ const orden=HM_GRANDES, now=Date.now()/1000, imp=x=>x.eq.some(e=>e.fav)||orden.includes(x.lk);
+  const est=x=>x.st==="in"?0:x.st==="pre"&&!x.tbd&&x.ts>now-600?1:x.st==="post"?2:9;
+  const R=L.filter(x=>imp(x)&&est(x)<9).sort((a,b)=>est(a)-est(b)||(a.eq.some(e=>e.fav)?0:1)-(b.eq.some(e=>e.fav)?0:1)||orden.indexOf(a.lk)-orden.indexOf(b.lk)||(est(a)===2?b.ts-a.ts:a.ts-b.ts));
+  const out=R.slice(0,3); if(!out.length){ const h=hmElige(L); if(h) out.push(h); } return out; }
+function hmElige(L){ if(!L.length) return null; const orden=["mx","sel","nfl","ucl",...HOY_ORDEN.filter(k=>!["mx","sel","ucl"].includes(k))], now=Date.now()/1000;
+  const peso=x=>(x.eq.some(e=>e.fav)?0:1e3)+((orden.indexOf(x.lk)>>>0)%1e3);
+  const viv=L.filter(x=>x.st==="in"), pre=L.filter(x=>x.st==="pre"&&!x.tbd&&x.ts>now-600), post=L.filter(x=>x.st==="post");
+  const de=(G,f)=>G.sort((a,b)=>peso(a)-peso(b)||f(a,b))[0];
+  return de(viv,(a,b)=>a.ts-b.ts)||de(pre,(a,b)=>a.ts-b.ts)||de(post,(a,b)=>b.ts-a.ts); }
+function hmHeroHTML(x,mini){ if(!x) return "";
+  const [h,a]=x.tipo==="n"?[x.eq[1],x.eq[0]]:x.eq, oscuro=c=>c&&(.299*parseInt(c.slice(1,3),16)+.587*parseInt(c.slice(3,5),16)+.114*parseInt(c.slice(5,7),16))<=125;
+  const c1=hmOsc([h.c,h.c2].find(oscuro)||h.c||HM_COLFALLA), c2=hmOsc([a.c,a.c2].find(c=>oscuro(c)&&c.toLowerCase()!==c1.toLowerCase())||a.c||"#1F332D");
+  const b1=h.c||c1, b2=(a.c&&a.c.toLowerCase()!==b1.toLowerCase()?a.c:a.c2)||c2;   // en la barrita, los colores de verdad
+  const vivo=x.st==="in", fin=x.st==="post", [d]=favsCuando(x.ts), hr=hoyHora(new Date(x.ts*1000));
+  const eqH=t=>`<span class="hmeq">${t.logo?`<span class="hmesc">${hoyLogo(t.logo)}</span>`:""}<b>${t.fav?"★ ":""}${hoyEsc(t.n)}</b></span>`;
+  const mid=vivo||fin?`<span class="hmsc"><b class="${h.win?"w":""}">${h.score??0}</b><i>–</i><b class="${a.win?"w":""}">${a.score??0}</b></span>`:`<span class="hmsc vs">${mini?"vs":hoyEsc(hr)}</span>`;
+  const P=x.probs, pb=P?`<span class="hmprob" role="img" aria-label="Probabilidad: ${hoyEsc(h.n)} ${P[0]}%, empate ${P[1]}%, ${hoyEsc(a.n)} ${P[2]}%"><span class="hmbar"><i style="width:${P[0]}%;background:${b1}"></i><i style="width:${P[1]}%"></i><i style="width:${P[2]}%;background:${b2}"></i></span><span class="hmlab"><span>${hoyEsc(h.n)} ${P[0]}%</span><span>Empate ${P[1]}%</span><span>${hoyEsc(a.n)} ${P[2]}%</span></span></span>`
+    :x.lin&&!vivo&&!fin?`<span class="hmlin">Línea: ${hoyEsc(x.lin)}</span>`:"";
+  const vv=!mini&&vivo&&x.vk?` data-vk="${x.vk}" data-vid="${hoyEsc(String(x.vid))}" data-k="f0" data-ts="${x.ts}"`:"";
+  return `<button class="fvhero hmhero${mini?" mini":""}${vivo?" vivo":""}${fin?" fvfin":""}" style="--c1:${c1};--c2:${c2}"${x.abre}${vv}><span class="fvhbg"></span>
+    <span class="fvhtop"><span class="fvhtag">${vivo?`<i class="fvpulse"></i>En vivo · ${hoyEsc(x.min||"")}`:fin?"Terminó":mini?hoyEsc(hr):"El partido del día"}</span><span class="fvhcomp">${hoyEsc(x.liga)}</span></span>
+    <span class="hmmid">${eqH(h)}${mid}${eqH(a)}</span>
+    ${pb}
+    <span class="fvhbot">${vivo?`<span>Toca para ver el partido</span>`:fin?`<span>${hoyEsc(x.min||"Final")} · ${hoyEsc(d.toLowerCase())}</span>`:`<span><b>${hoyEsc(d)}</b> · ${hoyEsc(hr)}</span><span class="fvhcd" data-fvcd="${x.ts}">${hoyEsc(favsFalta(x.ts)||"Ya empezó")}</span>`}</span></button>`; }
+function hmFila(x,conDia){ const [dd]=favsCuando(x.ts), hr=hoyHora(new Date(x.ts*1000)), vivo=x.st==="in", fin=x.st==="post"||x.st==="susp";
+  const t=vivo?`<b class="vivo">${hoyEsc(x.min||"En vivo")}</b>`:fin?`<small>${x.st==="susp"?hoyEsc(x.min):"Final"}</small>`:x.tbd?"<b>Por definir</b>":conDia?`<b>${hoyEsc(dd)}</b><small>${hoyEsc(hr)}</small>`:`<b>${hoyEsc(hr)}</b>`;
+  const P=x.probs, ganaP=P?(P[0]>=P[2]?0:2):-1;
+  const eq=(e,i)=>`<span class="hmr${e.win?" w":""}${fin&&!e.win?" pe":""}"><span class="hmesc s">${hoyLogo(e.logo)}</span><em>${e.fav?`<span class="favst" aria-label="Tu equipo">★</span>`:""}${hoyEsc(e.n)}</em>${vivo||fin?`<b>${e.score??"–"}</b>`:P&&ganaP===i*2?`<small class="pc">${P[ganaP]}%</small>`:""}</span>`;
+  return `<button class="fvar hmf${vivo?" en":""}"${x.abre}><span class="fvat">${t}</span><span class="hmeqs">${x.eq.map(eq).join("")}</span>${!vivo&&!fin&&x.lin?`<span class="chip">${hoyEsc(x.lin)}</span>`:FAVS_FLECHA}</button>`; }
+function hmAgenda(L){ const G=[["in","En vivo"],["pre","Más tarde"],["post","Terminados"]].map(([k,n])=>[n,L.filter(x=>k==="post"?(x.st==="post"||x.st==="susp"):x.st===k)]).filter(g=>g[1].length);
+  return `<div class="fvag hmag">${G.map(([n,X])=>`<div class="fvday"><h4>${n==="En vivo"?`<span class="hdot"></span>`:""}${n} <small>${X.length}</small></h4>${X.map(hmFila).join("")}</div>`).join("")}</div>`; }
+function hoyMarcPon(){ const b=$("#hoyMarc"); if(!b) return; const viejo=b.querySelector(".hmhero.fvlive");
+  b.innerHTML=hoyMarcHTML(); const nh=b.querySelector(".hmhero[data-vk]");
+  if(viejo&&nh&&nh.dataset.vid===viejo.dataset.vid) nh.replaceWith(viejo); else if(nh) fvvMonta(nh).catch(()=>{}); }
 function hoyMarcHTML(){
   if(!D.hoy) return "";
   const dias=marcDias();
   if(!dias.length) return `<section class="hsec"><div class="hh"><h3>Partidos</h3></div><p class="hmsg">No hay partidos de nuestras competencias entre ayer y mañana.</p></section>`;
   let d=dias.find(x=>x.k===HOY.mdia); if(!d) d=dias.find(x=>x.k==="hoy")||dias.find(x=>x.k==="man")||dias[0];
+  const todos=[...d.ev.map(hmEsp),...d.nfl.map(hmNfl)], dest=hmDestacados(todos.slice());
   const ligas=marcLigas(d); let L=ligas.find(x=>x.k===HOY.mliga?.[d.k]); if(!L) L=ligas.find(x=>x.vivo)||ligas[0];
-  const ab=HOY.abiertos.has("m"+d.k+L.k), filas=hoyUlt(ab?L.filas:L.filas.slice(0,MARC_MAX));
+  const X=todos.filter(x=>x.lk===L.k&&!dest.includes(x)).sort((a,b)=>a.ts-b.ts), ab=HOY.abiertos.has("m"+d.k+L.k), Xv=ab?X:X.slice(0,MARC_MAX);
   const fecha=pzDTF("es-MX",{timeZone:TZ,weekday:"long",day:"numeric",month:"long"}).format(new Date(d.fecha+"T12:00:00-06:00"));
   const ver=L.k==="nfl"?`<button class="hlink" data-hact="nfl" data-w="${(L.et.match(/\d+/)||[])[0]||""}">Ver semana</button>`
     :`<button class="hlink" data-hact="liga" data-hk="${L.k}">${LEAGUES[L.k]?.tipo==="liga"&&/^Jornada/.test(L.et)?"Ver jornada":"Ver partidos"}</button>`;
-  return `<section class="hsec hmarc"><div class="hh"><h3>Partidos<small>${fecha}</small></h3><div class="hseg">${dias.map(x=>`<button data-md="${x.k}" aria-pressed="${x===d}">${x.lab}</button>`).join("")}</div></div>
+  return `<section class="hsec hmarc hmarc2"><div class="hh"><h3>Partidos<small>${fecha}</small></h3><div class="hseg">${dias.map(x=>`<button data-md="${x.k}" aria-pressed="${x===d}">${x.lab}</button>`).join("")}</div></div>
+    ${dest.length?`<div class="hmdest">${dest.map((x,i)=>hmHeroHTML(x,i>0)).join("")}</div>`:""}
     <div class="mchips" role="group" aria-label="Competencia">${ligas.map(x=>`<button data-ml="${x.k}" aria-pressed="${x===L}">${x.vivo?`<span class="hdot"></span>`:""}${hoyEsc(x.lab)}<small>${x.n}</small></button>`).join("")}</div>
     <div class="mcab"><b>${hoyEsc(L.k==="nfl"?"NFL":LEAGUES[L.k].label)}${L.et?` · ${hoyEsc(L.et)}`:""}</b>${ver}</div>
-    <div class="hlist dos">${filas.join("")}${L.n>MARC_MAX?`<button class="hmas2" data-hact="mas" data-hk="m${d.k}${L.k}">${ab?"Ver menos":`Ver los ${L.n} partidos`}</button>`:""}</div></section>`;
+    ${X.length?hmAgenda(Xv):`<p class="hmsg">Los de ${hoyEsc(L.lab)} ${d.k==="hoy"?"de hoy":d.k==="man"?"de mañana":"de ayer"} están arriba.</p>`}
+    ${X.length>MARC_MAX?`<button class="hmas2" data-hact="mas" data-hk="m${d.k}${L.k}">${ab?"Ver menos":`Ver los ${X.length} partidos`}</button>`:""}</section>`;
 }
 // ---------- Mis equipos (8 oct 2026, parte 1: elegir y guardar) ----------
 // localStorage "pz_fav" = {eq:{clave:{n,logo,lg}}, jug:{clave:{n,club,lg}}}. Claves: "f<id>" equipo de fútbol (API-Football;
@@ -9769,7 +9917,37 @@ async function hoyFfCarga(){
 setInterval(()=>{ if(!document.hidden&&!$("#hoy")?.classList.contains("hidden")) hoyFfCarga(); },60e3);
 // ---- Pestañas de Hoy (23 nov 2026): arriba lo esencial (nota principal, Tu boleta, reto, en vivo); lo demás en 4 pestañas,
 // una a la vez. Se recuerda la última que viste.
-const HOY_TABS=[["ult","Lo último"],["par","Partidos"],["eq","Mis equipos"],["vid","Videos"]];
+const HOY_TABS=[["ult","Lo último"],["par","Partidos"],["eq","Mis equipos"],["rk","Rankings"],["vid","Videos"]];
+// ---- Hoy, diseño C (2 dic 2026): portada + 4 atajos (Jugador del día, Reto, En vivo, Tus quinielas). Cada atajo abre su
+// sección justo debajo (una a la vez) o el juego; los rankings y tablas de "Lo de La Pizarra" pasan a la pestaña Rankings en celular.
+const HAT={k:"",rd:null};
+const HAT_ICO={jd:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',rd:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>',
+  viv:'<circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="9"/>',bol:'<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>'};
+const HAT_SEC={rd:"hoyRd",viv:"hoyVivo",bol:"hoyBoleta"};
+function hatCuenta(s){ if(s<=0) return "ya"; const h=Math.floor(s/3600), m=Math.floor(s%3600/60); return h>=24?`${Math.floor(h/24)}d ${h%24}h`:h?`${h}h ${String(m).padStart(2,"0")}m`:`${m} min`; }
+async function hoyAtPinta(){ const el=$("#hoyAt"); if(!el) return; const now=Date.now()/1000, T=[];
+  // Jugador del día
+  try{ const n=JD_ORD.filter(k=>jdEstado(k)!=="fin").length; T.push({k:"jd",n:"Jugador del día",s:n?(n===3?"Te faltan los 3":`Te ${n===1?"falta 1":`faltan ${n}`} de 3`):"✓ Jugaste los 3",c:n?"y":"ok"}); }catch(e){}
+  // Reto del día
+  try{ const f=rdHoy(), D_=HAT.rd||await rdDatos(); HAT.rd=D_; const c=D_?.[f], mi=c?await rdMiResp(f):null;
+    T.push({k:"rd",n:c?.tg?"Reto de Thanksgiving":"Reto del día",s:!c?"Hoy no hay":mi?(c.res&&c.res!=="x"?(mi===c.res?"✓ Le atinaste":"✗ No le atinaste"):"✓ Ya contestaste"):c.ts<=now?"Ya cerró":`Cierra en ${hatCuenta(c.ts-now)}`,c:!c?"":mi?"ok":c.ts<=now?"":"y"}); }catch(e){ T.push({k:"rd",n:"Reto del día",s:"Ver el de hoy",c:""}); }
+  // En vivo
+  try{ const n=(hoyVivoHTML().match(/class="hv"/g)||[]).length; T.push({k:"viv",n:"En vivo",s:n?`${n} ${n===1?"partido":"partidos"} ahora`:"Nada ahora · ver partidos",c:n?"r":""}); }catch(e){}
+  // Tus quinielas (Tu boleta)
+  try{ const h=hoyBoletaHTML(), n=(h.match(/class="hbr"/g)||[]).length, pr=(h.match(/<em[^>]*>([^<]*)<\/em>/)||[])[1];
+    T.push({k:"bol",n:"Tus quinielas",s:n?`${n} ${n===1?"pendiente":"pendientes"}${pr?` · ${pr.trim()}`:""}`:"✓ Al día",c:n?"y":"ok"}); }catch(e){}
+  const html=T.map(t=>`<button class="hatb${HAT.k===t.k?" on":""}" data-hat="${t.k}" aria-expanded="${t.k in HAT_SEC?HAT.k===t.k:"false"}"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="i-${t.k}">${HAT_ICO[t.k]}</svg><b>${hoyEsc(t.n)}</b><small class="${t.c}">${hoyEsc(t.s)}</small></button>`).join("");
+  if(el.innerHTML!==html) el.innerHTML=html; }
+function hatAbre(k){ const hoy=$("#hoy"); if(!hoy) return;
+  if(k==="jd"){ HAT.k=""; hoy.dataset.hat=""; hoyAtPinta(); return jdAbre(); }
+  if(k==="viv"&&!(hoyVivoHTML().match(/class="hv"/g)||[]).length){ try{ localStorage.setItem("pz_hoy_tab","par"); }catch(e){} hoyTabsPinta(); HAT.k=""; hoy.dataset.hat=""; hoyAtPinta();
+    const y=$("#hoyTabs").getBoundingClientRect().top+scrollY-12; return window.scrollTo({top:y,behavior:PZ_RM()?"auto":"smooth"}); }
+  if(k==="bol"&&!hoyBoletaHTML()){ return showSport("retas"); }
+  HAT.k=HAT.k===k?"":k; hoy.dataset.hat=HAT.k; pzTrack("hoy_atajo",{k});
+  const sec=HAT.k&&$("#"+HAT_SEC[HAT.k]); if(sec){ $("#hoyAt").after(sec); if(k==="rd"&&typeof rdPinta==="function"){ RD.pt=Date.now(); rdPinta(); } }
+  hoyAtPinta(); }
+document.addEventListener("click",ev=>{ const b=ev.target.closest?.("#hoyAt [data-hat]"); if(b) hatAbre(b.dataset.hat); });
+setInterval(()=>{ if(!document.hidden&&!$("#hoy")?.classList.contains("hidden")) hoyAtPinta().catch(()=>{}); },30e3);
 function hoyTab(){ let t=null; try{ t=localStorage.getItem("pz_hoy_tab"); }catch(e){} return HOY_TABS.some(x=>x[0]===t)?t:"ult"; }
 function hoyTabsPinta(){ const el=$("#hoyTabs"); if(!el) return; const t=hoyTab();
   $("#hoy").dataset.htab=t;
@@ -9818,7 +9996,7 @@ function hoyNflHTML(){
   const tem=T&&(T.w+T.l+T.p)>(U.R.w+U.R.l+U.R.p)?`<span class="hrect">${T.w}-${T.l}${T.p?`-${T.p}`:""} en la temporada${tj?` (${Math.round(T.w/tj*100)}%)`:""}</span>`:"";
   const rec=U?`<button class="hrec" data-hact="lpz"><b>${U.txt}</b><span><span>contra el spread: los picks de La Pizarra ${U.va?"van así":""} en la semana ${U.w}.</span>${tem} <em>Ver los de esta semana</em></span></button>`:"";
   return `<section class="hsec"><div class="hh"><h3>NFL · Semana ${w}</h3><button class="hlink" data-hact="nfl" data-w="${w}">Ver semana</button></div>
-    <div class="hnflw">${rec}<div class="hlist dos">${hoyUlt(G.map(x=>hoyNflFila(x,false))).join("")}</div></div></section>`;
+    <div class="hnflw">${rec}<div class="fvag hmag"><div class="fvday">${G.map(x=>hmFila(hmNfl(x),1)).join("")}</div></div></div></section>`;
 }
 // ---- Lo de La Pizarra ----
 // Rachas de Liga MX (torneo actual): {eq, logo, n, tipo, ult}
@@ -9927,11 +10105,12 @@ function hoyPaint(){
   hoyArma();
   $("#hoyFecha").textContent=cap(fDay(new Date())); $("#hoyFiltro").innerHTML=hoyFiltroHTML();
   try{ $("#hoyPortada").innerHTML=hoyPortadaHTML(); $("#hoyBoleta").innerHTML=hoyBoletaHTML(); }catch(e){ console.warn("Portada:",e); }
+  hoyAtPinta().catch(e=>console.warn("Atajos:",e));
   hoyFfCarga();
   hoyTabsPinta();
   const st=$("#hoyVivo .hstrip"), x=st?st.scrollLeft:0;
   $("#hoyVivo").innerHTML=hoyVivoHTML(); const st2=$("#hoyVivo .hstrip"); if(st2) st2.scrollLeft=x;
-  $("#hoyFav").innerHTML=hoyFavHTML(); $("#hoySem").innerHTML=hoySemHTML(); $("#hoyMarc").innerHTML=hoyMarcHTML(); $("#hoyUlt").innerHTML=hoyUltHTML();
+  $("#hoyFav").innerHTML=hoyFavHTML(); $("#hoySem").innerHTML=hoySemHTML(); hoyMarcPon(); $("#hoyUlt").innerHTML=hoyUltHTML();
   $("#hoyNfl").innerHTML=hoyNflHTML(); $("#hoyLpz").innerHTML=hoyLpzHTML();
   if(typeof votosPinta==="function") votosPinta();
   if(typeof vidaPinta==="function") vidaPinta();
@@ -10043,8 +10222,8 @@ $("#hoy").addEventListener("click",ev=>{
   const f=ev.target.closest("[data-hf]"); if(f){ HOY.f=f.dataset.hf; try{localStorage.setItem("pz_hoyf",HOY.f);}catch(e){} pzTrack("hoy_filtro",{f:HOY.f}); return hoyPaint(); }
   const uf=ev.target.closest("[data-uf]"); if(uf){ HOY.uf=uf.dataset.uf; HOY.abiertos.delete("ult"); pzTrack("hoy_ult_filtro",{f:HOY.uf}); return ($("#hoyUlt").innerHTML=hoyUltHTML()); }
   const tg=ev.target.closest("[data-tg]"); if(tg){ HOY_TABS[tg.dataset.tg]=tg.dataset.tk; return hoyPaint(); }
-  const md=ev.target.closest("[data-md]"); if(md){ HOY.mdia=md.dataset.md; return ($("#hoyMarc").innerHTML=hoyMarcHTML()); }
-  const ml=ev.target.closest("[data-ml]"); if(ml){ const dk=$("#hoyMarc [data-md][aria-pressed=true]")?.dataset.md||"hoy"; HOY.mliga=HOY.mliga||{}; HOY.mliga[dk]=ml.dataset.ml; pzTrack("hoy_liga",{k:ml.dataset.ml}); return ($("#hoyMarc").innerHTML=hoyMarcHTML()); }
+  const md=ev.target.closest("[data-md]"); if(md){ HOY.mdia=md.dataset.md; return hoyMarcPon(); }
+  const ml=ev.target.closest("[data-ml]"); if(ml){ const dk=$("#hoyMarc [data-md][aria-pressed=true]")?.dataset.md||"hoy"; HOY.mliga=HOY.mliga||{}; HOY.mliga[dk]=ml.dataset.ml; pzTrack("hoy_liga",{k:ml.dataset.ml}); return hoyMarcPon(); }
   const t=ev.target.closest("[data-ht]"); if(t){ HOY.tab=t.dataset.ht; return ($("#hoySem").innerHTML=hoySemHTML(), typeof votosPinta==="function"&&votosPinta()); }
   const a=ev.target.closest("[data-hact]");
   if(a){ const act=a.dataset.hact; pzTrack("hoy_toque",{que:act});
