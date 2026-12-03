@@ -2739,7 +2739,10 @@ html.pzapp,html.pzapp body{touch-action:manipulation;-webkit-text-size-adjust:10
 .nflsem{list-style:none;margin:0;padding:0;display:grid;gap:6px}.nflsem li{display:grid;grid-template-columns:40px 40px 1fr auto;gap:10px;align-items:center;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.04)}
 .nflsem .oncef{width:40px;height:40px}.nflsem .nsn{min-width:0}.nflsem b{display:block;font:700 15px var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nflsem small{color:var(--muted);font-size:12px}
 .nflsem em{font:400 22px var(--tab);font-style:normal;text-align:right}.nflsem em small{display:block;font:600 10px var(--body)}
-.pj .pjrt{position:absolute;top:20px;left:calc(50% + 8px);font-size:9.5px;padding:2px 3px;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+/* 3 dic: calificación arriba a la derecha de la playera (el "salió" pasa a la izquierda) y cancha más alta en el celular */
+.pj .pjrt{position:absolute;top:-7px;left:calc(50% + 9px);font-size:9.5px;padding:2px 3px;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.pj .pjrt~.sale,.pj .sale{right:auto;left:2px}
+@media (max-width:899px){.duo{height:max(700px,175vw)}.pj small{font-size:10.5px;margin-top:1px}}
 </style>
 <script>
 // Google Analytics 4. build_site.py cambia __GA_ID__ por el ID de google_analytics.txt (G-XXXXXXX);
