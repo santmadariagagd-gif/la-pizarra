@@ -626,6 +626,9 @@ class Avisos:
             st = (C.get("status") or ev.get("status") or {}).get("type", {}).get("state")
             ab = lambda c: mapa.get(c["team"]["abbreviation"], c["team"]["abbreviation"])
             ts = datetime.fromisoformat(ev["date"].replace("Z", "+00:00")).timestamp()
+            if pre == "n" and st == "in":
+                try: self.nfl_vivo(F, ev, C, cs, ab)
+                except Exception as e: print("NFL en vivo:", repr(e)[:120])
             for c in cs:
                 k = ab(c)
                 if k not in keys: continue
@@ -651,6 +654,121 @@ class Avisos:
                 if st == "in" or (st == "pre" and 0 < ts - self.now <= 40 * 60): hay = True
                 if st in ("pre", "in") and ts - self.now < 3600: self.E.setdefault("vis", {})[f"{pre}{ev['id']}"] = int(self.now)
         return hay
+
+    # ---------- NFL (2 dic 2026) ----------
+    def nfl_vivo(self, F, ev, C, cs, ab):
+        """Anotaciones de tus equipos en vivo: tus TD, cuando te dan la vuelta, goles de campo que empatan o ponen arriba en el 4º
+        y el aviso de "final de infarto" (4º cuarto, menos de 5 min, a 8 puntos o menos). Categoría "gol" (Goles y anotaciones)."""
+        MK = self.E.setdefault("mkn", {}); eid = str(ev["id"])
+        nuevo = {ab(c): int(float(c.get("score") or 0)) for c in cs}
+        antes = MK.get(eid); MK[eid] = dict(nuevo, _t=int(self.now))
+        stt = C.get("status") or {}; q = int(stt.get("period") or 0); reloj = stt.get("displayClock") or ""
+        cuarto = {1: "1er cuarto", 2: "2º cuarto", 3: "3er cuarto", 4: "4º cuarto"}.get(q, "tiempo extra")
+        try: seg = int(reloj.split(":")[0]) * 60 + int(reloj.split(":")[1])
+        except Exception: seg = 900
+        for c in cs:
+            k = ab(c); o = next((x for x in cs if x is not c), None)
+            if not o or not F.get("n" + k): continue
+            ko = ab(o); gy, gr = nuevo[k], nuevo[ko]; riv = o["team"].get("shortDisplayName") or ko
+            cuerpo = f"{{nom}} {gy}-{gr} {riv} · {cuarto} {reloj}".strip()
+            if antes:
+                dy, dr = gy - antes.get(k, gy), gr - antes.get(ko, gr); py, pr_ = antes.get(k, gy), antes.get(ko, gr)
+                for uid, nom in F["n" + k].items():
+                    sem = f"{eid}{gy}{gr}{uid}"; t = None
+                    if dy >= 6:
+                        if py <= pr_ and gy > gr and q >= 4 and seg <= 150: t = elige(sem, [f"🚨 ¡TD con {reloj} por jugar! Los {nom} se van arriba", f"🚨 ¡NO LO PUEDO CREER! TD de los {nom} y ganan {gy}-{gr}"])
+                        elif py <= pr_ and gy > gr and q >= 4: t = elige(sem, [f"🔥 ¡TD y los {nom} se van arriba en el 4º!", f"🔥 ¡LO VOLTEARON! Touchdown de los {nom}", f"🔥 ¡Remontada en marcha! TD de los {nom}"])
+                        elif py < pr_ and gy == gr: t = elige(sem, [f"🏈 ¡TD de los {nom} y se empata todo!", f"🏈 ¡Touchdown! Los {nom} lo empatan"])
+                        elif gy - gr >= 17: t = elige(sem, [f"🏈 ¡Otro TD de los {nom}! Esto ya es paliza", f"🏈 ¡Y van {gy}! Los {nom} no tienen piedad"])
+                        else: t = elige(sem, [f"🏈 ¡TOUCHDOWN de los {nom}!", f"🏈 ¡TD! Los {nom} llegan a la zona prometida", f"🏈 ¡Touchdown {nom}! Grítalo", f"🏈 ¡Seis puntos para los {nom}!"])
+                    elif dy == 3 and q >= 4 and py <= pr_ and gy >= gr:
+                        t = f"🎯 ¡Gol de campo y los {nom} {'empatan' if gy == gr else 'se van arriba'}!"
+                    elif dr >= 6 and pr_ <= py and gr > gy:
+                        t = elige(sem, [f"😱 TD de {riv} y les dan la vuelta a los {nom}", f"😱 Se voltea: {riv} anota y gana {gr}-{gy}"])
+                    elif dr >= 6 and q >= 4 and gr > gy:
+                        t = elige(sem, [f"😬 TD de {riv} en el 4º. Ahora pierden {gy}-{gr}", f"😬 Anota {riv}. Los {nom} abajo por {gr - gy}"])
+                    if t: self.manda(uid, "gol", t, cuerpo.format(nom=nom), "/#favs", f"td-{eid}-{gy}-{gr}-{uid[:8]}")
+            if q >= 4 and seg <= 300 and abs(gy - gr) <= 8 and f"inf-{eid}" not in self.E.setdefault("vis", {}):
+                for uid, nom in F["n" + k].items():
+                    t = (f"😰 Final de infarto: los {nom} ganan por {gy - gr}" if gy > gr else f"😰 Final de infarto: los {nom} pierden por {gr - gy}" if gy < gr else f"😰 ¡Empatados y quedan {reloj}! Los {nom}")
+                    self.manda(uid, "gol", t, f"Quedan {reloj} · {cuerpo.format(nom=nom)}. Prende la tele.", "/#favs", f"inf-{eid}-{uid[:8]}")
+        if q >= 4 and seg <= 300 and any(F.get("n" + ab(c)) for c in cs) and abs(list(nuevo.values())[0] - list(nuevo.values())[-1]) <= 8:
+            self.E.setdefault("vis", {})[f"inf-{eid}"] = int(self.now)
+
+    def _nfl_D(self):
+        import re as _re
+        h = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs", "index.html"), encoding="utf-8").read()
+        return json.loads(_re.search(r"^const D = (.*);$", h, _re.M).group(1))
+
+    def nfl_quiniela(self):
+        """Recordatorio de la Quiniela NFL (2 dic 2026): a quien ha jugado esta temporada y no tiene picks de la semana. Dos momentos:
+        4 h antes del primer partido de la semana (si no tiene ninguno) y 3 h antes de los del domingo (si le faltan los del domingo)."""
+        D = self._nfl_D(); S = str(D.get("season")); G = D.get("sched") or []
+        ts = lambda x: datetime.fromisoformat(x["ko"].replace("Z", "+00:00")).timestamp()
+        fut = [x for x in G if x.get("ko") and x.get("hs") is None and ts(x) > self.now - 6 * 3600]
+        if not fut: return
+        w = min(x["w"] for x in fut); W = sorted([x for x in G if x["w"] == w and x.get("ko")], key=ts)
+        pr = ts(W[0]); dom = [x for x in W if datetime.fromtimestamp(ts(x), MX).weekday() == 6]; pd_ = ts(dom[0]) if dom else None
+        momento = "jue" if 0 < pr - self.now <= 4 * 3600 else "dom" if pd_ and 0 < pd_ - self.now <= 3 * 3600 else None
+        if not momento: return
+        clave = f"{S}-{w}-{momento}"
+        if clave in (self.E.get("nflq") or []): return
+        self.E.setdefault("nflq", []).append(clave)
+        n = 0
+        for uid in self.subs:
+            try: P = (self.db.usuario(uid).get("picks") or {}).get(S) or {}
+            except Exception: continue
+            if not P or not any(P.values()): continue                       # nunca ha jugado la quiniela NFL
+            mios = P.get(str(w)) or {}
+            hechos = {k for k, v in mios.items() if isinstance(v, dict) and (v.get("su") or v.get("ats"))}
+            if momento == "jue":
+                if hechos: continue
+                x = W[0]; hora_ = datetime.fromtimestamp(pr, MX).strftime("%-I:%M %p").lower().replace("am", "a.m.").replace("pm", "p.m.")
+                t = elige(f"{clave}{uid}", [f"🏈 Te faltan tus picks de la semana {w}", f"🏈 Semana {w}: todavía no escoges", f"⏰ Hoy arranca la semana {w} y no tienes picks"])
+                b = f"El primero es hoy a las {hora_}: {x['a']} en {x['h']}. Si no escoges, ese partido no cuenta."
+            else:
+                falta = [x for x in dom if f"{x['a']}@{x['h']}" not in hechos]
+                if not falta: continue
+                t = elige(f"{clave}{uid}", [f"🏈 Te faltan {len(falta)} picks del domingo", f"⏰ Domingo de NFL: te faltan {len(falta)} picks"])
+                b = "Los primeros empiezan en un rato. Escoge antes de la patada de cada partido."
+            self.manda(uid, "cie", t, b, "/#quiniela", f"nflq-{clave}-{uid[:8]}"); n += 1
+        print(f"Quiniela NFL: recordatorio {momento} semana {w}; avisos {n}")
+
+    def nfl_resultado(self):
+        """Tu semana en la Quiniela NFL contra los picks de La Pizarra (2 dic 2026), cuando ya se jugó toda la semana (hasta 30 h después)."""
+        D = self._nfl_D(); S = str(D.get("season")); G = D.get("sched") or []; LPZ = D.get("lpz") or {}
+        ts = lambda x: datetime.fromisoformat(x["ko"].replace("Z", "+00:00")).timestamp()
+        hechas = sorted({x["w"] for x in G} - {x["w"] for x in G if x.get("hs") is None})
+        if not hechas: return
+        w = hechas[-1]; W = [x for x in G if x["w"] == w]
+        if self.now - max(ts(x) for x in W) > 30 * 3600 or f"{S}-{w}" in (self.E.get("nflres") or []): return
+        self.E.setdefault("nflres", []).append(f"{S}-{w}")
+        R = {f"{x['a']}@{x['h']}": (x["as_"], x["hs"]) for x in W}
+        def califica(p, modo, k):
+            a, h = k.split("@"); sa, sh = R[k]
+            if modo == "ats":
+                d = (sh - sa) + float(p.get("L") or 0); c = h if d > 0 else a if d < 0 else None
+            else: c = h if sh > sa else a if sa > sh else None
+            return None if c is None else c == p.get("t")
+        n = 0
+        for uid in self.subs:
+            try: mios = ((self.db.usuario(uid).get("picks") or {}).get(S) or {}).get(str(w)) or {}
+            except Exception: continue
+            for modo in ("ats", "su"):
+                yo = [califica(v[modo], modo, k) for k, v in mios.items() if k in R and isinstance(v, dict) and v.get(modo)]
+                if len(yo) >= 3: break
+            else: continue
+            g, p = sum(1 for x in yo if x is True), sum(1 for x in yo if x is False)
+            lp = [califica({"t": x.get("t"), "L": x.get("L")} if modo == "ats" else {"t": x.get("su")}, modo, k) for k, x in (LPZ.get(str(w)) or {}).items() if k in R and (x.get("t") if modo == "ats" else x.get("su"))]
+            lg, ll = sum(1 for x in lp if x is True), sum(1 for x in lp if x is False)
+            sem = f"{S}{w}{uid}"
+            if lp and g - p > lg - ll: t = elige(sem, ["🤖 Le ganaste a La Pizarra", "🧠 Ni la computadora pudo contigo", "🏆 Humano 1, máquina 0"])
+            elif lp and g - p < lg - ll: t = elige(sem, ["🤖 La Pizarra te ganó esta semana", "🤖 La máquina 1, tú 0", "😅 Te ganó la computadora"])
+            elif lp: t = "🤝 Empate técnico con La Pizarra"
+            else: t = f"📊 Así te fue en la semana {w}"
+            b = f"Semana {w}{' con spread' if modo == 'ats' else ''}: fuiste {g}-{p}" + (f"; La Pizarra fue {lg}-{ll}." if lp else ".") + (" Semana perfecta 🔥" if p == 0 and g >= 5 else " Hay revancha el jueves." if g < p else "")
+            self.manda(uid, "cie", t, b, "/#quiniela", f"nflres-{S}-{w}-{uid[:8]}"); n += 1
+        print(f"Quiniela NFL: resultado de la semana {w}; avisos {n}")
 
     def limpia(self):
         lim = self.now - 4 * 86400
@@ -690,6 +808,10 @@ class Avisos:
         except Exception as e: print("Liguilla, ida:", repr(e)[:150])
         try: self.qmx_campeon()
         except Exception as e: print("Liguilla, campeón:", repr(e)[:150])
+        try: self.nfl_quiniela()
+        except Exception as e: print("Quiniela NFL (recordatorio):", repr(e)[:150])
+        try: self.nfl_resultado()
+        except Exception as e: print("Quiniela NFL (resultado):", repr(e)[:150])
         try: self.semanal()
         except Exception as e: print("Resumen semanal:", e)
         try: self.periodico()
