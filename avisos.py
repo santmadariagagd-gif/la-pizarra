@@ -435,6 +435,34 @@ class Avisos:
             print(f"Liguilla: terminó la ida de {ronda}; avisos {n}")
             self.E.setdefault("qmxida", []).append(clave)
 
+    def qmx_campeon(self):
+        """2 dic 2026: cuando hay campeón de la Liga MX, a quien llenó la Llave: cuántos puntos sumó y si le atinó al campeón. Una vez por torneo."""
+        try:
+            import re as _re
+            h = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs", "index.html"), encoding="utf-8").read()
+            Q = json.loads(_re.search(r"^const D = (.*);$", h, _re.M).group(1)).get("qmx") or {}
+        except Exception: return
+        sl, L = Q.get("s"), Q.get("L") or {}; R = L.get("r") or {}; c = R.get("c")
+        if c is None or sl in (self.E.get("qmxcamp") or []): return
+        fin = [r[1] for r in ((Q.get("J") or {}).get("20") or {}).get("p") or []]
+        if fin and self.now - max(fin) > 20 * 3600: self.E.setdefault("qmxcamp", []).append(sl); return   # viejo: no avisar tarde
+        try: T = (af("teams", id=c) or [{}])[0].get("team") or {}
+        except Exception: T = {}
+        corto = {"Guadalajara Chivas": "Chivas", "Club America": "América", "U.N.A.M. - Pumas": "Pumas", "Atletico San Luis": "San Luis", "Club Queretaro": "Querétaro"}
+        nom = corto.get(T.get("name", ""), T.get("name", "")) or "Ya hay"
+        rq, rs = {int(x) for x in R.get("q") or []}, {int(x) for x in R.get("s") or []}
+        n = 0
+        for d in self.db.donde("qmx_picks", "jid", "==", f"{sl}-llave"):
+            uid, p = d.get("uid"), d.get("p") or {}
+            if uid not in self.subs or not isinstance(p, dict): continue
+            q = [int(x) for x in p.get("q") or [] if x is not None]; s_ = [int(x) for x in p.get("s") or [] if x is not None]; mc = p.get("c")
+            if not q: continue
+            pts = sum(1 for t in q if t in rq) + 3 * sum(1 for t in s_ if t in rs) + (5 if mc is not None and int(mc) == int(c) else 0)
+            b = ("¡Le atinaste al campeón! " if mc is not None and int(mc) == int(c) else "") + f"Tu Llave de la Liguilla sumó {pts} de 15 puntos. Presúmela."
+            self.manda(uid, "cie", f"🏆 ¡{nom} campeón!" if T else "🏆 Ya hay campeón", b, "/?llave=1", f"qcamp-{sl}-{uid[:8]}"); n += 1
+        print(f"Liguilla: hay campeón; avisos {n}")
+        self.E.setdefault("qmxcamp", []).append(sl)
+
     def qmx_resultado(self):
         """Cuando termina una jornada de la Quiniela Liga MX: tus aciertos, tu lugar en la general y en tu grupo (sin nombres: el log es público)."""
         try: T = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs", "datos", "qmx_tabla.json"), encoding="utf-8"))
@@ -660,6 +688,8 @@ class Avisos:
         except Exception as e: print("Quiniela, resultado:", repr(e)[:150])
         try: self.qmx_ida()
         except Exception as e: print("Liguilla, ida:", repr(e)[:150])
+        try: self.qmx_campeon()
+        except Exception as e: print("Liguilla, campeón:", repr(e)[:150])
         try: self.semanal()
         except Exception as e: print("Resumen semanal:", e)
         try: self.periodico()
