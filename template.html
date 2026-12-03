@@ -2741,7 +2741,9 @@ html.pzapp,html.pzapp body{touch-action:manipulation;-webkit-text-size-adjust:10
 .nflsem em{font:400 22px var(--tab);font-style:normal;text-align:right}.nflsem em small{display:block;font:600 10px var(--body)}
 /* 3 dic: calificación arriba a la derecha de la playera (el "salió" pasa a la izquierda) y cancha más alta en el celular */
 .pj .pjrt{position:absolute;top:-7px;left:calc(50% + 9px);font-size:9.5px;padding:2px 3px;box-shadow:0 1px 3px rgba(0,0,0,.5)}
-.pj .pjrt~.sale,.pj .sale{right:auto;left:2px}
+.pj .sale{right:auto;left:2px}
+.pj .pjrt~.pzptar,.pj .pzptar{right:auto;left:calc(50% - 22px);transform:rotate(-10deg)}
+.pj .sale~.pzptar{top:20px}
 @media (max-width:899px){.duo{height:max(700px,175vw)}.pj small{font-size:10.5px;margin-top:1px}}
 </style>
 <script>
