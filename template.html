@@ -2739,6 +2739,7 @@ html.pzapp,html.pzapp body{touch-action:manipulation;-webkit-text-size-adjust:10
 .nflsem{list-style:none;margin:0;padding:0;display:grid;gap:6px}.nflsem li{display:grid;grid-template-columns:40px 40px 1fr auto;gap:10px;align-items:center;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.04)}
 .nflsem .oncef{width:40px;height:40px}.nflsem .nsn{min-width:0}.nflsem b{display:block;font:700 15px var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nflsem small{color:var(--muted);font-size:12px}
 .nflsem em{font:400 22px var(--tab);font-style:normal;text-align:right}.nflsem em small{display:block;font:600 10px var(--body)}
+.pj .pjrt{position:absolute;top:20px;left:calc(50% + 8px);font-size:9.5px;padding:2px 3px;box-shadow:0 1px 3px rgba(0,0,0,.5)}
 </style>
 <script>
 // Google Analytics 4. build_site.py cambia __GA_ID__ por el ID de google_analytics.txt (G-XXXXXXX);
@@ -5906,7 +5907,7 @@ function detCancha(R,H,A){
       const yy=lado==="a"?y:100-y, xx=lado==="a"?100-x:x, id=`${lado}:${p.athlete?.id}`, nm=(p.athlete?.shortName||p.athlete?.displayName||"").replace(/^\w\. /,"");
       const dn=(p.athlete?.displayName||"").trim(), sal=(DET.K||[]).find(k=>k.tp==="Cambio"&&k.who[1]&&k.who[1].trim()===dn);
       const gls=(DET.K||[]).filter(k=>k.tp==="Gol"&&(k.who[0]||"").trim()===dn).length, tar=(DET.K||[]).filter(k=>/Amarilla|Roja/.test(k.tp)&&(k.who[0]||"").trim()===dn).pop();
-      s+=`<button class="pj ${lado}${DET.pj===id?" on":""}" data-pj="${id}" style="--x:${xx.toFixed(1)}%;--y:${(4+yy*0.92).toFixed(1)}%;animation-delay:${i*110}ms" aria-label="${detEsc(p.athlete?.displayName||"")}"><b>${detEsc(p.jersey||"")}</b>${sal?`<i class="sale" title="Salió">${detEsc(sal.m)}</i>`:""}${gls?`<i class="pzpgol" title="${gls} gol${gls>1?"es":""}">${gls>1?gls:""}</i>`:""}${tar?`<i class="pzptar ${tar.tp==="Roja"?"r":""}" title="${detEsc(tar.tp)}"></i>`:""}<small>${detEsc(nm)}${(v=>v!=null?` <em class="pzrt ${detRtC(v)}">${v.toFixed(1)}</em>`:"")(detRt(p))}</small></button>`; }); });
+      s+=`<button class="pj ${lado}${DET.pj===id?" on":""}" data-pj="${id}" style="--x:${xx.toFixed(1)}%;--y:${(4+yy*0.92).toFixed(1)}%;animation-delay:${i*110}ms" aria-label="${detEsc(p.athlete?.displayName||"")}"><b>${detEsc(p.jersey||"")}</b>${sal?`<i class="sale" title="Salió">${detEsc(sal.m)}</i>`:""}${gls?`<i class="pzpgol" title="${gls} gol${gls>1?"es":""}">${gls>1?gls:""}</i>`:""}${tar?`<i class="pzptar ${tar.tp==="Roja"?"r":""}" title="${detEsc(tar.tp)}"></i>`:""}${(v=>v!=null?`<em class="pzrt pjrt ${detRtC(v)}">${v.toFixed(1)}</em>`:"")(detRt(p))}<small>${detEsc(nm)}</small></button>`; }); });
     return s; };
   const lab=(r,c)=>r?`<span class="${c}">${detEsc(esTeam(r.team?.shortDisplayName||r.team?.displayName||""))}${r.formation?` · ${r.formation}`:""}</span>`:"";
   // Cambios de cada equipo (salen de los eventos; si no hay, de quién entró de la banca)
