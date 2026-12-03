@@ -1762,6 +1762,47 @@ def jd_europa():
     jd_escribe("eu",max(v[1] for v in JD_EU_FILAS.values()),L,cand)
 
 # NFL (1 dic 2026): de nflverse (roster de la semana más reciente + estadísticas de la temporada).
+# Equipo de la semana NFL (2 dic 2026): con las estadísticas de nflverse de la última semana que ya terminó completa.
+# QB, 2 RB, 3 WR, TE (por puntos de fantasy PPR) y 3 defensivos (capturas, intercepciones, balones sueltos, TFL, TD).
+# docs/datos/nfl_semana.json = {s, w, xi: [[pos, id, nombre, equipo, línea, puntos, foto]], mvp, def_mvp}
+def nfl_semana(S, ps, full):
+    hechas=[int(w) for w,g in full.groupby("week") if g.result.notna().all()]
+    if not hechas: return
+    w=max(hechas); X=ps[ps.week==w].copy()
+    if len(X)<200: print("Equipo de la semana NFL: pocos datos",len(X)); return
+    n=lambda r,c:float(r.get(c) or 0) if r.get(c)==r.get(c) else 0.0
+    def linea(r):
+        p=r["position"]; t=[]
+        if n(r,"passing_yards")>=100: t.append(f"{int(n(r,'passing_yards'))} yds de pase")
+        if n(r,"passing_tds"): t.append(f"{int(n(r,'passing_tds'))} TD de pase")
+        if n(r,"rushing_yards")>=30 or p=="RB": t.append(f"{int(n(r,'rushing_yards'))} yds por tierra")
+        if n(r,"receptions") and p in ("WR","TE","RB"): t.append(f"{int(n(r,'receptions'))} rec, {int(n(r,'receiving_yards'))} yds")
+        td=int(n(r,"rushing_tds")+n(r,"receiving_tds"))
+        if td: t.append(f"{td} TD" + (" por tierra" if p=="QB" else ""))
+        return " · ".join(t[:3])
+    def dlinea(r):
+        t=[]
+        for c,nm in (("def_sacks","capt."),("def_interceptions","INT"),("def_fumbles_forced","bal. sueltos"),("def_tackles_for_loss","TFL"),("def_tds","TD")):
+            v=n(r,c)
+            if v: t.append(f"{v:g} {nm}")
+        return " · ".join(t[:3])
+    foto=lambda r:str(r.get("headshot_url") or "").replace("https://static.www.nfl.com/image/upload/f_auto,q_auto/league/","")
+    X["_pp"]=X["fantasy_points_ppr"].fillna(0)
+    X["_dp"]=(2*X.def_sacks.fillna(0)+3*X.def_interceptions.fillna(0)+2.5*X.def_fumbles_forced.fillna(0)+X.def_tackles_for_loss.fillna(0)
+              +6*X.def_tds.fillna(0)+0.5*X.def_pass_defended.fillna(0)+0.25*X.def_qb_hits.fillna(0)+0.1*(X.def_tackles_solo.fillna(0)))
+    xi=[]
+    for pos,k in (("QB",1),("RB",2),("WR",3),("TE",1)):
+        for _,r in X[X.position==pos].sort_values("_pp",ascending=False).head(k).iterrows():
+            xi.append([pos,r.player_id,r.player_display_name,r.team,linea(r),round(float(r._pp),1),foto(r)])
+    for _,r in X[X.position_group.isin(["DL","LB","DB"])].sort_values("_dp",ascending=False).head(3).iterrows():
+        xi.append(["DEF",r.player_id,r.player_display_name,r.team,dlinea(r),round(float(r._dp),1),foto(r)])
+    m=X.sort_values("_pp",ascending=False).iloc[0]
+    out_=dict(s=int(S),w=w,xi=xi,mvp=[m.position,m.player_id,m.player_display_name,m.team,linea(m),round(float(m._pp),1),foto(m)])
+    ruta=os.path.join(aqui,'docs','datos','nfl_semana.json')
+    with open(ruta,'w',encoding='utf-8') as f_: json.dump(out_,f_,ensure_ascii=False,separators=(",",":"))
+    print(f"Equipo de la semana NFL: semana {w}, MVP {m.player_display_name} ({round(float(m._pp),1)} pts)")
+
+
 def jd_nfl(S):
     from datetime import date as _d
     ro=nfl.load_rosters(S).to_pandas(); st=nfl.load_player_stats(S).to_pandas()
@@ -1880,9 +1921,58 @@ def af_player_stats(lid,nombre,F,torneo=None,cods=None,sin_previas=False,sin_cla
             r=X.setdefault(yo,[yo,nm,ab,0,0,0.0,0,0.0])
             r[3]+=1; r[4]+=gf; r[5]+=st[yo]; r[6]+=gc; r[7]+=st[el]
     AF_XG_ULT.clear(); AF_XG_ULT.update({k:[r[0],r[1],r[2],r[3],r[4],round(r[5],2),r[6],round(r[7],2)] for k,r in X.items()})
+    try: AF_ONCE_ULT.clear(); AF_ONCE_ULT.update(af_once(D,cods))
+    except Exception as ex: print(f"{nombre}: once de la jornada no se pudo:",repr(ex)[:150])
     if X: print(f"{nombre}: goles esperados de {len(X)} equipos")
     return res
 AF_XG_ULT={}
+AF_ONCE_ULT={}
+# Once de la jornada (2 dic 2026): con las calificaciones de API-Football (1-10) de la última jornada regular terminada.
+# Los mismos partidos que ya se piden para las estadísticas: cero consultas extra. Se prueba cada formación común y se queda
+# la que suma más calificación; mínimo 45 minutos. El jugador de la jornada es el de mejor calificación (desempate: goles+asist.).
+ONCE_FORM=[(4,3,3),(4,4,2),(3,4,3),(3,5,2),(4,5,1),(5,3,2)]
+def af_once(D,cods):
+    import re
+    reg=[f for f in D if af_regular(f) and f.get("players")]
+    if not reg: return {}
+    ult=max(reg,key=lambda f:f["fixture"]["timestamp"]); rd=(ult.get("league") or {}).get("round")
+    J=[f for f in reg if (f.get("league") or {}).get("round")==rd]
+    if len(J)<4: return {}
+    C=[]
+    for f in J:
+        eq={f["teams"]["home"]["id"]:f["teams"]["home"],f["teams"]["away"]["id"]:f["teams"]["away"]}
+        G={f["teams"]["home"]["id"]:(f.get("goals") or {}).get("home"),f["teams"]["away"]["id"]:(f.get("goals") or {}).get("away")}
+        pos={}
+        for L in f.get("lineups") or []:
+            xi=L.get("startXI") or []; fil=[int(str(p["player"].get("grid")).split(":")[0]) for p in xi if p["player"].get("grid")]
+            for p in xi:
+                g=p["player"].get("grid")
+                if g and fil: fl=int(str(g).split(":")[0]); pos[p["player"]["id"]]="G" if fl==1 else "D" if fl==2 else "F" if fl==max(fil) else "M"
+        for T in f.get("players") or []:
+            tid=T["team"]["id"]; t=eq.get(tid,T["team"]); riv=next((k for k in eq if k!=tid),None)
+            nm,ab=AF_EQ.get(tid,(AF_NOMBRE.get(t.get("name"),t.get("name") or ""),(cods or {}).get(tid) or ""))
+            for x in T.get("players") or []:
+                st=(x.get("statistics") or [{}])[0]; g=st.get("games") or {}; m=g.get("minutes") or 0
+                try: rt=float(g.get("rating"))
+                except Exception: continue
+                if m<45: continue
+                pid=x["player"]["id"]; ps=pos.get(pid) or (g.get("position") or "M")[:1]
+                gl=st.get("goals") or {}
+                C.append(dict(id=pid,n=(x["player"].get("name") or "").strip(),t=ab,tn=nm,lg=t.get("logo"),p=ps,r=round(rt,1),g=gl.get("total") or 0,a=gl.get("assists") or 0,
+                              sv=gl.get("saves") or 0,m=m,res=f"{G.get(tid)}-{G.get(riv)}" if G.get(tid) is not None else ""))
+    if len(C)<30: return {}
+    clave=lambda c:(c["r"],c["g"]+c["a"],c["m"])
+    por={k:sorted([c for c in C if c["p"]==k],key=clave,reverse=True) for k in "GDMF"}
+    mejor=None
+    for d,m,f_ in ONCE_FORM:
+        if len(por["G"])<1 or len(por["D"])<d or len(por["M"])<m or len(por["F"])<f_: continue
+        xi=por["G"][:1]+por["D"][:d]+por["M"][:m]+por["F"][:f_]; tot=sum(c["r"] for c in xi)-(0 if (d,m,f_)==(4,3,3) else 0.6)   # 4-3-3 salvo que otra sea claramente mejor
+        if not mejor or tot>mejor[0]: mejor=(tot,f"{d}-{m}-{f_}",xi)
+    if not mejor: return {}
+    mvp=max(C,key=clave)
+    num=re.search(r"(\d+)\s*$",str(rd or "")); 
+    return dict(rd=int(num.group(1)) if num else rd,pj=len(J),form=mejor[1],xi=mejor[2],mvp=mvp,
+                top=sorted(C,key=clave,reverse=True)[:10],al=datetime.fromtimestamp(ult["fixture"]["timestamp"],ZoneInfo("America/Mexico_City")).date().isoformat())
 # Ligas que ya salen de API-Football: clave en la página → (id en API-Football, nombre, ¿tiene Liguilla?)
 AF_LIGAS={"mx":(262,"Liga MX",True),"eng":(39,"Premier League",False),"esp":(140,"La Liga",False),"ita":(135,"Serie A",False),
           "ger":(78,"Bundesliga",False),"fra":(61,"Ligue 1",False),"ucl":(2,"Champions League",False),"uel":(3,"Europa League",False),"uecl":(848,"Conference League",False),
@@ -1890,7 +1980,8 @@ AF_LIGAS={"mx":(262,"Liga MX",True),"eng":(39,"Premier League",False),"esp":(140
           "lgc":(772,"Leagues Cup",False),"ccc":(16,"Concachampions",False),"fac":(45,"FA Cup",False),"efl":(48,"Carabao Cup",False),
           "cdr":(143,"Copa del Rey",False),"sup":(556,"Supercopa de España",False),"cit":(137,"Coppa Italia",False),"dfb":(81,"DFB-Pokal",False),
           "cdf":(66,"Coupe de France",False)}
-AF_SIN_PREVIAS={"ucl","uel","uecl"}   # sin rondas clasificatorias (todo lo de antes de la fase de liga)
+AF_SIN_PREVIAS={"ucl","uel","uecl"}
+ONCE_LIGAS=("mx","eng","esp","ita","ger","fra")   # once de la jornada (la Liga MX solo en jornadas regulares)   # sin rondas clasificatorias (todo lo de antes de la fase de liga)
 AF_SIN_CLASIF={"fac","efl","cdr","sup","cit","dfb","cdf","ccc"}   # copas: sin rondas "Qualifying"/"Preliminary"
 AF_ANUAL={"arg"}   # Apertura y Clausura en el mismo año (Liga MX: Clausura = año + 1)
 # Las estadísticas de jugadores van en archivos aparte (docs/datos/jugadores_<liga>.json) que la página
@@ -1941,6 +2032,7 @@ if AFK:
     carpeta=os.path.join(os.path.dirname(os.path.abspath(__file__)),'docs','datos'); os.makedirs(carpeta,exist_ok=True)
     AF_FX={}   # partidos de la temporada actual por liga (para los partidos de la semana de la portada)
     AF_XG={}   # goles esperados por liga → docs/datos/xg.json
+    AF_ONCE={}  # once de la jornada por liga → docs/datos/once.json
     for clave,(lid,nombre,lig) in AF_LIGAS.items():
         try:
             L=(af("leagues",id=lid) or [{}])[0]
@@ -1959,6 +2051,7 @@ if AFK:
             if clave in JD_EU and not AF_AGOTADO[0]: JD_EU_FILAS[clave]=(lid,actual,[dict(r) for r in _JS])
             guarda_jugadores(f'jugadores_{clave}.json',_JS)
             if AF_XG_ULT: AF_XG[clave]=dict(n=nombre,s=actual,tor=torneo,eq=list(AF_XG_ULT.values()))
+            if AF_ONCE_ULT and clave in ONCE_LIGAS: AF_ONCE[clave]=dict(n=nombre,**AF_ONCE_ULT)
             # Torneos y temporadas pasadas: una sola vez (ya no cambian), cada uno en su archivo.
             # Liga MX: jugadores_mx_<temporada>_<Apertura|Clausura>.json (temporada 2025 = Apertura 2025 + Clausura 2026)
             for año in [a for a in años if a<=actual][:3]:
@@ -1978,6 +2071,12 @@ if AFK:
     if len(JD_EU_FILAS)>=3:
         try: jd_europa()
         except Exception as ex: print("Jugador del día eu: no se pudo",repr(ex)[:150])
+    # Once de la jornada (2 dic 2026): docs/datos/once.json = {t, L: {clave: {n, rd, pj, form, xi, mvp, top, al}}}
+    if AF_ONCE:
+        try:
+            with open(os.path.join(carpeta,'once.json'),'w',encoding='utf-8') as _f: json.dump(dict(t=datetime.now(ZoneInfo("America/Mexico_City")).isoformat(timespec="minutes"),L=AF_ONCE),_f,ensure_ascii=False,separators=(",",":"))
+            print("Once de la jornada:",{k:f"J{v['rd']} {v['form']} · {v['mvp']['n']} {v['mvp']['r']}" for k,v in AF_ONCE.items()})
+        except Exception as ex: print("Once de la jornada: no se guardó:",ex)
     # Goles esperados (23 nov 2026): docs/datos/xg.json = {clave: {n, s, tor, eq: [[id, nombre, abrev, pj, gf, xgf, gc, xgc]]}}
     if AF_XG:
         try:
@@ -3834,6 +3933,8 @@ print(f'Listo: docs/index.html (temporada {S}, semana {wk})')
 # Jugador del día de la NFL (1 dic 2026)
 try: jd_nfl(int(out.get("season") or nfl.get_current_season()))
 except Exception as ex: print("Jugador del día nfl: no se pudo",repr(ex)[:150])
+try: nfl_semana(int(out.get("season") or nfl.get_current_season()), ps, full)
+except Exception as ex: print("Equipo de la semana NFL: no se pudo", repr(ex)[:150])
 # Salud para el tablero del dueño (25 nov 2026): Firestore admin/salud (solo lo lee la cuenta del dueño). Sin nombres ni correos.
 try:
     _sa=os.environ.get('FIREBASE_SA','').strip()

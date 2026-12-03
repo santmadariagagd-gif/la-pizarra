@@ -2718,6 +2718,27 @@ html.pzapp,html.pzapp body{touch-action:manipulation;-webkit-text-size-adjust:10
 .smxc.mal b{background:#F29C8C;color:#15241F}.smxc.mal img{opacity:.5;filter:grayscale(.6)}.smxc.vivo b{background:#F2D466;color:#15241F}
 .hmserie{position:relative;display:block;font:600 13px var(--body);opacity:.95;text-align:center}.hmserie b{font-weight:800}
 .hmhero.mini .hmserie{font-size:12px;text-align:left}
+/* Calificaciones y jugador del partido (2 dic 2026) */
+.pzrt{display:inline-block;font:700 10px/1 var(--body);font-style:normal;padding:2px 4px;border-radius:6px;background:rgba(236,239,231,.16);color:var(--ink);vertical-align:1px}
+.pzrt.top{background:#8FD6A6;color:#15241F}.pzrt.bien{background:rgba(143,214,166,.28)}.pzrt.mal{background:rgba(242,156,140,.3)}
+.pzmvp{display:grid;grid-template-columns:1fr auto;grid-template-areas:"k r" "n r" "s r";align-items:center;gap:0 12px;width:100%;margin:6px 0 12px;padding:10px 14px;border-radius:14px;border:1.5px solid #F2D466;background:rgba(242,212,102,.08);color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.pzmvpk{grid-area:k;font:700 11px/1.3 var(--body);letter-spacing:.12em;text-transform:uppercase;color:#F2D466}.pzmvp b{grid-area:n;font:400 22px/1.1 var(--tab);text-transform:uppercase}.pzmvp small{grid-area:s;color:var(--muted);font-size:12.5px}
+.pzmvp .pzrt{grid-area:r;font-size:22px;padding:8px 10px;border-radius:10px}
+/* Once de la jornada y equipo de la semana (2 dic 2026) */
+.oncebox{margin:4px 0 22px;padding:14px;border-radius:20px;background:var(--surface,#263D36);border:1px solid #3A554C}
+.onceh small{font:700 11.5px var(--body);letter-spacing:.12em;text-transform:uppercase;color:#F2D466}.onceh h3{margin:2px 0 10px;font:400 28px/1 var(--tab);text-transform:uppercase}
+.oncemvp{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;border:1.5px solid #F2D466;background:rgba(242,212,102,.08);margin-bottom:12px}
+.oncemvp .oncef{width:56px;height:56px}.oncemvp b{display:block;font:400 22px/1.05 var(--tab);text-transform:uppercase}.oncemvp small{color:var(--muted);font-size:12.5px}
+.oncemvp>.pzrt{font-size:22px;padding:8px 10px;border-radius:10px}
+.oncec{position:relative;display:grid;gap:14px;padding:18px 6px 14px;border-radius:16px;background:repeating-linear-gradient(180deg,#24493c 0 44px,#285043 44px 88px);border:2px solid rgba(236,239,231,.35)}
+.onceform{position:absolute;top:8px;left:10px;font:700 12px var(--body);color:#F2D466}
+.oncer{display:flex;justify-content:space-evenly;gap:4px}.oncej{display:flex;flex-direction:column;align-items:center;min-width:0;width:80px;text-align:center}
+.oncef{position:relative;display:block;width:46px;height:46px;border-radius:50%;background:#1F332D;border:2px solid #ECEFE7}.oncef img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.oncef .pzrt{position:absolute;right:-12px;bottom:-4px}
+.oncej b{margin-top:4px;font:700 13px/1.1 var(--body);max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.oncej small{font-size:11px;color:#C9D6CF}
+.nflsem{list-style:none;margin:0;padding:0;display:grid;gap:6px}.nflsem li{display:grid;grid-template-columns:40px 40px 1fr auto;gap:10px;align-items:center;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.04)}
+.nflsem .oncef{width:40px;height:40px}.nflsem .nsn{min-width:0}.nflsem b{display:block;font:700 15px var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nflsem small{color:var(--muted);font-size:12px}
+.nflsem em{font:400 22px var(--tab);font-style:normal;text-align:right}.nflsem em small{display:block;font:600 10px var(--body)}
 </style>
 <script>
 // Google Analytics 4. build_site.py cambia __GA_ID__ por el ID de google_analytics.txt (G-XXXXXXX);
@@ -2898,6 +2919,7 @@ if(/^G-[A-Z0-9]+$/.test(window.PZ_GA)){
 <section class="panel hidden" id="mxplayers">
   <h2 id="mxpTitle">Líderes de la Liga MX</h2>
   <p class="note" id="mxpMsg" aria-live="polite">Cargando jugadores…</p>
+  <div id="onceBox"></div>
   <div class="leaders" id="mxLeaders"></div>
   <div class="bar">
     <div class="seg" id="mxpSeg"><button aria-pressed="true" data-p="ALL">Todos</button><button aria-pressed="false" data-p="F">Delanteros</button><button aria-pressed="false" data-p="M">Medios</button><button aria-pressed="false" data-p="D">Defensas</button><button aria-pressed="false" data-p="G">Porteros</button></div>
@@ -3046,6 +3068,7 @@ if(/^G-[A-Z0-9]+$/.test(window.PZ_GA)){
 
 <!-- ESTADÍSTICAS -->
 <section class="panel hidden" id="stats">
+  <div id="nflSemBox"></div>
   <h2>Líderes de la temporada</h2>
   <div id="leaders"></div>
 
@@ -3338,8 +3361,8 @@ function showTab(id){ if(id!=="ncaa"&&id!=="nfldraft") delete document.body.data
   if(id==="retas") rtRender(); if(id==="survmx") smxRender();
   if(id==="qmx") qmxAbre(); if(id==="fan") fanRender(); if(id==="f1") f1Render(); if(id==="tenis") tenRender(); if(id==="ncaa") cfbRender(); if(id==="cfbq") cfbqRender(); if(id==="nfldraft") drRender();
   if(id==="nbagames") nbaPartidos(); if(id==="nbatable") nbaTabla(); if(id==="nbastats") nbaStats(); if(id==="nbaq5") q5Render();
-  if(id==="mxexplore") renderExplore(); if(id==="mxgames") loadMxGames(); if(id==="mxtable") loadMxTable(); if(id==="mxplayers") loadMxPlayers(); if(id==="mxliguilla") loadMxLiguilla(); if(id==="mxpr") loadMxPR(); if(id==="mxgoleo") paqCarga("goleo",goRender,"#goMsg"); if(id==="mxsquad") loadSelSquad(); if(id==="mxrecords") loadSelRecords(); if(id==="mxko") loadUclKo(); if(id==="mxhist") paqCarga("historia",loadMxHist,"#mxhistMsg"); if(id==="nflhist") paqCarga("historia",()=>histRender("nfl","nfl"),"#nflhistMsg");
-  if(id==="stats") paqCarga("stats",statsInit,"#leaders"); if(FF_TABS.includes(id)) paqCarga("fantasy",()=>{ fantasyInit(); if(id==="frank") frkRender(); if(id==="ftrade") tsRender(); },id==="fwaivers"?"#notes":id==="frank"?"#frkBody":null); if(id==="nflq") loadQuiniela(); if(id==="mxhonors") loadMxHonors(); if(id==="nflpo") loadNflPlayoffs(); if(id==="nflhonors") loadNflHonors(); requestAnimationFrame(resyncFreeze);}
+  if(id==="mxexplore") renderExplore(); if(id==="mxgames") loadMxGames(); if(id==="mxtable") loadMxTable(); if(id==="mxplayers"){ loadMxPlayers(); oncePinta(); } if(id==="mxliguilla") loadMxLiguilla(); if(id==="mxpr") loadMxPR(); if(id==="mxgoleo") paqCarga("goleo",goRender,"#goMsg"); if(id==="mxsquad") loadSelSquad(); if(id==="mxrecords") loadSelRecords(); if(id==="mxko") loadUclKo(); if(id==="mxhist") paqCarga("historia",loadMxHist,"#mxhistMsg"); if(id==="nflhist") paqCarga("historia",()=>histRender("nfl","nfl"),"#nflhistMsg");
+  if(id==="stats"){ paqCarga("stats",statsInit,"#leaders"); nflSemPinta(); } if(FF_TABS.includes(id)) paqCarga("fantasy",()=>{ fantasyInit(); if(id==="frank") frkRender(); if(id==="ftrade") tsRender(); },id==="fwaivers"?"#notes":id==="frank"?"#frkBody":null); if(id==="nflq") loadQuiniela(); if(id==="mxhonors") loadMxHonors(); if(id==="nflpo") loadNflPlayoffs(); if(id==="nflhonors") loadNflHonors(); requestAnimationFrame(resyncFreeze);}
 function showSport(sp,tab){
   if(sp==="qn"){   // Retas (19 oct 2026): Quiniela NFL, Quiniela Liga MX y La Quinteta en un solo lugar; abre la última que usaste
     let t=tab; if(!RETAS.includes(t)||(t==="qmx"&&!D.qmx)) t="retas";   // 29 oct 2026: Retas abre su página de inicio
@@ -5836,6 +5859,46 @@ async function detTempCarga(){
   if(DET.pt[pid]===undefined){ DET.cargandoPt=pid; detCardPinta(); await detTempAF(pid); DET.cargandoPt=null; }
   detCardPinta();
 }
+// ---- Once de la jornada (fútbol) y equipo de la semana (NFL) · 2 dic 2026: datos/once.json y datos/nfl_semana.json del build ----
+const ONCE={d:null,n:null,t:0};
+async function onceDatos(){ if(!ONCE.d||Date.now()-ONCE.t>6e5){ try{ ONCE.d=await fetch(`datos/once.json?v=${Math.floor(Date.now()/6e5)}`).then(r=>r.ok?r.json():null); ONCE.t=Date.now(); }catch(e){} } return ONCE.d; }
+async function nflSemDatos(){ if(!ONCE.n){ try{ ONCE.n=await fetch(`datos/nfl_semana.json?v=${Math.floor(Date.now()/6e5)}`).then(r=>r.ok?r.json():null); }catch(e){} } return ONCE.n; }
+const onceFoto=id=>`<img src="https://media.api-sports.io/football/players/${id}.png" alt="" loading="lazy" onerror="this.remove()">`;
+const onceCorto=n=>{ const p=String(n||"").trim().split(/\s+/); return p.length>1&&p[0].endsWith(".")?p.slice(1).join(" "):p.length>2?p.slice(-1)[0]:p.slice(-1)[0]; };
+function onceCancha(X){
+  const filas={F:[],M:[],D:[],G:[]}; X.xi.forEach(c=>(filas[c.p]||filas.M).push(c));
+  const jug=c=>`<div class="oncej"><span class="oncef">${onceFoto(c.id)}<em class="pzrt ${detRtC(c.r)}">${c.r.toFixed(1)}</em></span><b>${hoyEsc(onceCorto(c.n))}</b><small>${hoyEsc(c.t||"")}${c.g?` · ${"⚽".repeat(Math.min(c.g,3))}`:""}</small></div>`;
+  return `<div class="oncec"><span class="onceform">${X.form}</span>${["F","M","D","G"].map(k=>`<div class="oncer">${filas[k].map(jug).join("")}</div>`).join("")}</div>`;
+}
+async function oncePinta(){
+  const box=$("#onceBox"); if(!box) return; const O=await onceDatos(), X=O?.L?.[FLIG];
+  if(!X){ box.innerHTML=""; return; }
+  const m=X.mvp, ex=[m.g?`${m.g} gol${m.g>1?"es":""}`:"",m.a?`${m.a} asist.`:"",m.res?`ganó ${m.res}`.replace(/ganó (\d+)-(\d+)/,(z,a,b)=>+a>+b?`ganaron ${a}-${b}`:+a<+b?`perdieron ${a}-${b}`:`empataron ${a}-${b}`):""].filter(Boolean).join(" · ");
+  box.innerHTML=`<div class="oncebox"><div class="onceh"><div><small>${hoyEsc(X.n)} · Jornada ${X.rd}</small><h3>Once de la jornada</h3></div></div>
+    <div class="oncemvp"><span class="oncef">${onceFoto(m.id)}</span><div><span class="pzmvpk">Jugador de la jornada</span><b>${hoyEsc(m.n)}</b><small>${hoyEsc(m.tn||m.t)}${ex?` · ${hoyEsc(ex)}`:""}</small></div><em class="pzrt ${detRtC(m.r)}">${m.r.toFixed(1)}</em></div>
+    ${onceCancha(X)}<p class="note">Los mejor calificados de la jornada (calificación de API-Football, del 1 al 10; mínimo 45 minutos), en la formación que más suma. ${X.pj} partidos.</p></div>`;
+}
+async function nflSemPinta(){
+  const box=$("#nflSemBox"); if(!box) return; const N=await nflSemDatos(); if(!N?.xi?.length){ box.innerHTML=""; return; }
+  const nm=t=>(NT[t]||{}).n||t, lg=t=>hoyLogo((NT[t]||{}).logo,"qlg")||"";
+  const ft=f=>f?`<img src="https://static.www.nfl.com/image/upload/f_auto,q_auto/league/${f}" alt="" loading="lazy" onerror="this.remove()">`:"";
+  const m=N.mvp;
+  box.innerHTML=`<div class="oncebox"><div class="onceh"><div><small>NFL · Semana ${N.w}</small><h3>Equipo de la semana</h3></div></div>
+    <div class="oncemvp"><span class="oncef">${ft(m[6])}</span><div><span class="pzmvpk">Jugador de la semana</span><b>${hoyEsc(m[2])}</b><small>${hoyEsc(nm(m[3]))} · ${hoyEsc(m[4])}</small></div><em class="pzrt top">${m[5]}</em></div>
+    <ol class="nflsem">${N.xi.map(([p,id,n,t,l,pts,f])=>`<li><span class="pp">${p==="DEF"?"DEF":p}</span><span class="oncef">${ft(f)}</span><span class="nsn"><b>${hoyEsc(n)}</b><small>${lg(t)}${hoyEsc(nm(t))} · ${hoyEsc(l)}</small></span><em>${pts}<small>${p==="DEF"?"índ.":"pts"}</small></em></li>`).join("")}</ol>
+    <p class="note">Los mejores de la semana por puntos de fantasy (PPR); la defensa, por capturas, intercepciones, balones sueltos, tacleadas para pérdida y TD. Datos de nflverse.</p></div>`;
+}
+// Calificación (2 dic 2026): la de API-Football (1-10) de cada jugador, en la cancha y el jugador del partido.
+const detRt=p=>{ const r=(p.stats||[]).find(s=>s.name==="rating")?.value; return r==null||isNaN(+r)?null:+r; };
+const detRtC=v=>v>=8?"top":v>=7?"bien":v>=6?"":"mal";
+function detMvp(R){
+  const L=[]; for(const [lado,r] of [["h",R.h],["a",R.a]]) (r?.roster||[]).forEach(p=>{ const v=detRt(p), S=Object.fromEntries((p.stats||[]).map(x=>[x.name,x.value]));
+    if(v!=null&&(S.minutesPlayed||0)>=20) L.push({p,lado,v,S,eq:esTeam(r.team?.shortDisplayName||r.team?.displayName||"")}); });
+  if(!L.length) return "";
+  L.sort((a,b)=>b.v-a.v||(b.S.totalGoals||0)-(a.S.totalGoals||0)); const m=L[0], S=m.S, fin=DET.est==="post";
+  const extra=[S.totalGoals?`${S.totalGoals} gol${S.totalGoals>1?"es":""}`:"",S.goalAssists?`${S.goalAssists} asist.`:"",S.saves&&!S.totalGoals?`${S.saves} atajadas`:"",S.shotsOnTarget&&!S.totalGoals?`${S.shotsOnTarget} tiros a gol`:""].filter(Boolean).slice(0,2).join(" · ");
+  return `<button class="pzmvp" data-pj="${m.lado}:${m.p.athlete?.id}"><span class="pzmvpk">${fin?"Jugador del partido":"El mejor hasta ahora"}</span><b>${detEsc(m.p.athlete?.displayName||"")}</b><small>${detEsc(m.eq)}${extra?` · ${extra}`:""}</small><em class="pzrt ${detRtC(m.v)}">${m.v.toFixed(1)}</em></button>`;
+}
 function detCancha(R,H,A){
   if(!R.h&&!R.a) return "";
   const pj=(r,lado)=>{ if(!r) return ""; const L=detLineas(r), n=L.length; let s="";
@@ -5843,7 +5906,7 @@ function detCancha(R,H,A){
       const yy=lado==="a"?y:100-y, xx=lado==="a"?100-x:x, id=`${lado}:${p.athlete?.id}`, nm=(p.athlete?.shortName||p.athlete?.displayName||"").replace(/^\w\. /,"");
       const dn=(p.athlete?.displayName||"").trim(), sal=(DET.K||[]).find(k=>k.tp==="Cambio"&&k.who[1]&&k.who[1].trim()===dn);
       const gls=(DET.K||[]).filter(k=>k.tp==="Gol"&&(k.who[0]||"").trim()===dn).length, tar=(DET.K||[]).filter(k=>/Amarilla|Roja/.test(k.tp)&&(k.who[0]||"").trim()===dn).pop();
-      s+=`<button class="pj ${lado}${DET.pj===id?" on":""}" data-pj="${id}" style="--x:${xx.toFixed(1)}%;--y:${(4+yy*0.92).toFixed(1)}%;animation-delay:${i*110}ms" aria-label="${detEsc(p.athlete?.displayName||"")}"><b>${detEsc(p.jersey||"")}</b>${sal?`<i class="sale" title="Salió">${detEsc(sal.m)}</i>`:""}${gls?`<i class="pzpgol" title="${gls} gol${gls>1?"es":""}">${gls>1?gls:""}</i>`:""}${tar?`<i class="pzptar ${tar.tp==="Roja"?"r":""}" title="${detEsc(tar.tp)}"></i>`:""}<small>${detEsc(nm)}</small></button>`; }); });
+      s+=`<button class="pj ${lado}${DET.pj===id?" on":""}" data-pj="${id}" style="--x:${xx.toFixed(1)}%;--y:${(4+yy*0.92).toFixed(1)}%;animation-delay:${i*110}ms" aria-label="${detEsc(p.athlete?.displayName||"")}"><b>${detEsc(p.jersey||"")}</b>${sal?`<i class="sale" title="Salió">${detEsc(sal.m)}</i>`:""}${gls?`<i class="pzpgol" title="${gls} gol${gls>1?"es":""}">${gls>1?gls:""}</i>`:""}${tar?`<i class="pzptar ${tar.tp==="Roja"?"r":""}" title="${detEsc(tar.tp)}"></i>`:""}<small>${detEsc(nm)}${(v=>v!=null?` <em class="pzrt ${detRtC(v)}">${v.toFixed(1)}</em>`:"")(detRt(p))}</small></button>`; }); });
     return s; };
   const lab=(r,c)=>r?`<span class="${c}">${detEsc(esTeam(r.team?.shortDisplayName||r.team?.displayName||""))}${r.formation?` · ${r.formation}`:""}</span>`:"";
   // Cambios de cada equipo (salen de los eventos; si no hay, de quién entró de la banca)
@@ -5851,7 +5914,7 @@ function detCancha(R,H,A){
     const C=(DET.K||[]).filter(k=>k.tp==="Cambio"&&(lado==="h")===k.loc);
     if(C.length) return `<div class="cambios ${lado}"><b>Cambios · ${nom}</b><ul>${C.map(k=>`<li><em>${detEsc(k.m)}</em><span><i class="in">↑</i>${detEsc(k.who[0]||"")}${k.who[1]?` <i class="out">↓</i>${detEsc(k.who[1])}`:""}</span></li>`).join("")}</ul></div>`;
     const S=(r.roster||[]).filter(p=>!p.starter&&p.subbedIn); return S.length?`<p class="banca"><b>${nom}:</b> ${S.map(p=>`entró ${detEsc(p.athlete?.displayName)}${p.plays?.[0]?.clock?.displayValue?` (${p.plays[0].clock.displayValue})`:""}`).join(" · ")}</p>`:""; };
-  return `<div class="dbox dali"><span class="dk">Alineaciones</span><div class="aliw"><div class="alip"><div class="alil">${lab(R.a,"a")}${lab(R.h,"h")}</div>
+  return `<div class="dbox dali"><span class="dk">Alineaciones</span>${detMvp(R)}<div class="aliw"><div class="alip"><div class="alil">${lab(R.a,"a")}${lab(R.h,"h")}</div>
     <div class="duo"><svg class="v" viewBox="0 0 100 160" preserveAspectRatio="none" aria-hidden="true"><rect x="3" y="3" width="94" height="154"/><line x1="3" y1="80" x2="97" y2="80"/><circle cx="50" cy="80" r="12"/><rect x="25" y="3" width="50" height="20"/><rect x="25" y="137" width="50" height="20"/></svg>
       <svg class="hz" viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true"><rect x="3" y="3" width="154" height="94"/><line x1="80" y1="3" x2="80" y2="97"/><circle cx="80" cy="50" r="12"/><rect x="3" y="25" width="20" height="50"/><rect x="137" y="25" width="20" height="50"/></svg>
       ${pj(R.a,"a")}${pj(R.h,"h")}</div><div class="cambiosw">${banca(R.h,"h")}${banca(R.a,"a")}</div></div><div class="alic" id="pjcard">${detCard(R,H,A)}</div></div></div>`;
