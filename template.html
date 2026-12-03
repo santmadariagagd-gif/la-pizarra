@@ -9436,30 +9436,36 @@ async function picksImagen(kick,titulo,filas,modo){
 // La Llave para compartir (23 nov 2026): se dibuja igual que en la página (cuartos, semis, final y campeón con escudos).
 // Los escudos salen de datos/escudos/{id}.png (mismo sitio; los de api-sports no se pueden pintar en canvas).
 function llaveDibuja(x,y0,W,P,L,Fn){
-  const {sem,q,S,s:fin,c,img}=L, seed=id=>sem.indexOf(id)+1;
+  const {sem,q,S,s:fin,c,img}=L, seed=id=>sem.indexOf(id)+1, RR=L.R;   // RR = resultados reales {q,s,c} (2 dic 2026: "Así quedó mi Llave")
   const colW=[300,300,300], gapC=(W-2*P-colW.reduce((a,b)=>a+b))/2, X=[P,P+colW[0]+gapC,P+colW[0]+colW[1]+2*gapC];
   x.font=Fn(700,26); x.fillStyle="#A8B8AF"; ["CUARTOS","SEMIS","FINAL"].forEach((t,i)=>x.fillText(t,X[i]+6,y0+10));
   const y=y0+36, rH=62, mGap=12, mH=2*rH+mGap+20, sep=28;   // alto de un renglón, de una serie y separación entre series
   const caja=(bx,by,bw,bh,r,fill,stroke,lw)=>{ x.beginPath(); x.roundRect(bx,by,bw,bh,r); if(fill){ x.fillStyle=fill; x.fill(); } if(stroke){ x.strokeStyle=stroke; x.lineWidth=lw||3; x.stroke(); } };
   const escudo=(id,cx,cy,r)=>{ const im=img[id]; if(im){ x.drawImage(im,cx-r,cy-r,2*r,2*r); return; }
     x.beginPath(); x.arc(cx,cy,r,0,7); x.fillStyle="#3A554C"; x.fill(); x.font=Fn(700,r*.8); x.fillStyle="#ECEFE7"; x.textAlign="center"; x.fillText((qmxEq(id).ab||"?").slice(0,3),cx,cy+r*.3); x.textAlign="left"; };
-  const fila=(id,bx,by,bw,gana)=>{ caja(bx,by,bw,rH,18,gana?"rgba(242,212,102,.10)":"rgba(255,255,255,.04)",gana?"#F2D466":null,4);
+  const fila=(id,bx,by,bw,gana,est)=>{ const col=gana&&est==="ok"?"#8FD6A6":gana&&est==="mal"?"#F29C8C":gana?"#F2D466":null;
+    caja(bx,by,bw,rH,18,gana?(est==="ok"?"rgba(143,214,166,.14)":est==="mal"?"rgba(242,156,140,.10)":"rgba(242,212,102,.10)"):"rgba(255,255,255,.04)",col,4);
+    if(gana&&est){ x.font=Fn(800,36); x.fillStyle=col; x.textAlign="right"; x.fillText(est==="ok"?"✓":"✗",bx+bw-18,by+rH/2+13); x.textAlign="left"; }
     if(id==null){ x.font=Fn(700,30); x.fillStyle="rgba(168,184,175,.6)"; x.fillText("?",bx+24,by+rH/2+11); return; }
     x.font=Fn(700,28); x.fillStyle="#A8B8AF"; x.fillText(String(seed(id)),bx+20,by+rH/2+10);
     escudo(id,bx+86,by+rH/2,22); x.font=Fn(800,34); x.fillStyle="#ECEFE7"; x.fillText(qmxEq(id).ab||qmxEq(id).n.slice(0,3).toUpperCase(),bx+122,by+rH/2+12); };
-  const serie=(a,b,gan,bx,by,bw)=>{ caja(bx,by,bw,mH,24,"rgba(255,255,255,.035)","rgba(236,239,231,.10)",2); fila(a,bx+10,by+10,bw-20,gan!=null&&gan===a); fila(b,bx+10,by+10+rH+mGap,bw-20,gan!=null&&gan===b); };
+  // real = quién pasó de verdad (null si no se ha decidido): la elección sale ✓ verde o ✗ roja
+  const serie=(a,b,gan,bx,by,bw,real)=>{ caja(bx,by,bw,mH,24,"rgba(255,255,255,.035)","rgba(236,239,231,.10)",2); const est=t=>real==null||gan!==t?null:real===t?"ok":"mal";
+    fila(a,bx+10,by+10,bw-20,gan!=null&&gan===a,est(a)); fila(b,bx+10,by+10+rH+mGap,bw-20,gan!=null&&gan===b,est(b)); };
+  const pasoQ=pair=>RR?pair.find(t=>(RR.q||[]).map(Number).includes(t))??null:null, pasoS=pair=>RR?pair.find(t=>(RR.s||[]).map(Number).includes(t))??null:null;
   const guion=(x1,y1,x2)=>{ x.save(); x.setLineDash([10,8]); x.strokeStyle="rgba(242,212,102,.7)"; x.lineWidth=4; x.beginPath(); x.moveTo(x1,y1); x.lineTo(x2,y1); x.stroke(); x.restore(); };
   const yQ=i=>y+i*(mH+sep);
-  LLAVE_QF.forEach(([a,b],i)=>{ serie(sem[a],sem[b],q[i],X[0],yQ(i),colW[0]); guion(X[0]+colW[0]+4,yQ(i)+mH/2,X[1]-4); });
+  LLAVE_QF.forEach(([a,b],i)=>{ serie(sem[a],sem[b],q[i],X[0],yQ(i),colW[0],pasoQ([sem[a],sem[b]])); guion(X[0]+colW[0]+4,yQ(i)+mH/2,X[1]-4); });
   const yS=[ (yQ(0)+yQ(1))/2, (yQ(2)+yQ(3))/2 ];
-  [0,1].forEach(i=>{ const pr=S?S[i]:[null,null]; serie(pr[0],pr[1],fin?.[i],X[1],yS[i],colW[1]); guion(X[1]+colW[1]+4,yS[i]+mH/2,X[2]-4); });
-  const yF=yS[0]+mH/2-10; serie(fin?.[0],fin?.[1],c,X[2],yF,colW[2]);
+  [0,1].forEach(i=>{ const pr=S?S[i]:[null,null], real=RR&&(RR.s||[]).length===2?(fin?.[i]!=null?((RR.s||[]).map(Number).includes(fin[i])?fin[i]:-1):null):null;
+    serie(pr[0],pr[1],fin?.[i],X[1],yS[i],colW[1],real); guion(X[1]+colW[1]+4,yS[i]+mH/2,X[2]-4); });
+  const yF=yS[0]+mH/2-10; serie(fin?.[0],fin?.[1],c,X[2],yF,colW[2],RR&&RR.c!=null?+RR.c:null);
   // campeón
   const cy=yF+mH+40, ch=yS[1]+mH-cy; const g=x.createLinearGradient(0,cy,0,cy+ch); g.addColorStop(0,"rgba(242,212,102,.22)"); g.addColorStop(1,"rgba(242,212,102,.06)");
   caja(X[2],cy,colW[2],ch,26,g,"#F2D466",4);
   const mx=X[2]+colW[2]/2; x.textAlign="center"; x.font=Fn(400,64,"Barlow"); x.fillText("🏆",mx,cy+72);
   if(c!=null) escudo(c,mx,cy+122,30);
-  x.textAlign="center"; x.font=Fn(400,30,"Barlow"); x.fillStyle="#C9D6CF"; x.fillText("Mi campeón",mx,cy+ch-74);
+  x.textAlign="center"; x.font=Fn(400,RR&&RR.c!=null?25:30,"Barlow"); x.fillStyle="#C9D6CF"; x.fillText(RR&&RR.c!=null?(c!=null&&+RR.c===c?"¡Le atiné al campeón!":`Campeón: ${qmxEq(+RR.c).n}`):"Mi campeón",mx,cy+ch-74);
   x.font=Fn(800,46); x.fillStyle="#ECEFE7"; x.fillText(c!=null?qmxEq(c).n:"?",mx,cy+ch-26); x.textAlign="left";
 }
 async function picksCompartirLlave(){
@@ -9467,7 +9473,9 @@ async function picksCompartirLlave(){
   const sem=(L.sem||[]).map(Number), q=(P.q||[]).map(v=>v==null?null:+v), fin=(P.s||[]).map(v=>v==null?null:+v), c=P.c==null?null:+P.c;
   const img={}; await Promise.all(sem.map(id=>new Promise(r=>{ const im=new Image(); im.onload=()=>{ img[id]=im; r(); }; im.onerror=r; im.src=`datos/escudos/${id}.png`; setTimeout(r,4000); })));
   pzTrack("compartir_picks",{q:"llave"});
-  pzCompartir(null,"mi-llave",{blob:await picksImagen(`Quiniela Liga MX · ${qmxD().n||""}`,"Mi Llave de la Liguilla",{sem,q,S:qmxLlaveSemis(sem,q),s:fin,c,img},"llave"),titulo:"Presume tu Llave",texto:"Mi Llave de la Liguilla en La Pizarra. ¿Quién es tu campeón? https://lapizarra.mx/?llave=1"});
+  const RR=L.r&&((L.r.q||[]).length||L.r.c!=null)?L.r:null, pts=RR?qmxLlavePts({q,s:fin,c},{q:(RR.q||[]).map(Number),s:(RR.s||[]).map(Number),c:RR.c==null?null:+RR.c}):0, fin2=RR&&RR.c!=null;
+  pzCompartir(null,"mi-llave",{blob:await picksImagen(RR?`Liga MX · ${qmxD().n||""} · ${pts} de 15 puntos`:`Quiniela Liga MX · ${qmxD().n||""}`,RR?`${fin2?"Así quedó":"Así va"} mi Llave`:"Mi Llave de la Liguilla",{sem,q,S:qmxLlaveSemis(sem,q),s:fin,c,img,R:RR},"llave"),titulo:"Presume tu Llave",
+    texto:RR?`${fin2?"Así quedó":"Así va"} mi Llave de la Liguilla en La Pizarra: ${pts} de 15 puntos. https://lapizarra.mx/?llave=1`:"Mi Llave de la Liguilla en La Pizarra. ¿Quién es tu campeón? https://lapizarra.mx/?llave=1"});
 }
 async function picksCompartirMx(){
   const j=QMX.j, J=qmxD().J[j], mios=qmxMios(j); if(!J) return;
@@ -13096,6 +13104,15 @@ function hoyPortadaHTML(){
       const cta=LL?.pr>now&&hll<7?{ir:"llave",t:hll?"Termina tu Llave":"Llena tu Llave",s:`cierra ${qmxHora(LL.pr).toLowerCase()}`}
         :antes&&hq<X.p.length?{ir:"qmx",t:"Mete tu quiniela",s:`cierra ${qmxHora(X.pr).toLowerCase()}`}:{ir:"llave",t:"Ver la llave",s:""};
       P={k:`Liga MX · ${QMX_NJ[r][0]}`,tit,dek,grid,cta}; } } }catch(e){ console.warn("portada mx",e); }
+  // 2 dic 2026: al terminar la final, 3 días de portada con el campeón y cómo te fue en tu Llave
+  try{ if(!P&&D.qmx&&f!=="nfl"){ const J=qmxD().J, LL=qmxD().L, X=J?.[20], RC=LL?.r?.c;
+    if(X&&RC!=null&&X.p.length&&X.p.every(x=>qmxRes(x).fin)){ const ult=Math.max(...X.p.map(x=>x[1]));
+      if(now-ult<3.5*86400){ const Pll=qmxMios("llave").p||{}, q=(Pll.q||[]).map(v=>v==null?null:+v), s=(Pll.s||[]).map(v=>v==null?null:+v), c=Pll.c==null?null:+Pll.c, jugo=q.some(v=>v!=null);
+        const pts=jugo?qmxLlavePts({q,s,c},{q:(LL.r.q||[]).map(Number),s:(LL.r.s||[]).map(Number),c:+RC}):0, nom=id=>qmxEq(id).n;
+        P={k:`Liga MX · ${qmxD().n||"Final"}`,tit:`¡${nom(+RC)} campeón!`,
+          dek:jugo?(c===+RC?`Le atinaste al campeón: tu Llave suma ${pts} de 15 puntos.`:`Tu campeón era ${nom(c)}; tu Llave suma ${pts} de 15 puntos.`):`Así terminó la Liguilla. ¿Viste la final?`,
+          grid:X.p.map((x,i)=>({s:X.p.length>1?(i?"Vuelta":"Ida"):"Final",t:`${nom(x[2])} · ${nom(x[3])}`})),
+          cta:jugo?{ir:"llave",t:"Presume tu Llave",s:`${pts} de 15`}:{ir:"llave",t:"Ver la llave",s:""}}; } } } }catch(e){ console.warn("portada campeón",e); }
   try{ if(!P&&f!=="fut"&&(typeof verNfl!=="function"||verNfl())){ const N=avNfl();
     if(N&&N.pr-now<3*86400) P={k:`NFL · Semana ${N.w}`,tit:N.nTg?"Llega Thanksgiving":`Arranca la semana ${N.w}`,dek:`${N.F.length} partidos${N.nTg?`, ${N.nTg} el jueves de Thanksgiving`:""}. El primero ${avCuando(N.pr)}.${N.lpz?" Ya están los picks de La Pizarra.":""}`,
       cta:N.mios<N.F.length?{ir:"nflq",t:"Haz tus picks",s:N.mios?`te faltan ${N.F.length-N.mios}`:""}:{ir:"nflq",t:"Ver tus picks",s:"✓ ya los tienes"}}; } }catch(e){}
