@@ -372,6 +372,60 @@ class Avisos:
             b = "Tienes hasta la medianoche para adivinarlo." if not (d.get(hoy) or {}).get("g") else f"Llevas {len(d[hoy]['g'])} de 6 intentos; tienes hasta la medianoche."
             self.manda(uid, "jd", t, b, "/?jugador=mx", f"jdr-{hoy}-{uid[:8]}")
 
+    def jd_amigos(self):
+        """3 dic 2026, carrilla: de 9 a 10:30 pm, a quien ya terminó un jugador del día, cómo le fue contra sus amigos que también lo jugaron.
+        Si un amigo lo sacó en menos intentos: "😏 Fulano lo adivinó en 2. Tú en 5". Si les ganó a todos: "🧠 Les ganaste a tus amigos".
+        Una vez por día por persona. Categoría "jd". El log no imprime nombres."""
+        mx = datetime.fromtimestamp(self.now, ZoneInfo("America/Mexico_City"))
+        if not (mx.hour == 21 or (mx.hour == 22 and mx.minute < 30)): return
+        hoy = mx.date().isoformat()
+        pend = [u for u in self.subs if f"jda-{hoy}-{u[:8]}" not in self.E["env"]]
+        if not pend: return
+        amigos = {}
+        for d in self.db.c.collection("amistades").stream():
+            x = d.to_dict() or {}
+            if x.get("est") != "ok": continue
+            u = x.get("u") or []
+            for a in u:
+                for b in u:
+                    if a != b: amigos.setdefault(a, set()).add(b)
+        if not any(amigos.get(u) for u in pend): return
+        cache = {}
+        def res(uid):   # {dep: intentos (7 = no lo sacó)} de hoy, solo los terminados
+            if uid not in cache:
+                try: J = json.loads(self.db.usuario(uid).get("jd") or "{}")
+                except Exception: J = {}
+                deps = {"mx": J.get("d") or {}, **{k: v for k, v in (J.get("x") or {}).items() if isinstance(v, dict)}}
+                cache[uid] = {k: (len(v[hoy].get("g") or []) if v[hoy].get("w") == 1 else 7) for k, v in deps.items()
+                              if isinstance(v.get(hoy), dict) and v[hoy].get("w") is not None}
+            return cache[uid]
+        apodo = None
+        NOMD = {"mx": "Liga MX", "eu": "Europa", "nfl": "NFL"}
+        n = 0
+        for uid in pend:
+            yo = res(uid)
+            if not yo or not amigos.get(uid): continue
+            peor, gane = None, []
+            for a in amigos[uid]:
+                for dep, m in yo.items():
+                    o = res(a).get(dep)
+                    if o is None: continue
+                    if o < m and (peor is None or m - o > peor[3]): peor = (a, dep, o, m - o)
+                    elif o > m: gane.append((a, dep, o))
+            if not peor and not gane: continue
+            if apodo is None: apodo = {d.id: (d.to_dict() or {}).get("a") or "" for d in self.db.c.collection("perfiles").select(["a"]).stream()}
+            if peor:
+                a, dep, o, _ = peor; m = yo[dep]; nom = apodo.get(a) or "Un amigo"
+                t = elige(f"{hoy}{uid}", [f"😏 {nom} lo sacó en {o}. Tú {'ni en 6' if m == 7 else f'en {m}'}",
+                                          f"😏 {nom} te ganó en el jugador del día", f"😏 Ojo: {nom} lo adivinó en {o}"])
+                b = f"El de {NOMD.get(dep, dep)}: {nom} en {o} {'intento' if o == 1 else 'intentos'}, tú {'no lo sacaste' if m == 7 else f'en {m}'}. Mañana hay revancha."
+            else:
+                a, dep, o = min(gane, key=lambda z: -z[2]); m = yo[dep]; nom = apodo.get(a) or "tu amigo"
+                t = elige(f"{hoy}{uid}", ["🧠 Les ganaste a tus amigos en el jugador del día", "🧠 Hoy nadie de tus amigos pudo contigo", f"🧠 Le ganaste a {nom}"])
+                b = f"El de {NOMD.get(dep, dep)}: tú en {m}, {nom} {'ni en 6' if o == 7 else f'en {o}'}. Presúmelo."
+            self.manda(uid, "jd", t, b, "/?jugador=1", f"jda-{hoy}-{uid[:8]}"); n += 1
+        if n: print(f"Jugador del día contra amigos: {n} avisos")
+
     def jd_diario(self):
         """1 dic 2026: de 10:30 am a 1 pm, "ya salieron los jugadores del día". A quien jugó alguno en los últimos 14 días, diario;
         a los demás solo lunes y jueves (para no cansar). Nunca a quien ya jugó hoy. Categoría "jd" (se apaga en la campanita)."""
@@ -496,13 +550,26 @@ class Avisos:
             ac = x["j"][str(jf)][0] or 0; pg = lugar(h, orden)
             txt = f"Hiciste {ac} {'acierto' if ac == 1 else 'aciertos'}. Vas {pg}º de {len(orden)} en la general"
             mios = max((g for g in G if uid in g), key=len, default=None)
+            t = None
             if mios and len(mios) >= 2:
                 hs = [sha(u) for u in mios if sha(u) in tot]
                 if h in hs and len(hs) >= 2:
                     gl = lugar(h, hs); top = max(tot[o] for o in hs)
                     seg = sorted((tot[o] for o in hs if o != h), reverse=True)
                     txt += f" y {gl}º en tu grupo" + (f", a {top - tot[h]} del primero" if gl > 1 else f", le sacas {tot[h] - seg[0]} al segundo" if seg and tot[h] > seg[0] else ", empatado arriba")
-            t = elige(f"{clave_j}{uid}", [f"📊 Terminó {nj}", f"📊 Así quedaste en {nj}"])
+                    # 3 dic 2026, carrilla: el último del grupo, el que manda y el que más se cayó esta jornada
+                    antes = {o: tot[o] - (((tt.get(o) or {}).get("j") or {}).get(str(jf)) or [0])[0] for o in hs}
+                    ga = 1 + sum(1 for o in hs if antes[o] > antes[h]); sem = f"{clave_j}{uid}"
+                    solo = sum(1 for o in hs if tot[o] == tot[h]) == 1
+                    if len(hs) >= 3 and gl == len(hs) and solo:
+                        t = elige(sem, ["🥄 Eres la cuchara de palo de tu grupo", "🥄 Último lugar del grupo: alguien tenía que ser", "🥄 Vas hasta abajo en tu grupo. Hay que echarle ganas"])
+                    elif gl - ga >= 2:
+                        t = elige(sem, [f"📉 Te caíste {gl - ga} lugares en tu grupo", f"📉 Rodaste del {ga}º al {gl}º en tu grupo", "📉 Esta jornada te pasaron por encima"])
+                    elif gl == 1 and ga > 1 and solo:
+                        t = elige(sem, ["👑 Te subiste al primer lugar de tu grupo", "👑 Nuevo líder del grupo: tú", "👑 Arriba de todos en tu grupo. Que se note"])
+                    elif gl == 1 and len(hs) >= 3 and solo:
+                        t = elige(sem, ["👑 Sigues mandando en tu grupo", "👑 Nadie te alcanza en tu grupo"])
+            t = t or elige(f"{clave_j}{uid}", [f"📊 Terminó {nj}", f"📊 Así quedaste en {nj}"])
             self.manda(uid, "cie", t, txt + ".", "/#quinielamx", f"qres-{clave_j}-{uid[:8]}")
         self.E["qmxres"] = clave_j
 
@@ -802,6 +869,8 @@ class Avisos:
         except Exception as e: print("Jugador del día:", repr(e)[:150])
         try: self.jd_diario()
         except Exception as e: print("Jugador del día (diario):", repr(e)[:150])
+        try: self.jd_amigos()
+        except Exception as e: print("Jugador del día (amigos):", repr(e)[:150])
         try: self.qmx_resultado()
         except Exception as e: print("Quiniela, resultado:", repr(e)[:150])
         try: self.qmx_ida()
