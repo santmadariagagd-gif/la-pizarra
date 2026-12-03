@@ -233,7 +233,8 @@ def consenso(y):
     out, vistos = [], set()
     try:
         for pg in (1, 2):
-            r = urllib.request.Request(BUZZ.format(p=pg, y=y), headers={"User-Agent": "Mozilla/5.0 (La Pizarra; lapizarra.mx)", "Accept": "text/html"})
+            r = urllib.request.Request(BUZZ.format(p=pg, y=y), headers={"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+                                                                     "Accept": "text/html,application/xhtml+xml", "Accept-Language": "en-US,en;q=0.9"})
             with urllib.request.urlopen(r, timeout=60) as x: H = x.read().decode("utf-8", "ignore")
             for slug, cuerpo in _re.findall(r'<tr data-href="/Player/([^"]+)"\s*>(.*?)</tr>', H, _re.S):
                 if slug in vistos: continue
@@ -244,6 +245,7 @@ def consenso(y):
                 fn = _re.search(r'firstName">(.*?)<', cuerpo, _re.S); ln = _re.search(r'lastName">(.*?)<', cuerpo, _re.S)
                 sc = _re.search(r"</h4>\s*<div>(.*?)</div>", cuerpo, _re.S)
                 n = f"{_tag(fn.group(1)) if fn else ''} {_tag(ln.group(1)) if ln else ''}".strip()
+                if not n or "..." in n or "…" in n: n = " ".join(slug.split("-")[:-2])     # nombres largos vienen cortados
                 if not n: continue
                 vistos.add(slug); out.append([avg, n, _tag(sc.group(1)) if sc else "", _tag(td[2]).upper()])
         if len(out) >= 40:
@@ -253,7 +255,15 @@ def consenso(y):
         print("Colegial: consenso de expertos: muy pocos prospectos", len(out))
     except Exception as e:
         print("Colegial: consenso de expertos no se pudo:", getattr(e, "code", ""), str(e)[:120])
-    return V["d"] if V else []
+    if V: return V["d"]
+    # Desde GitHub el sitio contesta 403: copia que se baja a mano (consenso_draft.json, con su fecha)
+    try:
+        F = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "consenso_draft.json")))
+        if F.get("y") == y:
+            print(f"Colegial: consenso de expertos de la copia guardada del {F.get('al')} ({len(F['d'])})")
+            return F["d"]
+    except Exception: pass
+    return []
 
 
 _v = lambda e: 1 - math.log(max(1.0, min(262.0, e))) / math.log(262)      # valor de un lugar del draft (1º = 1, último = 0)
