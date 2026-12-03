@@ -5872,7 +5872,7 @@ function onceCancha(X){
 }
 async function oncePinta(){
   const box=$("#onceBox"); if(!box) return; const O=await onceDatos(), X=O?.L?.[FLIG];
-  if(!X){ box.innerHTML=""; return; }
+  if(!X||(X.al&&Date.now()-new Date(X.al+"T12:00:00").getTime()>10*864e5)){ box.innerHTML=""; return; }   // jornadas de hace más de 10 días, no
   const m=X.mvp, ex=[m.g?`${m.g} gol${m.g>1?"es":""}`:"",m.a?`${m.a} asist.`:"",m.res?`ganó ${m.res}`.replace(/ganó (\d+)-(\d+)/,(z,a,b)=>+a>+b?`ganaron ${a}-${b}`:+a<+b?`perdieron ${a}-${b}`:`empataron ${a}-${b}`):""].filter(Boolean).join(" · ");
   box.innerHTML=`<div class="oncebox"><div class="onceh"><div><small>${hoyEsc(X.n)} · Jornada ${X.rd}</small><h3>Once de la jornada</h3></div></div>
     <div class="oncemvp"><span class="oncef">${onceFoto(m.id)}</span><div><span class="pzmvpk">Jugador de la jornada</span><b>${hoyEsc(m.n)}</b><small>${hoyEsc(m.tn||m.t)}${ex?` · ${hoyEsc(ex)}`:""}</small></div><em class="pzrt ${detRtC(m.r)}">${m.r.toFixed(1)}</em></div>

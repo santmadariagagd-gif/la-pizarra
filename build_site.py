@@ -1935,9 +1935,12 @@ def af_once(D,cods):
     import re
     reg=[f for f in D if af_regular(f) and f.get("players")]
     if not reg: return {}
-    ult=max(reg,key=lambda f:f["fixture"]["timestamp"]); rd=(ult.get("league") or {}).get("round")
-    J=[f for f in reg if (f.get("league") or {}).get("round")==rd]
-    if len(J)<4: return {}
+    # la jornada más reciente con al menos 6 partidos terminados (si la última va a medias entre semana, se usa la anterior)
+    por_rd={}
+    for f in reg: por_rd.setdefault((f.get("league") or {}).get("round"),[]).append(f)
+    ok=[(max(f["fixture"]["timestamp"] for f in L),rd_,L) for rd_,L in por_rd.items() if len(L)>=6]
+    if not ok: return {}
+    _,rd,J=max(ok,key=lambda z:z[0]); ult=max(J,key=lambda f:f["fixture"]["timestamp"])
     C=[]
     for f in J:
         eq={f["teams"]["home"]["id"]:f["teams"]["home"],f["teams"]["away"]["id"]:f["teams"]["away"]}
