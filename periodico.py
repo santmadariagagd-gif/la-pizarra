@@ -913,6 +913,7 @@ def render(liga_nombre, titulo, w, fecha, D, T, url):
     if S.get("avisos"):
         h.append("<h3 class='sec'>Clasificados</h3><div class='posts'>" + "".join(f"<div class='post'><b>{esc(x.get('titulo'))}</b>{esc(x.get('texto'))}<i>{esc(x.get('pie'))}</i></div>" for x in S["avisos"] if isinstance(x, dict)) + "</div>")
     if S.get("refranero"):
+        h.append("<!--S:refran-->")
         h.append("<h3 class='sec'>El refranero de la semana</h3><div class='refs'>" + "".join(
             f"<div class='ref'><b>“{esc(x.get('dicho'))}”</b><span>{esc(x.get('eq'))}</span><i>{esc(x.get('porque'))}</i></div>" for x in S["refranero"] if isinstance(x, dict)) + "</div>")
     h.append("<!--S:fin-->")
@@ -924,8 +925,8 @@ def render(liga_nombre, titulo, w, fecha, D, T, url):
     # 3 nov 2026: lo más leído primero (crónicas y roast) y un índice para brincar a cada sección
     doc = "\n".join(h); partes = re.split(r"<!--S:(\w+)-->", doc)
     top, sec = partes[0], {partes[i]: partes[i + 1] for i in range(1, len(partes) - 1, 2)}
-    orden = ["marc", "cron", "roast", "cita", "premios", "tabla", "honor", "reprob", "banca", "loteria", "dos", "tianguis", "clasif"]
-    NOM = dict(marc="Marcadores", cron="Crónicas", roast="Roast", premios="Premios", tabla="Tabla", banca="La banca", loteria="Lotería", dos="Récords", clasif="Clasificados")
+    orden = ["marc", "cron", "roast", "refran", "cita", "premios", "tabla", "honor", "reprob", "banca", "loteria", "dos", "tianguis", "clasif"]
+    NOM = dict(marc="Marcadores", cron="Crónicas", roast="Roast", premios="Premios", tabla="Tabla", banca="La banca", loteria="Lotería", dos="Récords", clasif="Clasificados", refran="Refranero")
     nav = "".join(f"<a href='#s-{k}'>{NOM[k]}</a>" for k in orden if k in NOM and sec.get(k, "").strip())
     cuerpo = "".join(f"<section id='s-{k}'>{sec[k]}</section>" for k in orden if sec.get(k, "").strip())
     return top + (f"<nav class='indice noprint' aria-label='Secciones'>{nav}</nav>" if nav else "") + cuerpo + sec.get("fin", "") + f"<script>{JS}</script></body></html>"
