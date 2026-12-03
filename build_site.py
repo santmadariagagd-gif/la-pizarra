@@ -1655,7 +1655,8 @@ def af_torneo_actual(F,ahora=None):
         pend=[f for f in mio if st(f) not in FINS+("PST","CANC","ABD") and ts(f)>now-4*3600]
         rd=lambda f:str((f.get("league") or {}).get("round") or "").lower()
         final=[f for f in mio if "final" in rd(f) and "semi" not in rd(f) and "quarter" not in rd(f) and "1/" not in rd(f)]
-        if not pend and ((final and all(st(f) in FINS for f in final)) or ts(sig)-now<7*86400): t=af_torneo(sig)
+        # (2 dic) 3 días de gracia después de la final: la portada del campeón y "Así quedó mi Llave" usan los datos del torneo
+        if not pend and ((final and all(st(f) in FINS for f in final) and now-max(ts(f) for f in final)>3*86400) or ts(sig)-now<7*86400): t=af_torneo(sig)
     return t
 # El jugador del día (27 nov 2026): juego tipo Wordle. Lista de jugadores de la Liga MX con minutos en el torneo actual y su edad,
 # nacionalidad y foto (API-Football /players, ~25 páginas, con caché). La página escoge al del día con la fecha (igual para todos).
