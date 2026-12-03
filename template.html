@@ -2991,6 +2991,11 @@ if(/^G-[A-Z0-9]+$/.test(window.PZ_GA)){
   <div class="headrow"><h2>Futbol americano colegial</h2></div>
   <div id="cfbBody"></div>
 </section>
+<section class="panel hidden" id="cfbq">
+  <div class="rjtop"><button class="rjback" data-rjback="1">‹ Retas</button></div>
+  <header class="rjcab"><div><small>Quiniela colegial</small><h2 id="cfbqTit">Quiniela</h2></div></header>
+  <div id="cfbqBody"></div>
+</section>
 <section class="panel hidden" id="nfldraft">
   <div class="rjtop rjdesde"><button class="rjback" data-rjback="1">‹ Retas</button></div>
   <div class="headrow"><h2>Draft de la NFL</h2></div>
@@ -3161,7 +3166,7 @@ if(/^G-[A-Z0-9]+$/.test(window.PZ_GA)){
   <button role="menuitem" data-dep="nfl"><b>NFL</b><span>Partidos, estadísticas y Power Ranking</span></button>
   <button role="menuitem" data-dep="nba"><b>NBA</b><span>Partidos, tabla y estadísticas</span></button>
   <button role="menuitem" data-dep="mas" data-dt="f1"><b>Fórmula 1</b><span>El GP de esta semana y los campeonatos</span></button>
-  <button role="menuitem" data-dep="mas" data-dt="ncaa"><b>Colegial</b><span>Top 25, quiniela, Playoff, Heisman y prospectos</span></button><button role="menuitem" data-dep="mas" data-dt="tenis"><b>Tenis</b><span>ATP y WTA: partidos y ranking</span></button>
+  <button role="menuitem" data-dep="mas" data-dt="ncaa"><b>Colegial</b><span>Partidos en vivo, Top 25, líderes, Playoff, Heisman y prospectos</span></button><button role="menuitem" data-dep="mas" data-dt="tenis"><b>Tenis</b><span>ATP y WTA: partidos y ranking</span></button>
 </div>
 <div class="pzinst" id="pzInst" hidden role="dialog" aria-label="Instalar La Pizarra">
   <img src="/iconos/icono-192.png" alt="">
@@ -3265,7 +3270,7 @@ $("#heroTitle").textContent=`Temporada ${D.season} · Semana ${D.gweek}`; setLog
 $("#fTitle").textContent = `Waivers para la semana ${D.week+1}`;
 
 // Navegación: deporte + secciones
-const SECTIONS=["retas","survmx","hoy","nflgames","nflq","stats","nflpr","nflpo","nflhonors","fmatch","froster","fliga","fwaivers","frank","ftrade","mxexplore","mxgames","mxtable","mxplayers","mxliguilla","mxpr","mxgoleo","mxsquad","mxhonors","mxrecords","mxko","mxhist","nflhist","nbagames","nbatable","nbastats","nbaq5","qmx","fan","f1","tenis","ncaa","nfldraft","favs","amigos"];
+const SECTIONS=["retas","survmx","hoy","nflgames","nflq","stats","nflpr","nflpo","nflhonors","fmatch","froster","fliga","fwaivers","frank","ftrade","mxexplore","mxgames","mxtable","mxplayers","mxliguilla","mxpr","mxgoleo","mxsquad","mxhonors","mxrecords","mxko","mxhist","nflhist","nbagames","nbatable","nbastats","nbaq5","qmx","fan","f1","tenis","ncaa","cfbq","nfldraft","favs","amigos"];
 // Palmarés: tabla simple equipo/títulos, ordenada de mayor a menor. Mismo formato para NFL y Fútbol.
 function renderHonors(tableId,rows){
   $("#"+tableId).innerHTML=`<thead><tr><th></th><th class="l">Equipo</th><th>Títulos</th></tr></thead><tbody>${rows.map((r,i)=>
@@ -3294,7 +3299,7 @@ function loadNflPlayoffs(){
 }
 // Qué botón de deporte se marca (arriba en computadora y en la barra de abajo en el celular) según la sección
 const FF_TABS=["fmatch","froster","fliga","fwaivers","frank","ftrade"];
-const RETAS=["retas","survmx","nflq","qmx","nbaq5","fan"];
+const RETAS=["retas","survmx","nflq","qmx","nbaq5","fan","cfbq"];
 const MAS_TABS=["f1","tenis","ncaa"];
 const sportOf=id=>id==="hoy"?"hoy":id==="favs"?"favs":id==="amigos"?"amigos":MAS_TABS.includes(id)?"mas":RETAS.includes(id)?"qn":id.startsWith("nba")?"nba":id.startsWith("mx")?"mx":FF_TABS.includes(id)?"ff":"nfl";
 // Abre una sección que necesita un paquete: "Cargando…" mientras llega y, si falla, un aviso para recargar
@@ -3331,7 +3336,7 @@ function showTab(id){ if(id!=="ncaa"&&id!=="nfldraft") delete document.body.data
   try{ depNavSync(id,grp); }catch(e){} document.querySelectorAll(".subnav button[aria-current]").forEach(b=>b.setAttribute("aria-current","page"));
   if(id==="favs"){ favsRender(); try{ tuPinta(); }catch(e){ console.warn("Tú:",e); } setTimeout(()=>typeof sufObserva==="function"&&sufObserva(),400); } if(id==="amigos") amRender();
   if(id==="retas") rtRender(); if(id==="survmx") smxRender();
-  if(id==="qmx") qmxAbre(); if(id==="fan") fanRender(); if(id==="f1") f1Render(); if(id==="tenis") tenRender(); if(id==="ncaa") cfbRender(); if(id==="nfldraft") drRender();
+  if(id==="qmx") qmxAbre(); if(id==="fan") fanRender(); if(id==="f1") f1Render(); if(id==="tenis") tenRender(); if(id==="ncaa") cfbRender(); if(id==="cfbq") cfbqRender(); if(id==="nfldraft") drRender();
   if(id==="nbagames") nbaPartidos(); if(id==="nbatable") nbaTabla(); if(id==="nbastats") nbaStats(); if(id==="nbaq5") q5Render();
   if(id==="mxexplore") renderExplore(); if(id==="mxgames") loadMxGames(); if(id==="mxtable") loadMxTable(); if(id==="mxplayers") loadMxPlayers(); if(id==="mxliguilla") loadMxLiguilla(); if(id==="mxpr") loadMxPR(); if(id==="mxgoleo") paqCarga("goleo",goRender,"#goMsg"); if(id==="mxsquad") loadSelSquad(); if(id==="mxrecords") loadSelRecords(); if(id==="mxko") loadUclKo(); if(id==="mxhist") paqCarga("historia",loadMxHist,"#mxhistMsg"); if(id==="nflhist") paqCarga("historia",()=>histRender("nfl","nfl"),"#nflhistMsg");
   if(id==="stats") paqCarga("stats",statsInit,"#leaders"); if(FF_TABS.includes(id)) paqCarga("fantasy",()=>{ fantasyInit(); if(id==="frank") frkRender(); if(id==="ftrade") tsRender(); },id==="fwaivers"?"#notes":id==="frank"?"#frkBody":null); if(id==="nflq") loadQuiniela(); if(id==="mxhonors") loadMxHonors(); if(id==="nflpo") loadNflPlayoffs(); if(id==="nflhonors") loadNflHonors(); requestAnimationFrame(resyncFreeze);}
@@ -8187,7 +8192,7 @@ function rtIr(k){ pzTrack("retas_ir",{k}); window.scrollTo(0,0);
   if(k==="fan"||k==="fanucl"||k==="fanmx"){ if(k!=="fan"&&typeof fanLigaPon==="function"){ const L=k==="fanmx"?"mx":"ucl"; if(FAN.L!==L){ FAN.L=L; try{ localStorage.setItem("pz_fan_liga",L); }catch(e){} Object.assign(FAN,{D:null,P:null,t:0,sel:null,eq:null,c:null,j:null,nube:0}); } }
     FAN.vista="once"; return showTab("fan"); }
   if(k==="q5"){ Q5.vista="jugar"; return showTab("nbaq5"); }
-  if(k==="cfbq"||k==="cfbll"){ CFB.v=k==="cfbq"?"quiniela":"playoff"; navIr("ncaa"); document.body.dataset.rjdesde="1"; return; }
+  if(k==="cfbq"||k==="cfbll"){ CFB.qv=k==="cfbq"?"quiniela":"llave"; showSport("qn","cfbq"); return; }
   if(k==="mock"){ CFB.dv="mock"; navIr("nfldraft"); document.body.dataset.rjdesde="1"; return; }
   if(k==="jd") return jdAbre();
   if(k==="rd"){ showSport("hoy"); setTimeout(()=>$("#hoyRd")?.scrollIntoView({block:"center"}),300); } }
@@ -8752,10 +8757,12 @@ async function cfbRender(){
   const box=$("#cfbBody"); if(!box) return; if(!CFB.D) box.innerHTML=pzSkel(4); const C=await cfbCarga();
   if(C?.games?.some(cfbEnVentana)) cfbVivoEscucha();
   if(!C){ box.innerHTML=`<p class="note">El futbol americano colegial está por llegar a La Pizarra. Vuelve pronto.</p>`; return; }
-  let h=cfbSeg("cfbSeg",[["top","Top 25"],["juegos","Partidos"],["quiniela","Quiniela"],["playoff","Playoff"],["heisman","Heisman"],["pros","Prospectos"]],CFB.v);
-  if(CFB.v==="playoff"){ const TB=await cfbTabla(); box.innerHTML=h+(TB?.L?.seeds?.length===12?await cfbLlaveHTML(TB):cfbPlayoff(C)); return; }
-  if(CFB.v==="quiniela"){ box.innerHTML=h+pzSkel(3); box.innerHTML=h+await cfbQuinielaHTML(); return; }
+  // 2 dic 2026: la quiniela y la Llave del Playoff viven en Retas (#cfbq); aquí queda lo de ver: partidos, ranking, líderes, Playoff…
+  if(!["juegos","top","lid","playoff","heisman","pros"].includes(CFB.v)) CFB.v="juegos";
+  let h=cfbSeg("cfbSeg",[["juegos","Partidos"],["top","Top 25"],["lid","Líderes"],["playoff","Playoff"],["heisman","Heisman"],["pros","Prospectos"]],CFB.v);
+  if(CFB.v==="playoff"){ box.innerHTML=h+cfbPlayoff(C)+`<p class="note"><button class="alink" data-cfbqir="llave">🏆 Llena tu Llave del Playoff en Retas ›</button></p>`; return; }
   if(CFB.v==="heisman"){ box.innerHTML=h+cfbHeisman(C); return; }
+  if(CFB.v==="lid"){ box.innerHTML=h+cfbLideres(C); return; }
   if(CFB.v==="top"){
     const pols=[...(C.cfp?.length?[["cfp","Ranking del Playoff"]]:[]),["ap","AP Top 25"]]; if(!pols.some(p=>p[0]===CFB.pol)) CFB.pol=pols[0][0];
     const L=C[CFB.pol]||[];
@@ -8817,6 +8824,25 @@ function cfbHeisman(C){
     <span style="flex:1 0 100%;height:6px;border-radius:3px;background:rgba(255,255,255,.08);margin:6px 0 0 38px;max-width:calc(100% - 38px)"><i style="display:block;height:100%;border-radius:3px;background:#F2D466;width:${Math.round(15+85*(x.hz-min)/((max-min)||1))}%"></i></span></li>`).join("")}</ol>
     <p class="note">Índice de La Pizarra: lo que produce en su posición, el récord y el ranking de su equipo; los QB pesan más porque así suelen votar. No es una encuesta. La ceremonia del Heisman es en diciembre.</p>`;
 }
+// Líderes de la temporada (2 dic 2026): C.lid = [[estadística, [[nombre, escuela, posición, valor] ×10]]]
+function cfbLideres(C){
+  const L=C.lid||[]; if(!L.length) return `<p class="note">Los líderes de la temporada salen en la siguiente actualización.</p>`;
+  CFB.lc=L.some(x=>x[0]===CFB.lc)?CFB.lc:L[0][0]; const X=L.find(x=>x[0]===CFB.lc)[1], max=X[0]?.[3]||1;
+  return `<div class="drpos" id="cfbLid">${L.map(([k])=>`<button data-lc="${cfbEsc(k)}" aria-pressed="${k===CFB.lc}">${cfbEsc(k)}</button>`).join("")}</div>
+    <ol class="cfbl">${X.map(([n,t,p,v],i)=>`<li style="flex-wrap:wrap"><span class="cfbrk">${i+1}</span><span class="cfbt">${cfbEq(t)}<span style="min-width:0"><b style="display:block">${cfbEsc(n)}</b><small><span class="cfblk" data-cfbeq="${cfbEsc(t)}">${cfbEsc(t)}</span>${p?` · ${cfbEsc(p)}`:""}</small></span></span><b style="font:400 22px var(--tab)">${Number(v).toLocaleString("es-MX")}</b>
+      <span style="flex:1 0 100%;height:6px;border-radius:3px;background:rgba(255,255,255,.08);margin:6px 0 0 38px;max-width:calc(100% - 38px)"><i style="display:block;height:100%;border-radius:3px;background:#F2D466;width:${Math.round(100*v/max)}%"></i></span></li>`).join("")}</ol>
+    <p class="note">Temporada ${C.season}, solo equipos de la FBS. Toca una escuela para ver su ficha.</p>`;
+}
+// Quiniela colegial y Llave del Playoff en Retas (2 dic 2026)
+async function cfbqRender(){
+  const box=$("#cfbqBody"); if(!box) return; if(!CFB.D) box.innerHTML=pzSkel(4); await cfbCarga(); const TB=await cfbTabla();
+  if(CFB.qv!=="llave") CFB.qv="quiniela";
+  const h=cfbSeg("cfbqSeg",[["quiniela","Quiniela"],["llave","Llave del Playoff"]],CFB.qv);
+  const ws=Object.keys(TB?.w||{}).map(Number).sort((a,b)=>a-b), ab=ws.filter(w=>TB.w[w].pr*1000>Date.now()), w=CFBQ.w??(ab[0]??ws.at(-1));
+  $("#cfbqTit").textContent=CFB.qv==="llave"?"Llave del Playoff":w?`Semana ${w}`:"Quiniela";
+  if(CFB.qv==="llave"){ box.innerHTML=h+(TB?.L?.seeds?.length===12?await cfbLlaveHTML(TB):`<p class="note">La Llave se abre cuando el comité anuncie a los 12 equipos (domingo 6 de diciembre). Escoges quién gana cada partido, de la primera ronda a la final: 1, 2, 4 y 8 puntos por ronda.</p><div class="hh"><h3>Así se ve hoy</h3></div>${CFB.D?cfbPlayoff(CFB.D):""}`); return; }
+  box.innerHTML=h+pzSkel(3); box.innerHTML=h+await cfbQuinielaHTML();
+}
 // Ficha de equipo: datos/cfb_eq.json (calendario, resultados y ranking por semana)
 async function cfbFicha(t){
   if(!CFBQ.eq){ try{ CFBQ.eq=await fetch(`datos/cfb_eq.json?v=${Math.floor(Date.now()/36e5)}`).then(r=>r.ok?r.json():null); }catch(e){} }
@@ -8836,18 +8862,18 @@ async function cfbFicha(t){
 }
 document.addEventListener("click",async ev=>{ const t=ev.target; if(!t.closest) return;
   const cg=t.closest("[data-cfbg]"); if(cg&&!t.closest(".cg [data-cfbeq]")){ ev.preventDefault(); return cfbPartido(cg.dataset.cfbg); }
-  if(t.closest("[data-cfbqir]")){ dlg.close(); CFB.v="quiniela"; return navIr("ncaa"); }
+  if(t.closest("[data-cfbqir]")){ if(dlg.open) dlg.close(); CFB.qv=t.closest("[data-cfbqir]").dataset.cfbqir==="llave"?"llave":"quiniela"; window.scrollTo(0,0); return showSport("qn","cfbq"); }
   const fe=t.closest("[data-cfbeq]"); if(fe&&(fe.closest("#ncaa")||fe.closest("#hoyCfb")||fe.closest(".pzp")||fe.closest(".cfbdet"))){ ev.preventDefault(); return cfbFicha(fe.dataset.cfbeq); }
-  const qw=t.closest("[data-cfqw]"); if(qw){ CFBQ.w=+qw.dataset.cfqw; return cfbRender(); }
+  const qw=t.closest("[data-cfqw]"); if(qw){ CFBQ.w=+qw.dataset.cfqw; return cfbqRender(); }
   const q=t.closest("[data-cfq]"); if(q){ const [gid,lado]=q.dataset.cfq.split(":"), TB=await cfbTabla(), w=CFBQ.w, jid=`${TB.s}-${w}`, p={...(await cfbMias(jid))};
-    p[gid]=p[gid]===lado?undefined:lado; Object.keys(p).forEach(k=>p[k]===undefined&&delete p[k]); cfbRender(); await cfbGuarda(jid,w,p); pzTrack("cfb_pick",{}); return; }
+    p[gid]=p[gid]===lado?undefined:lado; Object.keys(p).forEach(k=>p[k]===undefined&&delete p[k]); cfbqRender(); await cfbGuarda(jid,w,p); pzTrack("cfb_pick",{}); return; }
   const l=t.closest("[data-cfl]"); if(l){ const [r,i,sd]=l.dataset.cfl.split(":"), TB=await cfbTabla(), jid=`${TB.s}-cfp`;
     const p=Object.assign({r1:[null,null,null,null],qf:[null,null,null,null],sf:[null,null],c:null},JSON.parse(JSON.stringify(await cfbMias(jid)))), v=+sd;
     if(r==="c") p.c=v; else p[r][+i]=v;
     // si cambias a alguien, se borra lo que dependía de él en las rondas siguientes
     const vivos=new Set([1,2,3,4,...p.r1.filter(Boolean)]); p.qf=p.qf.map(x=>vivos.has(x)?x:null);
     const vq=new Set(p.qf.filter(Boolean)); p.sf=p.sf.map(x=>vq.has(x)?x:null); if(!p.sf.includes(p.c)) p.c=null;
-    CFBQ.mias[jid]=p; cfbRender(); await cfbGuarda(jid,"cfp",p); pzTrack("cfb_llave",{}); return; }
+    CFBQ.mias[jid]=p; cfbqRender(); await cfbGuarda(jid,"cfp",p); pzTrack("cfb_llave",{}); return; }
 });
 // --- Colegial en vivo (19 nov 2026): Firestore vivo/cfb lo escribe el robot de avisos cada 5 min ---
 const CFBV={g:{},t:0,unsub:null};
@@ -8870,6 +8896,8 @@ setTimeout(async()=>{ try{ const d=new Date(), m=d.getMonth(); if(!([4,5,6].incl
   let n=0; const iv=setInterval(()=>{ if(ACCT?.db||++n>40){ clearInterval(iv); cfbVivoEscucha(); } },500); }catch(e){} },2500);
 document.addEventListener("click",ev=>{ const t=ev.target; if(!t.closest) return;
   const b=t.closest("#cfbSeg button"); if(b){ CFB.v=b.dataset.v; pzTrack("cfb_vista",{v:CFB.v}); return cfbRender(); }
+  const bq=t.closest("#cfbqSeg button"); if(bq){ CFB.qv=bq.dataset.v; return cfbqRender(); }
+  const lc=t.closest("#cfbLid button"); if(lc){ CFB.lc=lc.dataset.lc; return cfbRender(); }
   const pl=t.closest("#cfbPol button"); if(pl){ CFB.pol=pl.dataset.pol; return cfbRender(); }
   if(t.closest("[data-cfbir]")){ CFB.v="juegos"; showSport("mas","ncaa"); window.scrollTo(0,0); } });
 
@@ -13449,7 +13477,7 @@ $("#hoy").addEventListener("click",ev=>{
   const ir=ev.target.closest("[data-hir]"); if(ir){ const k=ir.dataset.hir; pzTrack("hoy_aviso",{k});
     if(k==="llave"){ QMX.vista="llave"; navIr("qmx"); } else if(k==="qmx"){ QMX.vista="picks"; QMX.j=qmxAbierta()??QMX.j; navIr("qmx"); }
     else if(k==="nflq"){ showSport("qn","nflq"); try{ qnSetView("picks"); }catch(e){} }
-    else if(k==="cfbq"||k==="cfbll"){ CFB.v=k==="cfbq"?"quiniela":"playoff"; navIr("ncaa"); }
+    else if(k==="cfbq"||k==="cfbll"){ CFB.qv=k==="cfbq"?"quiniela":"llave"; showSport("qn","cfbq"); }
     else if(k==="smx") navIr("survmx"); else navIr(k);
     window.scrollTo(0,0); return; }
   const jf=ev.target.closest("[data-jf]"); if(jf) return favFicha(jf.dataset.jf);

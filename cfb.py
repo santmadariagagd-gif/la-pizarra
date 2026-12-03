@@ -611,6 +611,26 @@ def detalle(season, w, st, games):
     print(f"Colegial: detalle → línea {n('ln')}, probabilidad {n('wp')}, TV {n('tv')}, estadísticas {n('bx')}, líderes {n('ld')}, marcador por cuarto {n('ls')}")
 
 
+LID = [("passing.YDS", "Yardas por pase"), ("passing.TD", "TD de pase"), ("rushing.YDS", "Yardas por tierra"), ("rushing.TD", "TD por tierra"),
+       ("receiving.YDS", "Yardas recibidas"), ("receiving.TD", "TD de recepción"), ("defensive.SACKS", "Capturas"), ("defensive.TFL", "Tacleadas para pérdida"),
+       ("interceptions.INT", "Intercepciones")]
+
+
+def lideres(season, fbs):
+    """Los 10 mejores de la temporada por estadística (2 dic 2026). Misma consulta que el tablero de prospectos (ya en caché)."""
+    S = defaultdict(dict)
+    for x in get("/stats/player/season", 20, year=season) or []:
+        if fbs and g(x, "team") not in fbs: continue
+        k = f"{g(x, 'category')}.{g(x, 'statType', 'stat_type')}"
+        try: S[k][str(g(x, "playerId", "player_id"))] = (float(g(x, "stat")), g(x, "player"), g(x, "team"), g(x, "position"))
+        except Exception: pass
+    out = []
+    for k, nom in LID:
+        L = sorted(S.get(k, {}).values(), key=lambda v: -v[0])[:10]
+        if L: out.append([nom, [[v[1], v[2], v[3] or "", round(v[0], 1) if v[0] % 1 else int(v[0])] for v in L]])
+    return out
+
+
 def arma(season, nfl):
     """nfl = {rec: {equipo: [w, l, t]}, sos: {equipo: float}, nec: {equipo: [posiciones]}}"""
     if not KEY and not os.path.isdir(CACHE):
@@ -666,9 +686,12 @@ def arma(season, nfl):
     try: detalle(season, w, st, games)
     except Exception as e: print("Colegial: detalle de partidos no se pudo:", repr(e)[:200])
     pros, nota = [], ""
+    LIDS = []
+    try: LIDS = lideres(season, set(teams))
+    except Exception as e: print("Colegial: líderes no se pudieron:", repr(e)[:200])
     try: pros, nota = tablero(season, set(teams))
     except Exception as e: print("Colegial: tablero de prospectos no se pudo:", repr(e)[:200])
-    usados |= {r[1] for r in ap + cfp} | {p["t"] for p in pros}
+    usados |= {r[1] for r in ap + cfp} | {p["t"] for p in pros} | {x[1] for _, L in LIDS for x in L}
     T = {}
     for s in usados:
         t = teams.get(s)
@@ -686,4 +709,4 @@ def arma(season, nfl):
     print(f"Colegial: semana {w} ({st}), {len(games)} partidos, AP {len(ap)}, CFP {len(cfp)}, {len(pros)} prospectos; consultas este mes: {lim}/{TOPE_MES}")
     rec = {t: e.get("r") for t, e in ((FICH or {}).get("eq") or {}).items() if t in T and e.get("r")}
     return dict(al=datetime.now(timezone.utc).isoformat()[:16], season=season, week=w, st=st, ap=ap, cfp=cfp, games=games, teams=T, pros=pros, rec=rec,
-                draft=dict(y=season + 1, order=order, nota=nota), cfp12=cfp12, heisman=HZ)
+                draft=dict(y=season + 1, order=order, nota=nota), cfp12=cfp12, heisman=HZ, lid=LIDS)
