@@ -8887,9 +8887,9 @@ const drCl=c=>c==null?"":c>=4?"Senior":c===3?"Junior":"";
 function drProspectos(C,desdeCfb){
   const sig=drSig(), L=(C.pros||[]).filter(p=>!CFB.pos||(CFB.pos==="sig"?sig.has(p.id):p.p===CFB.pos));
   return `<div class="drpos" id="drPos"><button data-pos="" aria-pressed="${!CFB.pos}">Todos</button><button data-pos="sig" aria-pressed="${CFB.pos==="sig"}">★ Siguiendo</button>${DR_POS.map(p=>`<button data-pos="${p}" aria-pressed="${CFB.pos===p}">${p}</button>`).join("")}</div>
-    <div style="display:grid;gap:6px">${L.slice(0,120).map(p=>`<div class="drp"><span class="n">${(C.pros.indexOf(p)+1)}</span><span><button class="alink drn" data-ficha="${cfbEsc(p.id)}"><b>${cfbEsc(p.n)}</b></button><small><span class="pp">${p.p}${p.rp}</span>${p.r&&p.r<=7?`<span class="pp">R${p.r}</span>`:""}${cfbEsc(p.t)}${drCl(p.c)?` · ${drCl(p.c)}`:""}${p.st?` · ${"★".repeat(p.st)} de recluta`:""}</small><small>${cfbEsc(p.x||"")}</small></span>
+    <div style="display:grid;gap:6px">${L.slice(0,120).map(p=>`<div class="drp"><span class="n">${(C.pros.indexOf(p)+1)}</span><span><button class="alink drn" data-ficha="${cfbEsc(p.id)}"><b>${cfbEsc(p.n)}</b></button><small><span class="pp">${p.p}${p.rp}</span>${p.r&&p.r<=7?`<span class="pp">R${p.r}</span>`:""}${p.e?`<span class="pp drex" title="Lugar promedio con los expertos">Exp. ${Math.round(p.e)}</span>`:""}${cfbEsc(p.t)}${drCl(p.c)?` · ${drCl(p.c)}`:""}${p.st?` · ${"★".repeat(p.st)} de recluta`:""}</small><small>${cfbEsc(p.x||"")}</small></span>
       <button class="drsig" data-sig="${cfbEsc(p.id)}" aria-pressed="${sig.has(p.id)}" aria-label="${sig.has(p.id)?"Dejar de seguir":"Seguir"} a ${cfbEsc(p.n)}">${sig.has(p.id)?"★":"☆"}</button></div>`).join("")||`<p class="note">${CFB.pos==="sig"?"Todavía no sigues a nadie: toca la ☆ de un prospecto.":"Sin prospectos en esta posición."}</p>`}</div>
-    <p class="note">Tablero de La Pizarra para el draft ${C.draft?.y||""}: números de esta temporada, su ranking como recluta, la dureza de su conferencia y su posición, con pesos aprendidos de los drafts de los últimos 3 años${C.draft?.nota?` (${cfbEsc(C.draft.nota)})`:""}. Es estadístico, no de scouts; la línea ofensiva entra por su ranking de recluta y lo bien que corre su equipo. Solo juniors y seniors. R = ronda proyectada. Toca un nombre para ver su ficha.${desdeCfb?` <button class="alink" data-drir="1">Arma tu mock draft</button>`:""}</p>`;
+    <p class="note">Tablero de La Pizarra para el draft ${C.draft?.y||""}: 85% el consenso de los expertos (el lugar promedio en los tableros de ESPN, CBS, PFF, PFN y SI que junta NFL Draft Buzz, su top 100) y 15% nuestro modelo (números de esta temporada, ranking como recluta, conferencia y posición, con pesos aprendidos de los últimos 3 drafts${C.draft?.nota?`: ${cfbEsc(C.draft.nota)}`:""}). "Exp." = su lugar promedio con los expertos. R = ronda proyectada. Toca un nombre para ver su ficha.${desdeCfb?` <button class="alink" data-drir="1">Arma tu mock draft</button>`:""}</p>`;
 }
 async function drRender(){
   const box=$("#drBody"); if(!box) return; if(!CFB.D) box.innerHTML=pzSkel(4); const C=await cfbCarga();
@@ -8933,7 +8933,7 @@ function drFicha(id){
   const st=Object.entries(p.s||{}).filter(([kk,v])=>DR_ST[kk]&&v).map(([kk,v])=>[DR_ST[kk],kk.endsWith("PCT")?`${Math.round(v*(v<=1?100:1))}%`:Number.isInteger(v)?v:v.toFixed(1)]);
   const quien=(C.draft?.order||[]).filter(o=>(o[3]||[]).includes(p.p)).slice(0,4);
   $("#gbody").innerHTML=`<div class="pzp drficha"><div class="cfbt" style="gap:12px">${cfbEq(p.t)}<span><h2 style="margin:0">${cfbEsc(p.n)}</h2><small class="note" style="margin:0">${cfbEsc(p.t)}${drCl(p.c)?` · ${drCl(p.c)}`:""}</small></span></div>
-    <div class="drfn"><span><b>#${k}</b><small>del tablero</small></span><span><b>${p.p}${p.rp}</b><small>en su posición</small></span><span><b>${p.r<=7?`${p.r}ª`:"—"}</b><small>ronda proyectada</small></span>${p.st?`<span><b>${"★".repeat(p.st)}</b><small>de recluta</small></span>`:""}${p.h?`<span><b>${drAlto(p.h)}</b><small>${drPeso(p.w)}</small></span>`:""}</div>
+    <div class="drfn"><span><b>#${k}</b><small>del tablero</small></span><span><b>${p.p}${p.rp}</b><small>en su posición</small></span><span><b>${p.r<=7?`${p.r}ª`:"—"}</b><small>ronda proyectada</small></span>${p.e?`<span><b>${p.e}</b><small>lugar con los expertos</small></span>`:""}${p.st?`<span><b>${"★".repeat(p.st)}</b><small>de recluta</small></span>`:""}${p.h?`<span><b>${drAlto(p.h)}</b><small>${drPeso(p.w)}</small></span>`:""}</div>
     ${st.length?`<h3>Temporada ${C.season}</h3><table class="drst">${st.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join("")}</table>`:p.ol?`<p class="note">Línea ofensiva: no hay estadísticas individuales; entra por su ranking de recluta y lo bien que corre su equipo.</p>`:""}
     ${p.cmp?`<h3>Se parece a</h3><p><b>${cfbEsc(p.cmp[0])}</b> (${cfbEsc(p.cmp[1])}), selección ${p.cmp[3]} de ${cfbEsc(p.cmp[4]||"")} en ${p.cmp[2]}.<small class="note" style="display:block;margin:2px 0 0">El drafteado de los últimos 3 años más parecido en números, recluta, estatura y peso.</small></p>`:""}
     ${quien.length?`<h3>Equipos que necesitan ${p.p}</h3><p>${quien.map(o=>`${o[0]}. ${cfbEsc(N(o[1]))}`).join(" · ")}</p>`:""}
@@ -8957,10 +8957,15 @@ function cfbPlayoff(C){
 // --- Simulador de mock draft ---
 const SIM={eq:null,ron:1,p:[],run:false,pos:""};
 function simOrden(C){ const o=C.draft.order, R=[]; for(let r=1;r<=SIM.ron;r++) o.forEach(([k,t,rc,nec])=>R.push({n:(r-1)*32+k,r,t,nec})); return R; }
+// 2 dic 2026: se escoge por valor de draft (v: 1 = el 1º, 0 = el último; sale del lugar esperado, que ya mezcla a los expertos).
+// La necesidad empuja poquito (unos lugares arriba, más en rondas tardías) y el azar es proporcional a qué tan cerca están:
+// alguien como Jeremiah Smith ya no se cae del top 2, pero a media ronda sí hay sorpresas.
+const drV=(C,p)=>p.v??(1-Math.log(C.pros.indexOf(p)+1)/Math.log(262));
+const drAj=(C,p,nec)=>{ const i=(nec||[]).indexOf(p.p); return drV(C,p)+(i===0?.06:i>0?.035:0)-(p.p==="QB"&&!(nec||[]).includes("QB")?.08:0); };
 function simAuto(C,sl,usados){
-  const L=C.pros.filter(p=>!usados.has(p.id)); if(!L.length) return null; const top=L.slice(0,100).map(p=>p.sc), m=top.reduce((a,b)=>a+b,0)/top.length, sd=Math.sqrt(top.reduce((a,b)=>a+(b-m)**2,0)/top.length)||1;
-  const adj=L.slice(0,40).map(p=>{ const i=(sl.nec||[]).indexOf(p.p); return [p,p.sc+(i===0?.6:i>0?.35:0)*sd-(p.p==="QB"&&!(sl.nec||[]).includes("QB")?.8*sd:0)]; }).sort((a,b)=>b[1]-a[1]).slice(0,8);
-  const W=[.36,.2,.13,.1,.08,.06,.04,.03]; let x=Math.random()*W.slice(0,adj.length).reduce((a,b)=>a+b,0);
+  const L=C.pros.filter(p=>!usados.has(p.id)); if(!L.length) return null;
+  const adj=L.slice(0,40).map(p=>[p,drAj(C,p,sl.nec)]).sort((a,b)=>b[1]-a[1]).slice(0,8), W=adj.map(a=>Math.exp((a[1]-adj[0][1])/.025));
+  let x=Math.random()*W.reduce((a,b)=>a+b,0);
   for(let i=0;i<adj.length;i++){ x-=W[i]; if(x<=0) return adj[i][0]; } return adj[0][0];
 }
 function simAvanza(){ const C=CFB.D, O=simOrden(C), usados=new Set(SIM.p.map(x=>x.id));
@@ -9015,7 +9020,7 @@ function mkVerAmigo(i){ const C=CFB.D, m=CFB.amigos?.[i]; if(!m) return; const P
 function drAuto(){   // mejor disponible con un empujón a lo que necesita el equipo
   const C=CFB.D, m={y:C.draft.y,p:{}}, usados=new Set();
   for(const [k,t,r,nec] of C.draft.order){ let mejor=null, ms=-1e9;
-    for(const p of C.pros){ if(usados.has(p.id)) continue; const i=(nec||[]).indexOf(p.p), sc=p.sc+(i===0?.55:i>0?.3:0)-(p.p==="QB"&&!(nec||[]).includes("QB")?.6:0); if(sc>ms){ ms=sc; mejor=p; } }
+    for(const p of C.pros){ if(usados.has(p.id)) continue; const sc=drAj(C,p,nec); if(sc>ms){ ms=sc; mejor=p; } }
     if(mejor){ m.p[k]=mejor.id; usados.add(mejor.id); } }
   drMockGuarda(m); pzTrack("mock_auto",{}); drRender();
 }

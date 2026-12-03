@@ -129,6 +129,7 @@ def candidatos(season, fbs=None, ttl=20, actual=True, todos_=False):
     for x in roster:
         R[str(g(x, "id"))] = dict(y=g(x, "year"), pos=g(x, "position"), t=g(x, "team"), n=f"{g(x, 'firstName', 'first_name', d='')} {g(x, 'lastName', 'last_name', d='')}".strip(),
                                   h=g(x, "height"), w=g(x, "weight"), rid=[str(i) for i in (g(x, "recruitIds", "recruit_ids") or [])])
+    if actual: _ROSTER.clear(); _ROSTER.update(R)
     conf_eq = {}
     TY = defaultdict(dict)
     for x in tst:
@@ -208,6 +209,85 @@ def candidatos(season, fbs=None, ttl=20, actual=True, todos_=False):
 
 
 SLOTS = {}
+_ROSTER = {}
+
+# ---------------------------------------------------------------- consenso de los expertos (2 dic 2026)
+# Solo con estadísticas el tablero ponía a Darian Mensah 1º y a Jeremiah Smith 8º: a los expertos no les ganas con números
+# de una temporada. Ahora se mezcla con el tablero de consenso de NFL Draft Buzz (promedio de ESPN, CBS, PFF, PFN y SI, top 100):
+# lugar esperado = 85% el de los expertos + 15% el nuestro (en valor de draft, no en lugares). Los que no están en su top 100 van después.
+BUZZ = "https://www.nfldraftbuzz.com/buzzbigboard/{p}/{y}"
+BPOS = {"QB": "QB", "RB": "RB", "WR": "WR", "TE": "TE", "OT": "OT", "OG": "IOL", "OC": "IOL", "C": "IOL", "IOL": "IOL", "G": "IOL",
+        "DE": "EDGE", "EDGE": "EDGE", "OLB": "EDGE", "DT": "DL", "DL": "DL", "NT": "DL", "LB": "LB", "ILB": "LB", "CB": "CB", "S": "S", "FS": "S", "SS": "S"}
+_SUF = _re.compile(r"\b(jr|sr|ii|iii|iv|v)\b\.?", _re.I)
+nnorm = lambda n: norm(_SUF.sub("", str(n or "")))
+_tag = lambda x: _re.sub(r"\s+", " ", _re.sub(r"<[^>]+>", " ", x)).strip()
+
+
+def consenso(y):
+    """[(lugar_promedio, nombre, escuela, posición)] del tablero de consenso; caché de 20 h (si falla, la última copia)."""
+    f = os.path.join(CACHE, f"_consenso_{y}.json")
+    try:
+        V = json.load(open(f))
+        if time.time() - V["t"] < 20 * 3600: return V["d"]
+    except Exception: V = None
+    out, vistos = [], set()
+    try:
+        for pg in (1, 2):
+            r = urllib.request.Request(BUZZ.format(p=pg, y=y), headers={"User-Agent": "Mozilla/5.0 (La Pizarra; lapizarra.mx)", "Accept": "text/html"})
+            with urllib.request.urlopen(r, timeout=60) as x: H = x.read().decode("utf-8", "ignore")
+            for slug, cuerpo in _re.findall(r'<tr data-href="/Player/([^"]+)"\s*>(.*?)</tr>', H, _re.S):
+                if slug in vistos: continue
+                td = _re.findall(r"<td[^>]*>(.*?)</td>", cuerpo, _re.S)
+                if len(td) < 4: continue
+                try: avg = float(_tag(td[3]))
+                except ValueError: continue
+                fn = _re.search(r'firstName">(.*?)<', cuerpo, _re.S); ln = _re.search(r'lastName">(.*?)<', cuerpo, _re.S)
+                sc = _re.search(r"</h4>\s*<div>(.*?)</div>", cuerpo, _re.S)
+                n = f"{_tag(fn.group(1)) if fn else ''} {_tag(ln.group(1)) if ln else ''}".strip()
+                if not n: continue
+                vistos.add(slug); out.append([avg, n, _tag(sc.group(1)) if sc else "", _tag(td[2]).upper()])
+        if len(out) >= 40:
+            json.dump({"t": time.time(), "d": out}, open(f, "w"))
+            print(f"Colegial: consenso de expertos {y}: {len(out)} prospectos (1º {out[0][1]})")
+            return out
+        print("Colegial: consenso de expertos: muy pocos prospectos", len(out))
+    except Exception as e:
+        print("Colegial: consenso de expertos no se pudo:", getattr(e, "code", ""), str(e)[:120])
+    return V["d"] if V else []
+
+
+_v = lambda e: 1 - math.log(max(1.0, min(262.0, e))) / math.log(262)      # valor de un lugar del draft (1º = 1, último = 0)
+_de_v = lambda v: math.exp((1 - v) * math.log(262))
+
+
+def mezcla(todos, y):
+    """Le pone a cada candidato su lugar esperado final (esp) mezclando el de los expertos; agrega a los que nos faltan."""
+    B = consenso(y)
+    if not B: return todos
+    porn = defaultdict(list)
+    for j in todos: porn[nnorm(j["n"])].append(j)
+    rosn = defaultdict(list)
+    for pid, r in _ROSTER.items(): rosn[nnorm(r.get("n"))].append((pid, r))
+    bmax = max(b[0] for b in B); usados = set(); nuevos = 0
+    for avg, n, esc, bp in B:
+        L = [j for j in porn.get(nnorm(n), []) if id(j) not in usados]
+        if len(L) > 1: L = [j for j in L if nnorm(j["t"]) == nnorm(esc)] or L[:1]
+        if L:
+            j = L[0]
+        else:
+            R = rosn.get(nnorm(n), [])
+            if len(R) > 1: R = [x for x in R if nnorm(x[1].get("t")) == nnorm(esc)] or R[:1]
+            pid, r = R[0] if R else ("nb-" + nnorm(n)[:24], {})
+            j = dict(id=pid, n=n, t=r.get("t") or esc, p=BPOS.get(bp) or POS.get(bp) or "LB", st=0, s={}, pr=0.0, tal=0.0, cp=0, ypc=0.0, ol=0,
+                     el=True, h=r.get("h"), w=r.get("w"), cl=None, sc=0.0, esp=None)
+            todos.append(j); nuevos += 1
+        usados.add(id(j))
+        j["exp"] = avg; j["esp"] = _de_v(0.85 * _v(avg) + 0.15 * _v(j["esp"])) if j.get("esp") else avg
+    for j in todos:
+        if id(j) not in usados: j["esp"] = _de_v(0.9 * _v(bmax + 8) + 0.1 * _v(j.get("esp") or 262))
+    todos.sort(key=lambda j: j["esp"])
+    print(f"Colegial: mezcla con expertos: {len(usados)} en su tablero ({nuevos} que no teníamos); 1º {todos[0]['n']}")
+    return todos
 
 
 def pos_draft(t):
@@ -345,13 +425,16 @@ def tablero(season, fbs=None):
             i = k[j["p"]]; k[j["p"]] += 1
             j["esp"] = L[i] if i < len(L) else (L[-1] if L else 262) + 25 * (i - len(L) + 1)
         todos.sort(key=lambda j: (j["esp"], -j["sc"]))
+    for j in todos: j.setdefault("esp", 262)
+    try: todos = mezcla(todos, season + 1)
+    except Exception as e: print("Colegial: mezcla con expertos no se pudo:", repr(e)[:200])
     print(f"Colegial: {len(todos)} candidatos ({sum(1 for j in todos if j.get('ol'))} de línea ofensiva)")
     out, porpos = [], defaultdict(int)
     for k, j in enumerate(todos[:200], 1):
         porpos[j["p"]] += 1
         s = {kk: round(v, 1) for kk, v in (j.get("s") or {}).items() if kk.split(".")[0] in ("passing", "rushing", "receiving", "defensive", "interceptions")}
         out.append(dict(id=j["id"], n=j["n"], p=j["p"], t=j["t"], c=j.get("cl"), st=j.get("st") or 0, h=j.get("h"), w=j.get("w"),
-                        rp=porpos[j["p"]], sc=round(j["sc"], 3), x=_linea(j), ol=j.get("ol", 0), r=min(8, int((j.get("esp") or k) - 1) // 32 + 1),
+                        rp=porpos[j["p"]], sc=round(j["sc"], 3), v=round(1 - math.log(max(1.0, j.get("esp") or k)) / math.log(262), 3), e=round(j["exp"], 1) if j.get("exp") else None, x=_linea(j), ol=j.get("ol", 0), r=min(8, int((j.get("esp") or k) - 1) // 32 + 1),
                         s=s, cmp=comp(j, hist) if hist else None))
     return out, nota
 
