@@ -81,9 +81,11 @@ def corre(C, db, alias, aqui):
         P = _c.get("/games", 6, year=s, seasonType="postseason") or []
         cfp = [g for g in P if "playoff" in str(_c.g(g, "notes") or "").lower() or "national championship" in str(_c.g(g, "notes") or "").lower()]
         man = os.path.join(aqui, "cfp_bracket.json")
-        seeds = None
+        seeds = None; pr_man = None
         if os.path.exists(man):
-            seeds = (json.load(open(man, encoding="utf-8")) or {}).get("seeds")
+            M = json.load(open(man, encoding="utf-8")) or {}
+            if str(M.get("s", s)) == str(s):
+                seeds = M.get("seeds"); pr_man = _ts(M["pr"]) if M.get("pr") else None
         if not seeds:
             eq = set()
             for g in cfp:
@@ -95,7 +97,7 @@ def corre(C, db, alias, aqui):
                 seeds = sorted(eq, key=lambda t: rk[t])[:12]
         if seeds and len(seeds) == 12:
             r1 = [g for g in cfp if "first round" in str(_c.g(g, "notes") or "").lower()]
-            pr = min([_ts(_c.g(g, "startDate", "start_date")) for g in r1] or [0])
+            pr = min([_ts(_c.g(g, "startDate", "start_date")) for g in r1] or [0]) or pr_man or 0
             L = dict(seeds=seeds, pr=int(pr) if pr else L.get("pr"), r=L.get("r") or {})
             if L["pr"]:
                 db.collection("cfb_jornadas").document(f"{s}-cfp").set(dict(s=s, w="cfp", primero=datetime.fromtimestamp(L["pr"], tz=timezone.utc), seeds=seeds))
