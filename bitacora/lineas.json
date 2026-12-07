@@ -11691,6 +11691,39 @@
       "CAR@MIN": -6.5,
       "BUF@NE": 9.5
      }
+    },
+    {
+     "cuando": "2026-12-07 09:23",
+     "motivo": "diaria",
+     "lineas": {
+      "DAL@SEA": {
+       "draftkings": -6.0,
+       "fanduel": -6.5,
+       "betus": -6.5,
+       "lowvig": -6.5,
+       "betonlineag": -6.5,
+       "betrivers": -6.5,
+       "mybookieag": -6.5,
+       "betmgm": -6.5,
+       "bovada": -6.5
+      }
+     },
+     "espn": {
+      "KC@LA": 2.5,
+      "DET@ATL": 5.5,
+      "JAX@CHI": -3.5,
+      "CIN@CLE": 6.5,
+      "WAS@TEN": 5.5,
+      "GB@NO": 6.5,
+      "MIA@DEN": -14.5,
+      "PHI@ARI": 4.5,
+      "HOU@PIT": 2.5,
+      "DAL@SEA": -6.5,
+      "SF@NYG": 5.5,
+      "LAC@TB": -6.5,
+      "CAR@MIN": -6.5,
+      "BUF@NE": 9.5
+     }
     }
    ],
    "primera_vez": "2026-12-01T19:18+00:00"
