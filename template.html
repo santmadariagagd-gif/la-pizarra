@@ -15,8 +15,8 @@
 }catch(e){} })();
 // 7 dic 2026 · iPhone Duo. La página reconoce sus tres formas por el tamaño (pantalla táctil):
 //  cerrado 466 × 678 (más ancho y más chaparro que cualquier iPhone), abierto acostado 951 × 669 (así se abre), abierto de pie 669 × 951.
-// Clases en <html>: ipd + ipd-cerrado | ipd-abierto | ipd-pie. Riel de pestañas a la derecha (ipd-rail): abierto acostado siempre;
-// cerrado solo en la app del homescreen (en Safari cerrado la columna de controles de Safari ya va a la derecha).
+// Clases en <html>: ipd + ipd-cerrado | ipd-abierto | ipd-pie. Riel de pestañas a la derecha (ipd-rail) solo abierto acostado.
+// Cerrado NO lleva riel: iOS se queda con la columna derecha (cámara, hora, actividades en vivo) y la ventana queda de ~382, como un iPhone normal.
 // Al abrir o cerrar te quedas en el mismo lugar de la página y hay una animación de libro (sin ella si el iPhone pide menos movimiento).
 (function(){ try{
   var H=document.documentElement, app=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true, ant=null, prop=0;
@@ -33,7 +33,7 @@
   var clave=null;
   // Columna de la cámara/hora: en la app del homescreen iOS la reporta como margen seguro a la derecha (~84). Si existe, el riel va ahí, debajo de la hora.
   var sonda=null; function colDer(){ try{ if(!sonda){ sonda=document.createElement("div"); sonda.style.cssText="position:fixed;top:0;left:0;height:0;visibility:hidden;pointer-events:none;width:env(safe-area-inset-right,0px)"; H.appendChild(sonda); } return sonda.offsetWidth; }catch(e){ return 0; } }
-  function aplica(){ var f=forma(), r=!!f&&(f==="abierto"||(app&&f==="cerrado"&&innerHeight>innerWidth)), c=r&&colDer()>=56, k=f+"|"+r+"|"+c; if(k===clave) return;
+  function aplica(){ var f=forma(), r=f==="abierto", c=r&&colDer()>=56, k=f+"|"+r+"|"+c; if(k===clave) return;
     clave=k; var antes=ant; ant=f;
     H.classList.remove("ipd","ipd-cerrado","ipd-abierto","ipd-pie","ipd-rail","ipd-col");
     if(f){ H.classList.add("ipd","ipd-"+f); if(r) H.classList.add("ipd-rail"); if(c) H.classList.add("ipd-col"); }
@@ -2799,12 +2799,28 @@ html.ipd-rail.ipd-abierto .bnav{top:52px;width:72px}
 html.ipd-rail.ipd-abierto .bnav button{font-size:10.5px}
 html.ipd-rail.ipd-abierto body{padding-right:calc(84px + env(safe-area-inset-right,0px))}
 html.ipd-rail.ipd-abierto header.top nav.tabs{display:none}
-html.ipd-rail.ipd-cerrado header.top{gap:6px}html.ipd-rail.ipd-cerrado header.top .ambtn{width:34px;height:34px;margin-right:2px}html.ipd-rail.ipd-cerrado header.top .ambtn svg{width:18px;height:18px}html.ipd-rail.ipd-cerrado header.top .logo{font-size:22px}html.ipd-rail.ipd-cerrado header.top .logo svg{width:24px;height:24px}
+html.ipd-cerrado header.top{gap:6px}html.ipd-cerrado header.top .ambtn{width:34px;height:34px;margin-right:2px}html.ipd-cerrado header.top .ambtn svg{width:18px;height:18px}html.ipd-cerrado header.top .logo{font-size:22px}html.ipd-cerrado header.top .logo svg{width:24px;height:24px}
 /* Riel dentro de la columna de la cámara y la hora (app del homescreen): aprovecha ese espacio en vez de quitarle a la página */
 html.ipd-col .bnav{width:min(66px,calc(env(safe-area-inset-right,0px) - 10px));right:calc((env(safe-area-inset-right,0px) - min(66px,calc(env(safe-area-inset-right,0px) - 10px))) / 2);top:172px}
 html.ipd-col.ipd-abierto .bnav{width:min(74px,calc(env(safe-area-inset-right,0px) - 8px));right:calc((env(safe-area-inset-right,0px) - min(74px,calc(env(safe-area-inset-right,0px) - 8px))) / 2);top:122px}
 html.ipd-col body,html.ipd-col.ipd-abierto body{padding-right:env(safe-area-inset-right,0px)}
 html.ipd-rail.ipd-col .depmenu.cel{right:calc(env(safe-area-inset-right,0px) + 8px)}
+/* 8 dic: Duo abierto acostado = libro. Hoy en dos páginas partidas en el doblez (x = 475 de 951): la izquierda llega a 455 y la derecha empieza en 495 */
+html.ipd-abierto #hoy:not(.hidden){display:grid;grid-template-columns:435px minmax(0,1fr);column-gap:40px}
+html.ipd-abierto #hoy:not(.hidden)>*{grid-column:1/-1}
+html.ipd-abierto #hoy>.hoyhead{grid-row:1}
+html.ipd-abierto #hoy>#hoyPortada{grid-column:1;grid-row:2}
+html.ipd-abierto #hoy>#hoyAt{grid-column:2;grid-row:2;align-self:start;margin-top:22px;grid-template-columns:repeat(2,minmax(0,1fr))}
+html.ipd-abierto #hoy>#hoyBoleta{grid-column:1/-1;grid-row:auto;margin-top:0}
+html.ipd-abierto #hoy .hport::before{right:auto;left:300px}
+html.ipd-abierto #hoy .hoygrid{display:grid;grid-template-columns:435px minmax(0,1fr);gap:0 40px}
+html.ipd-abierto #hoy .hoygrid>.hoymain{grid-column:1}html.ipd-abierto #hoy .hoygrid>.hoyside{grid-column:2}
+html.ipd-abierto #hoy .hoyside{display:block}
+html.ipd-abierto #hoy #htab-rk{display:none}
+html.ipd-abierto #hoy .hoymain .ulist{grid-template-columns:1fr}
+html.ipd-abierto .hpt{font-size:58px}
+/* Duo abierto de pie: los 4 atajos en una sola fila */
+html.ipd-pie #hoy>#hoyAt{grid-template-columns:repeat(4,minmax(0,1fr))}
 html.ipd-rail .depmenu.cel{left:auto;right:calc(78px + env(safe-area-inset-right,0px));width:300px;top:auto;bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 html.ipd-abre body>*:not(.bnav):not(dialog){animation:duoAbre .8s cubic-bezier(.45,.05,.2,1)}
 html.ipd-cierra body>*:not(.bnav):not(dialog){animation:duoCierra .55s cubic-bezier(.2,.8,.2,1)}
