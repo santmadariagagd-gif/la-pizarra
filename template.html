@@ -31,10 +31,12 @@
     if(w>=640&&w<=700&&h>=860&&h<=980) return "pie";
     return null; }
   var clave=null;
-  function aplica(){ var f=forma(), r=!!f&&(f==="abierto"||(app&&f==="cerrado"&&innerHeight>innerWidth)), k=f+"|"+r; if(k===clave) return;
+  // Columna de la cámara/hora: en la app del homescreen iOS la reporta como margen seguro a la derecha (~84). Si existe, el riel va ahí, debajo de la hora.
+  var sonda=null; function colDer(){ try{ if(!sonda){ sonda=document.createElement("div"); sonda.style.cssText="position:fixed;top:0;left:0;height:0;visibility:hidden;pointer-events:none;width:env(safe-area-inset-right,0px)"; H.appendChild(sonda); } return sonda.offsetWidth; }catch(e){ return 0; } }
+  function aplica(){ var f=forma(), r=!!f&&(f==="abierto"||(app&&f==="cerrado"&&innerHeight>innerWidth)), c=r&&colDer()>=56, k=f+"|"+r+"|"+c; if(k===clave) return;
     clave=k; var antes=ant; ant=f;
-    H.classList.remove("ipd","ipd-cerrado","ipd-abierto","ipd-pie","ipd-rail");
-    if(f){ H.classList.add("ipd","ipd-"+f); if(r) H.classList.add("ipd-rail"); }
+    H.classList.remove("ipd","ipd-cerrado","ipd-abierto","ipd-pie","ipd-rail","ipd-col");
+    if(f){ H.classList.add("ipd","ipd-"+f); if(r) H.classList.add("ipd-rail"); if(c) H.classList.add("ipd-col"); }
     if(antes&&f&&antes!==f){
       requestAnimationFrame(function(){ var m=document.documentElement.scrollHeight-innerHeight; if(m>0) scrollTo(0,Math.round(prop*m)); });
       if(!matchMedia("(prefers-reduced-motion: reduce)").matches){ var c=f==="abierto"||(f==="pie"&&antes==="cerrado")?"ipd-abre":"ipd-cierra";
@@ -2798,6 +2800,11 @@ html.ipd-rail.ipd-abierto .bnav button{font-size:10.5px}
 html.ipd-rail.ipd-abierto body{padding-right:calc(84px + env(safe-area-inset-right,0px))}
 html.ipd-rail.ipd-abierto header.top nav.tabs{display:none}
 html.ipd-rail.ipd-cerrado header.top{gap:6px}html.ipd-rail.ipd-cerrado header.top .ambtn{width:34px;height:34px;margin-right:2px}html.ipd-rail.ipd-cerrado header.top .ambtn svg{width:18px;height:18px}html.ipd-rail.ipd-cerrado header.top .logo{font-size:22px}html.ipd-rail.ipd-cerrado header.top .logo svg{width:24px;height:24px}
+/* Riel dentro de la columna de la cámara y la hora (app del homescreen): aprovecha ese espacio en vez de quitarle a la página */
+html.ipd-col .bnav{width:min(66px,calc(env(safe-area-inset-right,0px) - 10px));right:calc((env(safe-area-inset-right,0px) - min(66px,calc(env(safe-area-inset-right,0px) - 10px))) / 2);top:172px}
+html.ipd-col.ipd-abierto .bnav{width:min(74px,calc(env(safe-area-inset-right,0px) - 8px));right:calc((env(safe-area-inset-right,0px) - min(74px,calc(env(safe-area-inset-right,0px) - 8px))) / 2);top:122px}
+html.ipd-col body,html.ipd-col.ipd-abierto body{padding-right:env(safe-area-inset-right,0px)}
+html.ipd-rail.ipd-col .depmenu.cel{right:calc(env(safe-area-inset-right,0px) + 8px)}
 html.ipd-rail .depmenu.cel{left:auto;right:calc(78px + env(safe-area-inset-right,0px));width:300px;top:auto;bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 html.ipd-abre body>*:not(.bnav):not(dialog){animation:duoAbre .8s cubic-bezier(.45,.05,.2,1)}
 html.ipd-cierra body>*:not(.bnav):not(dialog){animation:duoCierra .55s cubic-bezier(.2,.8,.2,1)}
