@@ -15,7 +15,7 @@
 }catch(e){} })();
 // 7 dic 2026 · iPhone Duo. La página reconoce sus tres formas por el tamaño (pantalla táctil):
 //  cerrado 466 × 678 (más ancho y más chaparro que cualquier iPhone), abierto acostado 951 × 669 (así se abre), abierto de pie 669 × 951.
-// Clases en <html>: duo + duo-cerrado | duo-abierto | duo-pie. Riel de pestañas a la derecha (duo-rail): abierto acostado siempre;
+// Clases en <html>: ipd + ipd-cerrado | ipd-abierto | ipd-pie. Riel de pestañas a la derecha (ipd-rail): abierto acostado siempre;
 // cerrado solo en la app del homescreen (en Safari cerrado la columna de controles de Safari ya va a la derecha).
 // Al abrir o cerrar te quedas en el mismo lugar de la página y hay una animación de libro (sin ella si el iPhone pide menos movimiento).
 (function(){ try{
@@ -30,16 +30,28 @@
     if(w>=900&&w<=1000&&h>=560&&h<=700) return "abierto";
     if(w>=640&&w<=700&&h>=860&&h<=980) return "pie";
     return null; }
-  function aplica(){ var f=forma(); if(f===ant) return;
-    var antes=ant; ant=f;
-    H.classList.remove("duo","duo-cerrado","duo-abierto","duo-pie","duo-rail");
-    if(f){ H.classList.add("duo","duo-"+f); if(f==="abierto"||(app&&f==="cerrado"&&innerHeight>innerWidth)) H.classList.add("duo-rail"); }
+  var clave=null;
+  function aplica(){ var f=forma(), r=!!f&&(f==="abierto"||(app&&f==="cerrado"&&innerHeight>innerWidth)), k=f+"|"+r; if(k===clave) return;
+    clave=k; var antes=ant; ant=f;
+    H.classList.remove("ipd","ipd-cerrado","ipd-abierto","ipd-pie","ipd-rail");
+    if(f){ H.classList.add("ipd","ipd-"+f); if(r) H.classList.add("ipd-rail"); }
     if(antes&&f&&antes!==f){
       requestAnimationFrame(function(){ var m=document.documentElement.scrollHeight-innerHeight; if(m>0) scrollTo(0,Math.round(prop*m)); });
-      if(!matchMedia("(prefers-reduced-motion: reduce)").matches){ var c=f==="abierto"||(f==="pie"&&antes==="cerrado")?"duo-abre":"duo-cierra";
-        H.classList.remove("duo-abre","duo-cierra"); void H.offsetWidth; H.classList.add(c); setTimeout(function(){ H.classList.remove(c); },900); } } }
+      if(!matchMedia("(prefers-reduced-motion: reduce)").matches){ var c=f==="abierto"||(f==="pie"&&antes==="cerrado")?"ipd-abre":"ipd-cierra";
+        H.classList.remove("ipd-abre","ipd-cierra"); void H.offsetWidth; H.classList.add(c); setTimeout(function(){ H.classList.remove(c); },900); } } }
   addEventListener("scroll",function(){ var m=document.documentElement.scrollHeight-innerHeight; prop=m>0?scrollY/m:0; },{passive:true});
-  addEventListener("resize",aplica); addEventListener("orientationchange",aplica); aplica();
+  addEventListener("resize",aplica); addEventListener("orientationchange",aplica); addEventListener("pageshow",aplica);
+  if(window.visualViewport) visualViewport.addEventListener("resize",aplica);
+  setInterval(function(){ if(!document.hidden) aplica(); },1000);   // por si al abrir/cerrar iOS no avisa con resize
+  document.addEventListener("visibilitychange",aplica); aplica();
+  // Diagnóstico: deja el dedo 1.5 s sobre el logo y sale un aviso con las medidas que ve la página.
+  var lp=null; document.addEventListener("touchstart",function(e){ var t=e.target; if(!t.closest||!t.closest("header.top .logo")) return;
+    lp=setTimeout(function(){ var d=document.createElement("div");
+      d.textContent="Ventana "+innerWidth+"×"+innerHeight+" · pantalla "+screen.width+"×"+screen.height+" · "+(app?"app":"Safari")+" · "+(H.className.match(/ipd[\w-]*/g)||["sin Duo"]).join(" ");
+      d.style.cssText="position:fixed;left:12px;right:12px;top:12px;z-index:9999;padding:12px 14px;border-radius:14px;background:#F1D36B;color:#14251F;font:600 14px/1.35 system-ui;box-shadow:0 8px 30px rgba(0,0,0,.4)";
+      document.body.appendChild(d); setTimeout(function(){ d.remove(); },6000); },1500); },{passive:true});
+  document.addEventListener("touchend",function(){ clearTimeout(lp); },{passive:true});
+  document.addEventListener("touchmove",function(){ clearTimeout(lp); },{passive:true});
 }catch(e){} })();
 </script>
 <title>La Pizarra · Quiniela, fútbol, NFL y NBA</title>
@@ -2774,23 +2786,24 @@ html.pzapp,html.pzapp body{touch-action:manipulation;-webkit-text-size-adjust:10
 .pj .sale~.pzptar{top:20px}
 @media (max-width:899px){.duo{height:max(700px,175vw)}.pj small{font-size:10.5px;margin-top:1px}}
 /* iPhone Duo (7 dic 2026): riel de pestañas a la derecha en la app (cerrado y abierto acostado) y animación al abrir y cerrar */
-html.duo-rail .bnav{display:flex !important;flex-direction:column;align-items:stretch;gap:4px;position:fixed;left:auto;right:calc(6px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));top:84px;width:58px;padding:6px 4px;z-index:50;border-radius:24px;
+html.ipd-rail .bnav{display:flex !important;flex-direction:column;align-items:stretch;gap:4px;position:fixed;left:auto;right:calc(6px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));top:84px;width:58px;padding:6px 4px;z-index:50;border-radius:24px;
   background:rgba(28,44,39,.72);-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.14);box-shadow:0 12px 30px rgba(0,0,0,.4);touch-action:auto}
-html.duo-rail .bnav .pzlente{display:none}
-html.duo-rail .bnav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;flex:0 0 auto;background:none;border:0;border-radius:16px;color:#C9D6CF;font:600 0/1 var(--body);cursor:pointer;padding:0}
-html.duo-rail .bnav button[aria-selected="true"]{color:var(--mark);background:rgba(255,255,255,.12)}
-html.duo-rail .bnav button svg{width:22px;height:22px}
-html.duo-rail body{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));padding-right:calc(70px + env(safe-area-inset-right,0px))}
-html.duo-rail.duo-abierto .bnav{top:52px;width:72px}
-html.duo-rail.duo-abierto .bnav button{font-size:10.5px}
-html.duo-rail.duo-abierto body{padding-right:calc(84px + env(safe-area-inset-right,0px))}
-html.duo-rail.duo-abierto header.top nav.tabs{display:none}
-html.duo-rail .depmenu.cel{left:auto;right:calc(78px + env(safe-area-inset-right,0px));width:300px;top:auto;bottom:calc(16px + env(safe-area-inset-bottom,0px))}
-html.duo-abre body>*:not(.bnav):not(dialog){animation:duoAbre .8s cubic-bezier(.45,.05,.2,1)}
-html.duo-cierra body>*:not(.bnav):not(dialog){animation:duoCierra .55s cubic-bezier(.2,.8,.2,1)}
+html.ipd-rail .bnav .pzlente{display:none}
+html.ipd-rail .bnav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;flex:0 0 auto;background:none;border:0;border-radius:16px;color:#C9D6CF;font:600 0/1 var(--body);cursor:pointer;padding:0}
+html.ipd-rail .bnav button[aria-selected="true"]{color:var(--mark);background:rgba(255,255,255,.12)}
+html.ipd-rail .bnav button svg{width:22px;height:22px}
+html.ipd-rail body{padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));padding-right:calc(70px + env(safe-area-inset-right,0px))}
+html.ipd-rail.ipd-abierto .bnav{top:52px;width:72px}
+html.ipd-rail.ipd-abierto .bnav button{font-size:10.5px}
+html.ipd-rail.ipd-abierto body{padding-right:calc(84px + env(safe-area-inset-right,0px))}
+html.ipd-rail.ipd-abierto header.top nav.tabs{display:none}
+html.ipd-rail.ipd-cerrado header.top{gap:6px}html.ipd-rail.ipd-cerrado header.top .ambtn{width:34px;height:34px;margin-right:2px}html.ipd-rail.ipd-cerrado header.top .ambtn svg{width:18px;height:18px}html.ipd-rail.ipd-cerrado header.top .logo{font-size:22px}html.ipd-rail.ipd-cerrado header.top .logo svg{width:24px;height:24px}
+html.ipd-rail .depmenu.cel{left:auto;right:calc(78px + env(safe-area-inset-right,0px));width:300px;top:auto;bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+html.ipd-abre body>*:not(.bnav):not(dialog){animation:duoAbre .8s cubic-bezier(.45,.05,.2,1)}
+html.ipd-cierra body>*:not(.bnav):not(dialog){animation:duoCierra .55s cubic-bezier(.2,.8,.2,1)}
 @keyframes duoAbre{from{clip-path:inset(0 0 0 50%);opacity:.5;transform:perspective(1400px) rotateY(-8deg)}to{clip-path:inset(0);opacity:1;transform:none}}
 @keyframes duoCierra{from{opacity:.3;transform:perspective(1400px) rotateY(10deg) translateX(-30px)}to{opacity:1;transform:none}}
-html.duo-abre .bnav,html.duo-cierra .bnav{animation:duoRiel .6s cubic-bezier(.2,.8,.2,1)}
+html.ipd-abre .bnav,html.ipd-cierra .bnav{animation:duoRiel .6s cubic-bezier(.2,.8,.2,1)}
 @keyframes duoRiel{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
 </style>
 <script>
@@ -9463,7 +9476,7 @@ function pzMov(scope,sig,keys){
 (()=>{ const n=$(".bnav"); if(!n) return; let x0=null, l0=0, arr=false, idx=0, pid=null;
   const B=()=>[...n.querySelectorAll("button")], ancho=()=>(n.clientWidth-12)/Math.max(1,B().length);
   const marca=i=>B().forEach((b,k)=>b.classList.toggle("pzsobre",k===i));
-  n.addEventListener("pointerdown",ev=>{ if(ev.pointerType==="mouse"&&ev.button!==0) return; if(document.documentElement.classList.contains("duo-rail")) return; const l=n.querySelector(".pzlente"); if(!l) return;
+  n.addEventListener("pointerdown",ev=>{ if(ev.pointerType==="mouse"&&ev.button!==0) return; if(document.documentElement.classList.contains("ipd-rail")) return; const l=n.querySelector(".pzlente"); if(!l) return;
     x0=ev.clientX; pid=ev.pointerId; arr=false; const i=Math.max(0,B().findIndex(b=>b.getAttribute("aria-selected")==="true")); l0=i*ancho(); idx=i; });
   n.addEventListener("pointermove",ev=>{ if(x0==null||ev.pointerId!==pid) return; const dx=ev.clientX-x0, l=n.querySelector(".pzlente");
     if(!arr&&Math.abs(dx)<8) return;

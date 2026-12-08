@@ -23,7 +23,7 @@ var safe={};
 (function(){ var d=document.createElement("div"); d.style.cssText="position:fixed;top:0;left:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden";
   document.body.appendChild(d); var c=getComputedStyle(d); safe=function(){return [c.paddingTop,c.paddingRight,c.paddingBottom,c.paddingLeft].map(function(x){return parseInt(x)}).join(" / ")}; })();
 var versionNueva="revisando…";
-fetch("/?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){ versionNueva=/duo-rail/.test(t)?"sí":"no"; pinta(); }).catch(function(){ versionNueva="sin internet"; pinta(); });
+fetch("/?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){ versionNueva=/ipd-rail/.test(t)?"sí":"no"; pinta(); }).catch(function(){ versionNueva="sin internet"; pinta(); });
 function forma(w,h){ if(!matchMedia("(pointer: coarse)").matches) return "ninguna (no es pantalla táctil)";
   var sw=Math.min(screen.width,screen.height), sh=Math.max(screen.width,screen.height);
   if(sw>=460&&sw<=472&&sh>=670&&sh<=686){ if(w>=860) return "abierto"; if(w>=600&&h>w) return "de pie"; return w>h?"cerrado (de lado)":"cerrado"; }
