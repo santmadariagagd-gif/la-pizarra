@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>La Pizarra · Prueba del Duo</title>
+<style>
+body{margin:0;background:#1F332D;color:#ECEFE7;font:16px/1.45 system-ui,sans-serif;padding:calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 24px calc(16px + env(safe-area-inset-left))}
+h1{font:800 24px system-ui;margin:0 0 4px}p{margin:0 0 14px;color:#C9D6CF}
+table{width:100%;border-collapse:collapse;font-size:17px}td{padding:8px 4px;border-bottom:1px solid #3A554C}td:last-child{text-align:right;font-weight:700;color:#F2D466}
+.big{margin:16px 0;padding:14px;border-radius:14px;background:#263D36;font-size:20px;font-weight:800;text-align:center}
+</style>
+</head>
+<body>
+<h1>Prueba del iPhone Duo</h1>
+<p>Toma captura de pantalla de esto cerrado, abierto y abierto de pie, y mándamela. Los números cambian solos al abrir o cerrar.</p>
+<div class="big" id="res">…</div>
+<table id="t"></table>
+<script>
+// Página de diagnóstico (8 dic 2026): enseña lo que ve el navegador del Duo para ajustar la detección de La Pizarra.
+var safe={};
+(function(){ var d=document.createElement("div"); d.style.cssText="position:fixed;top:0;left:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);visibility:hidden";
+  document.body.appendChild(d); var c=getComputedStyle(d); safe=function(){return [c.paddingTop,c.paddingRight,c.paddingBottom,c.paddingLeft].map(function(x){return parseInt(x)}).join(" / ")}; })();
+var versionNueva="revisando…";
+fetch("/?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){ versionNueva=/duo-rail/.test(t)?"sí":"no"; pinta(); }).catch(function(){ versionNueva="sin internet"; pinta(); });
+function forma(w,h){ if(!matchMedia("(pointer: coarse)").matches) return "ninguna (no es pantalla táctil)";
+  if(w>=450&&w<=500&&h>=560&&h<=700) return "cerrado"; if(w>=900&&w<=1000&&h>=560&&h<=700) return "abierto"; if(w>=640&&w<=700&&h>=880&&h<=980) return "de pie"; return "ninguna"; }
+function pinta(){ var w=innerWidth,h=innerHeight, app=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  document.getElementById("res").textContent="La Pizarra lo ve como: "+forma(w,h);
+  var F=[["Ventana (ancho × alto)",w+" × "+h],["Pantalla (screen)",screen.width+" × "+screen.height],["Disponible (avail)",screen.availWidth+" × "+screen.availHeight],
+    ["Página visible (visualViewport)",window.visualViewport?Math.round(visualViewport.width)+" × "+Math.round(visualViewport.height):"—"],["Escala (DPR)",devicePixelRatio],
+    ["Orientación",(screen.orientation&&screen.orientation.type)||String(window.orientation)],["Zonas seguras (arriba / der / abajo / izq)",safe()],
+    ["Táctil (pointer coarse)",matchMedia("(pointer: coarse)").matches?"sí":"no"],["Abierta como app (pantalla de inicio)",app?"sí":"no (Safari)"],
+    ["La página ya tiene lo del Duo",versionNueva],["Navegador",navigator.userAgent.replace(/\) .*/,")")]];
+  document.getElementById("t").innerHTML=F.map(function(r){return "<tr><td>"+r[0]+"</td><td>"+r[1]+"</td></tr>"}).join(""); }
+addEventListener("resize",pinta); addEventListener("orientationchange",function(){setTimeout(pinta,300)}); pinta();
+</script>
+</body>
+</html>
