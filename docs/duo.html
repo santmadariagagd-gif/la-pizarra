@@ -25,7 +25,9 @@ var safe={};
 var versionNueva="revisando…";
 fetch("/?nc="+Date.now(),{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){ versionNueva=/duo-rail/.test(t)?"sí":"no"; pinta(); }).catch(function(){ versionNueva="sin internet"; pinta(); });
 function forma(w,h){ if(!matchMedia("(pointer: coarse)").matches) return "ninguna (no es pantalla táctil)";
-  if(w>=450&&w<=500&&h>=560&&h<=700) return "cerrado"; if(w>=900&&w<=1000&&h>=560&&h<=700) return "abierto"; if(w>=640&&w<=700&&h>=880&&h<=980) return "de pie"; return "ninguna"; }
+  var sw=Math.min(screen.width,screen.height), sh=Math.max(screen.width,screen.height);
+  if(sw>=460&&sw<=472&&sh>=670&&sh<=686){ if(w>=860) return "abierto"; if(w>=600&&h>w) return "de pie"; return w>h?"cerrado (de lado)":"cerrado"; }
+  return "ninguna"; }
 function pinta(){ var w=innerWidth,h=innerHeight, app=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
   document.getElementById("res").textContent="La Pizarra lo ve como: "+forma(w,h);
   var F=[["Ventana (ancho × alto)",w+" × "+h],["Pantalla (screen)",screen.width+" × "+screen.height],["Disponible (avail)",screen.availWidth+" × "+screen.availHeight],

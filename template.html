@@ -15,20 +15,25 @@
 }catch(e){} })();
 // 7 dic 2026 · iPhone Duo. La página reconoce sus tres formas por el tamaño (pantalla táctil):
 //  cerrado 466 × 678 (más ancho y más chaparro que cualquier iPhone), abierto acostado 951 × 669 (así se abre), abierto de pie 669 × 951.
-// Clases en <html>: duo + duo-cerrado | duo-abierto | duo-pie. En la app del homescreen (no en Safari, que pone sus propios controles
-// al costado) cerrado y abierto acostado llevan las pestañas en un riel a la derecha, como pide Apple: duo-rail.
+// Clases en <html>: duo + duo-cerrado | duo-abierto | duo-pie. Riel de pestañas a la derecha (duo-rail): abierto acostado siempre;
+// cerrado solo en la app del homescreen (en Safari cerrado la columna de controles de Safari ya va a la derecha).
 // Al abrir o cerrar te quedas en el mismo lugar de la página y hay una animación de libro (sin ella si el iPhone pide menos movimiento).
 (function(){ try{
   var H=document.documentElement, app=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true, ant=null, prop=0;
-  function forma(){ var w=innerWidth, h=innerHeight; if(!matchMedia("(pointer: coarse)").matches) return null;
+  // 8 dic: medidas de un Duo real (Safari): screen siempre 466 × 678 (la de afuera), abierto o cerrado. Ventana: cerrado 382 × 577
+  // (Safari pone su columna de controles a la derecha), cerrado de lado 594 × 366, abierto 951 × 584, abierto de pie 669 × 867.
+  function forma(){ var w=innerWidth, h=innerHeight, sw=Math.min(screen.width,screen.height), sh=Math.max(screen.width,screen.height);
+    if(!matchMedia("(pointer: coarse)").matches) return null;
+    var duo=sw>=460&&sw<=472&&sh>=670&&sh<=686;
+    if(duo){ if(w>=860) return "abierto"; if(w>=600&&h>w) return "pie"; return "cerrado"; }
     if(w>=450&&w<=500&&h>=560&&h<=700) return "cerrado";
     if(w>=900&&w<=1000&&h>=560&&h<=700) return "abierto";
-    if(w>=640&&w<=700&&h>=880&&h<=980) return "pie";
+    if(w>=640&&w<=700&&h>=860&&h<=980) return "pie";
     return null; }
   function aplica(){ var f=forma(); if(f===ant) return;
     var antes=ant; ant=f;
     H.classList.remove("duo","duo-cerrado","duo-abierto","duo-pie","duo-rail");
-    if(f){ H.classList.add("duo","duo-"+f); if(app&&f!=="pie") H.classList.add("duo-rail"); }
+    if(f){ H.classList.add("duo","duo-"+f); if(f==="abierto"||(app&&f==="cerrado"&&innerHeight>innerWidth)) H.classList.add("duo-rail"); }
     if(antes&&f&&antes!==f){
       requestAnimationFrame(function(){ var m=document.documentElement.scrollHeight-innerHeight; if(m>0) scrollTo(0,Math.round(prop*m)); });
       if(!matchMedia("(prefers-reduced-motion: reduce)").matches){ var c=f==="abierto"||(f==="pie"&&antes==="cerrado")?"duo-abre":"duo-cierra";
