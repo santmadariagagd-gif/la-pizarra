@@ -2833,6 +2833,32 @@ html.ipd-abierto #favs>#favsBody{grid-column:1;grid-row:3;min-width:0}
 html.ipd-abierto #favs>#tuBottom{grid-column:2;grid-row:2/span 2;min-width:0}
 html.ipd-abierto #favs>#tuBottom>.tuinv{margin-top:0}
 html.ipd-abierto #favs .tuyo,html.ipd-abierto #favs .tuh3,html.ipd-abierto #favs .tuinv,html.ipd-abierto #favs .tufs{max-width:none}
+/* Retas por dentro como libro: la tarjeta de estado en la página izquierda y los partidos uno por página */
+html.ipd-abierto .rjest{max-width:435px}
+html.ipd-abierto #qmxBody .qmxlist{max-width:none;display:grid;grid-template-columns:435px minmax(0,1fr);gap:8px 40px;align-items:start}
+html.ipd-abierto #qmxBody .qmxlist .qmxr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;align-items:center}
+html.ipd-abierto #qmxBody .qmxlist .qmxb{grid-column:1/-1;grid-row:2;justify-self:stretch;max-width:240px;width:100%;margin:0 auto}
+html.ipd-abierto #qmxBody .qmxlist .qmxe{justify-content:flex-start}html.ipd-abierto #qmxBody .qmxlist .qmxe.d{justify-content:flex-end;text-align:right}
+html.ipd-abierto #qGames.games{grid-template-columns:435px minmax(0,1fr);gap:16px 40px}
+html.ipd-abierto #survBody .smx{max-width:none;display:grid;grid-template-columns:435px minmax(0,1fr);gap:10px 40px;grid-auto-flow:dense;align-items:start}
+html.ipd-abierto #survBody .smx>*{grid-column:1;min-width:0}
+html.ipd-abierto #survBody .smx>h3.smxh:nth-of-type(2),html.ipd-abierto #survBody .smx>.hseg,html.ipd-abierto #survBody .smx>#smxTabla{grid-column:2}
+/* Fantasy NFL cara a cara: la posición queda justo en el doblez, tu jugador en una página y el del rival en la otra */
+html.ipd-abierto .fmrow{grid-template-columns:373px 48px 44px 48px minmax(0,1fr);gap:6px}
+html.ipd-abierto .fmhs{grid-template-columns:395px auto minmax(0,1fr)}
+/* Detalle del partido como libro: el diálogo a todo lo ancho; resumen a la izquierda, estadísticas y alineación (cancha vertical) a la derecha */
+html.ipd-abierto dialog#gdlg{width:calc(100vw - 24px);max-width:none;margin-left:12px;margin-right:12px}
+html.ipd-abierto #gdlg .dtabs{display:none}
+html.ipd-abierto #gdlg .dpan{display:flex!important}
+html.ipd-abierto #gdlg .dimp{display:none}
+html.ipd-abierto #gdlg .dgrid{display:grid;grid-template-columns:420px minmax(0,1fr);gap:16px 40px;align-items:start;grid-template-areas:"res sta" "res ali" "pre pre"}
+html.ipd-abierto #gdlg .det.pre .dgrid{grid-template-areas:"pre ali"}
+html.ipd-abierto #gdlg .dp-res{grid-area:res}html.ipd-abierto #gdlg .dp-sta{grid-area:sta}html.ipd-abierto #gdlg .dp-ali{grid-area:ali}
+html.ipd-abierto #gdlg .dp-previa{grid-area:pre;display:grid!important;grid-template-columns:1fr;align-items:start}
+html.ipd-abierto #gdlg .aliw{display:block}
+html.ipd-abierto #gdlg .duo{height:720px}
+html.ipd-abierto #gdlg .duo svg.v{display:block}html.ipd-abierto #gdlg .duo svg.hz{display:none}
+html.ipd-abierto #gdlg .pj{left:var(--x);top:var(--y)}
 /* Duo abierto de pie: los 4 atajos en una sola fila */
 html.ipd-pie #hoy>#hoyAt{grid-template-columns:repeat(4,minmax(0,1fr))}
 html.ipd-rail .depmenu.cel{left:auto;right:calc(78px + env(safe-area-inset-right,0px));width:300px;top:auto;bottom:calc(16px + env(safe-area-inset-bottom,0px))}
