@@ -2819,6 +2819,20 @@ html.ipd-abierto #hoy .hoyside{display:block}
 html.ipd-abierto #hoy #htab-rk{display:none}
 html.ipd-abierto #hoy .hoymain .ulist{grid-template-columns:1fr}
 html.ipd-abierto .hpt{font-size:58px}
+/* Retas como libro: una sección por página (boleta | quinielas, survivor | fantasy…) */
+html.ipd-abierto #rtBody .rt{max-width:none;display:grid;grid-template-columns:435px minmax(0,1fr);column-gap:40px;align-items:start}
+html.ipd-abierto #rtBody .rt>*{grid-column:auto;min-width:0}
+html.ipd-abierto #rtBody .rt>.rthead{grid-column:1/-1}
+html.ipd-abierto #rtBody .hbol{max-width:none;margin-top:0}
+html.ipd-abierto #rtBody .rtgrid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+/* Tú como libro: cuenta y tus equipos a la izquierda; invitar y ajustes a la derecha */
+html.ipd-abierto #favs:not(.hidden){display:grid;grid-template-columns:435px minmax(0,1fr);column-gap:40px;align-items:start}
+html.ipd-abierto #favs>.headrow{grid-column:1/-1}
+html.ipd-abierto #favs>#tuTop{grid-column:1;grid-row:2}
+html.ipd-abierto #favs>#favsBody{grid-column:1;grid-row:3;min-width:0}
+html.ipd-abierto #favs>#tuBottom{grid-column:2;grid-row:2/span 2;min-width:0}
+html.ipd-abierto #favs>#tuBottom>.tuinv{margin-top:0}
+html.ipd-abierto #favs .tuyo,html.ipd-abierto #favs .tuh3,html.ipd-abierto #favs .tuinv,html.ipd-abierto #favs .tufs{max-width:none}
 /* Duo abierto de pie: los 4 atajos en una sola fila */
 html.ipd-pie #hoy>#hoyAt{grid-template-columns:repeat(4,minmax(0,1fr))}
 html.ipd-rail .depmenu.cel{left:auto;right:calc(78px + env(safe-area-inset-right,0px));width:300px;top:auto;bottom:calc(16px + env(safe-area-inset-bottom,0px))}
