@@ -489,6 +489,33 @@ class Avisos:
             print(f"Liguilla: terminó la ida de {ronda}; avisos {n}")
             self.E.setdefault("qmxida", []).append(clave)
 
+    def qmx_arranca(self):
+        """10 dic 2026: 20 a 5 minutos antes de cada partido de la Gran Final de la Liga MX, a todos los que tienen avisos (Recordatorios):
+        arranca la final, vota ¿quién gana? y atínale al marcador. Una vez por partido."""
+        try:
+            import re as _re
+            h = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs", "index.html"), encoding="utf-8").read()
+            Q = json.loads(_re.search(r"^const D = (.*);$", h, _re.M).group(1)).get("qmx") or {}
+        except Exception: return
+        P = ((Q.get("J") or {}).get("20") or {}).get("p") or []
+        hechos = self.E.setdefault("qmxarr", [])
+        corto = {"Guadalajara Chivas": "Chivas", "Guadalajara": "Chivas", "Club America": "América", "U.N.A.M. - Pumas": "Pumas", "Atletico San Luis": "San Luis", "Club Queretaro": "Querétaro", "Tigres UANL": "Tigres"}
+        for i, r in enumerate(sorted(P, key=lambda x: x[1])):
+            fid, ko = r[0], r[1]
+            if fid in hechos or not (300 <= ko - self.now <= 1200): continue
+            noms = []
+            for tid in (r[2], r[3]):
+                try: T = (af("teams", id=tid) or [{}])[0].get("team") or {}
+                except Exception: T = {}
+                noms.append(corto.get(T.get("name", ""), T.get("name", "")) or "")
+            vs = f"{noms[0]} vs {noms[1]}" if all(noms) else "La final"
+            ida = "la ida de " if len(P) > 1 and i == 0 else "la vuelta de " if len(P) > 1 else ""
+            n = 0
+            for uid in list(self.subs):
+                self.manda(uid, "cie", f"🏆 Arranca {ida}la Gran Final", f"{vs} en unos minutos. Vota quién gana y atínale al marcador en La Pizarra.", "/#hoy", f"qarr-{fid}-{uid[:8]}"); n += 1
+            print(f"Gran Final: aviso de arranque a {n}")
+            hechos.append(fid)
+
     def qmx_campeon(self):
         """2 dic 2026: cuando hay campeón de la Liga MX, a quien llenó la Llave: cuántos puntos sumó y si le atinó al campeón. Una vez por torneo."""
         try:
@@ -875,6 +902,8 @@ class Avisos:
         except Exception as e: print("Quiniela, resultado:", repr(e)[:150])
         try: self.qmx_ida()
         except Exception as e: print("Liguilla, ida:", repr(e)[:150])
+        try: self.qmx_arranca()
+        except Exception as e: print("qmx_arranca:", e)
         try: self.qmx_campeon()
         except Exception as e: print("Liguilla, campeón:", repr(e)[:150])
         try: self.nfl_quiniela()
