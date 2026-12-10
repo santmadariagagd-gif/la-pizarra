@@ -37,6 +37,7 @@
     clave=k; var antes=ant; ant=f;
     H.classList.remove("ipd","ipd-cerrado","ipd-abierto","ipd-pie","ipd-rail","ipd-col");
     if(f){ H.classList.add("ipd","ipd-"+f); if(r) H.classList.add("ipd-rail"); if(c) H.classList.add("ipd-col"); }
+    try{ dispatchEvent(new Event("pzduo")); }catch(e){}
     if(antes&&f&&antes!==f){
       requestAnimationFrame(function(){ var m=document.documentElement.scrollHeight-innerHeight; if(m>0) scrollTo(0,Math.round(prop*m)); });
       if(!matchMedia("(prefers-reduced-motion: reduce)").matches){ var c=f==="abierto"||(f==="pie"&&antes==="cerrado")?"ipd-abre":"ipd-cierra";
@@ -2839,6 +2840,11 @@ html.ipd-abierto #qmxBody .qmxlist{max-width:none;display:grid;grid-template-col
 html.ipd-abierto #qmxBody .qmxlist .qmxr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;align-items:center}
 html.ipd-abierto #qmxBody .qmxlist .qmxb{grid-column:1/-1;grid-row:2;justify-self:stretch;max-width:240px;width:100%;margin:0 auto}
 html.ipd-abierto #qmxBody .qmxlist .qmxe{justify-content:flex-start}html.ipd-abierto #qmxBody .qmxlist .qmxe.d{justify-content:flex-end;text-align:right}
+html.ipd-abierto #qmxBody.conlado{display:grid;grid-template-columns:435px minmax(0,1fr);column-gap:40px;align-items:start}
+html.ipd-abierto #qmxBody.conlado>*{grid-column:1;min-width:0}
+html.ipd-abierto #qmxBody.conlado>.qmxlado{grid-column:2;grid-row:1/span 40}
+html.ipd-abierto #qmxBody.conlado .qmxlist{grid-template-columns:minmax(0,1fr)}
+html.ipd-abierto .qmxlado .smxh{margin-top:0}html.ipd-abierto .qmxlado #qmxLadoChips:empty{display:none}html.ipd-abierto .qmxlado .tbl{max-width:none!important}
 html.ipd-abierto #qGames.games{grid-template-columns:435px minmax(0,1fr);gap:16px 40px}
 html.ipd-abierto #survBody .smx{max-width:none;display:grid;grid-template-columns:435px minmax(0,1fr);gap:10px 40px;grid-auto-flow:dense;align-items:start}
 html.ipd-abierto #survBody .smx>*{grid-column:1;min-width:0}
@@ -7979,7 +7985,26 @@ function qmxRender(sinRed){
     ${cuenta}
     <p class="note">El % es la probabilidad según las casas de apuestas. 1 punto por acierto. Todos los picks se cierran con el primer partido de la jornada, como en el Progol.${+j>=18?" En la Liguilla escoges el resultado de cada partido (ida y vuelta) a los 90 minutos: no cuentan tiempos extra ni penales.":""}</p>`;
   box.querySelectorAll("[data-pzcta]").forEach(pzCtaPinta); rjEstPinta().catch(()=>{});
+  qmxLado().catch(()=>{});
 }
+// iPhone Duo abierto (libro): tus picks en la página izquierda y la tabla (general o de tu grupo) en la derecha.
+async function qmxLado(){
+  const box=$("#qmxBody"); if(!box) return;
+  if(!document.documentElement.classList.contains("ipd-abierto")||QMX.vista!=="picks"){ box.classList.remove("conlado"); return; }
+  box.classList.add("conlado");
+  const a=document.createElement("aside"); a.className="qmxlado"; a.innerHTML=`<h3 class="smxh">¿Cómo va la tabla?</h3><div class="hseg rjchips" id="qmxLadoChips"></div><div id="qmxTabla">${pzSkel(3)}</div>`; box.appendChild(a);
+  const cuenta=typeof acctOk==="function"&&acctOk(), G=[];
+  if(cuenta) for(const id of qmxIds()){ const I=await grInfo(id).catch(()=>null); if(I) G.push(I); }
+  if(!a.isConnected) return;
+  if(QMX.lado!=="gen"&&!G.some(g=>g.id===QMX.lado)) QMX.lado=G[0]?.id||"gen";
+  const chips=[["gen","General"],...G.map(x=>[x.id,x.nombre])];
+  a.querySelector("#qmxLadoChips").innerHTML=chips.length>1?chips.map(([id,n])=>`<button data-qmxlado="${id}" aria-pressed="${id===QMX.lado}">${acctEsc(n)}</button>`).join(""):"";
+  const g=G.find(x=>x.id===QMX.lado);
+  if(g) return qmxTabla(g);
+  return qmxGeneral(a.querySelector("#qmxTabla"),true);
+}
+document.addEventListener("click",ev=>{ const b=ev.target.closest?.("[data-qmxlado]"); if(!b) return; QMX.lado=b.dataset.qmxlado; $("#qmxBody .qmxlado")?.remove(); qmxLado().catch(()=>{}); });
+addEventListener("pzduo",()=>{ try{ if($("#qmxBody")?.offsetParent&&QMX.vista==="picks") qmxRender(true); }catch(e){} });
 document.addEventListener("click",ev=>{
   const t=ev.target; if(!t.closest) return;
   const v=t.closest("#qmxView button,[data-qvgo]"); if(v){ QMX.vista=v.dataset.qv||v.dataset.qvgo; qmxRender(); window.scrollTo(0,Math.min(window.scrollY,200)); return; }
@@ -8155,9 +8180,9 @@ function qmxPremiosHTML(j,L,goles,titulo){
     ${t("🔮","El Profeta",pro,`${pro.a} aciertos${pro.g!=null?` · dijo ${pro.g} goles y fueron ${goles}`:""}`,"#C9A7F0")}
     ${va&&va.v[0]<=34&&r?t("🦁","El Valiente",va,`Le atinó a ${hoyEsc(que)}: solo el ${va.v[0]}% lo escogió`,"#F2D466"):""}
     ${sal!==pro&&sal.a<pro.a?t("🧂","El Salado",sal,`${sal.a} ${sal.a===1?"acierto":"aciertos"}. La próxima será`,"#9FB4C9"):""}</div></section>`; }
-async function qmxGeneral(el){
+async function qmxGeneral(el,lado){
   const box=el||$("#qmxBody"); box.innerHTML=pzSkel(4);
-  const G=await qmxTablaGen(); if(QMX.vista!=="tabla"||QMX.tab!=="gen") return;
+  const G=await qmxTablaGen(); if(lado?!box.isConnected:(QMX.vista!=="tabla"||QMX.tab!=="gen")) return;
   if(!G||G.s!==qmxD().s||!Object.keys(G.t||{}).length){ box.innerHTML=`<p class="note">La tabla general aparece la mañana después de que cierre la primera jornada con picks guardados en una cuenta.</p>`; return; }
   const js=Object.keys(G.j).map(Number).sort((a,b)=>a-b), ult=js[js.length-1], yo=typeof acctOk==="function"&&acctOk()?await q5Hash(ACCT.user.uid):null;
   const gan={}; for(const j of js){ if(!G.j[j].fin) continue; const E=Object.entries(G.t).filter(([,x])=>x.j[j]); if(!E.length) continue;
