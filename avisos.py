@@ -489,6 +489,53 @@ class Avisos:
             print(f"Liguilla: terminó la ida de {ronda}; avisos {n}")
             self.E.setdefault("qmxida", []).append(clave)
 
+    def cfb_llave(self):
+        """11 dic 2026: Llave del Playoff colegial. (1) Recordatorio a quien no la ha llenado: ~24 h y ~3 h antes del cierre.
+        (2) Al terminar cada ronda, a quien la llenó: cuántos le atinó y sus puntos (1/2/4/8 por ronda)."""
+        try: T = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "docs", "datos", "cfb_tabla.json"), encoding="utf-8"))
+        except Exception: return
+        L, s = T.get("L") or {}, T.get("s"); pr = L.get("pr"); seeds = L.get("seeds") or []
+        if not pr or len(seeds) != 12: return
+        jid = f"{s}-cfp"; E = self.E.setdefault("cfbll", {})
+        falta = pr - self.now
+        ventana = "24h" if 22 * 3600 <= falta <= 25 * 3600 else "3h" if 2 * 3600 <= falta <= 3.5 * 3600 else None
+        docs = None
+        if ventana and E.get("rec") != ventana:
+            docs = docs or list(self.db.donde("cfb_picks", "jid", "==", jid))
+            ya = {d.get("uid") for d in docs if (d.get("p") or {}).get("c")}
+            cuando = "mañana a las 7 pm" if ventana == "24h" else "en unas horas"
+            n = 0
+            for uid in list(self.subs):
+                if uid in ya: continue
+                self.manda(uid, "cie", "🏈 Te falta tu Llave del Playoff", f"La Llave del Playoff colegial cierra {cuando}. Escoge quién gana cada partido, de la primera ronda al campeón.", "/?cfbll=1", f"cfbll-{ventana}-{uid[:8]}"); n += 1
+            print(f"Llave del Playoff colegial, recordatorio {ventana}: {n}")
+            E["rec"] = ventana
+        R = L.get("r") or {}; PTS = {"r1": 1, "qf": 2, "sf": 4, "c": 8}; NOM = {"r1": "la primera ronda", "qf": "los cuartos", "sf": "las semifinales", "c": "la final"}
+        hechas = E.setdefault("rondas", [])
+        for ronda in ("r1", "qf", "sf", "c"):
+            res = R.get(ronda); lista = res if isinstance(res, list) else [res]
+            if ronda in hechas or not lista or any(x is None for x in lista): continue
+            docs = docs or list(self.db.donde("cfb_picks", "jid", "==", jid))
+            n = 0
+            for d in docs:
+                uid, p = d.get("uid"), d.get("p") or {}
+                if uid not in self.subs or not p.get("c"): continue
+                tot = 0; ac = 0
+                for rr in ("r1", "qf", "sf", "c"):
+                    rs = R.get(rr); rs = rs if isinstance(rs, list) else [rs]; mp = p.get(rr); mp = mp if isinstance(mp, list) else [mp]
+                    for i, x in enumerate(rs):
+                        if x is not None and i < len(mp) and mp[i] == x:
+                            tot += PTS[rr]
+                            if rr == ronda: ac += 1
+                total_r = len(lista)
+                if ronda == "c":
+                    t = "🏆 ¡Le atinaste al campeón!" if ac else "🏆 Ya hay campeón nacional"
+                else:
+                    t = f"🏈 Tu Llave: {ac} de {total_r} en {NOM[ronda]}"
+                self.manda(uid, "cie", t, f"Llevas {tot} puntos en tu Llave del Playoff colegial. Mira cómo vas en la tabla.", "/?cfbll=1", f"cfbllr-{ronda}-{uid[:8]}"); n += 1
+            print(f"Llave del Playoff colegial, terminó {ronda}: avisos {n}")
+            hechas.append(ronda)
+
     def qmx_arranca(self):
         """10 dic 2026: 20 a 5 minutos antes de cada partido de la Gran Final de la Liga MX, a todos los que tienen avisos (Recordatorios):
         arranca la final, vota ¿quién gana? y atínale al marcador. Una vez por partido."""
@@ -902,6 +949,8 @@ class Avisos:
         except Exception as e: print("Quiniela, resultado:", repr(e)[:150])
         try: self.qmx_ida()
         except Exception as e: print("Liguilla, ida:", repr(e)[:150])
+        try: self.cfb_llave()
+        except Exception as e: print("cfb_llave:", e)
         try: self.qmx_arranca()
         except Exception as e: print("qmx_arranca:", e)
         try: self.qmx_campeon()

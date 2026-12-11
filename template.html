@@ -9133,6 +9133,7 @@ async function cfbLlaveHTML(TB){
   h+=`<div class="hh"><h3>Cuartos</h3></div>${CFP_QF.map(([top,j],i)=>`<div style="display:grid;gap:4px;margin-bottom:10px">${op("qf",i,top)}${op("qf",i,p.r1[j])}</div>`).join("")}`;
   h+=`<div class="hh"><h3>Semifinales</h3></div>${CFP_SF.map(([a,b],i)=>`<div style="display:grid;gap:4px;margin-bottom:10px">${op("sf",i,p.qf[a])}${op("sf",i,p.qf[b])}</div>`).join("")}`;
   h+=`<div class="hh"><h3>Final · 25 de enero, Las Vegas</h3></div><div style="display:grid;gap:4px;margin-bottom:10px">${op("c",0,p.sf[0])}${op("c",0,p.sf[1])}</div>`;
+  if(p.c) h+=`<button class="pzsharebtn" id="cfbLlShare" style="margin:4px 0 14px">📸 Presumir mi Llave</button>`;
   h+=`<div class="hh" style="margin-top:18px"><h3>Tabla</h3></div>${cfbTablaHTML(TB,mh)}`;
   return h;
 }
@@ -9787,6 +9788,17 @@ function llaveDibuja(x,y0,W,P,L,Fn){
   x.textAlign="center"; x.font=Fn(400,RR&&RR.c!=null?25:30,"Barlow"); x.fillStyle="#C9D6CF"; x.fillText(RR&&RR.c!=null?(c!=null&&+RR.c===c?"¡Le atiné al campeón!":`Campeón: ${qmxEq(+RR.c).n}`):"Mi campeón",mx,cy+ch-74);
   x.font=Fn(800,46); x.fillStyle="#ECEFE7"; x.fillText(c!=null?qmxEq(c).n:"?",mx,cy+ch-26); x.textAlign="left";
 }
+// 11 dic 2026: Presume tu Llave del Playoff colegial (imagen tipo lista con ✓/✗ y puntos 1/2/4/8 cuando ya hay resultados)
+async function picksCompartirCfp(){
+  const TB=await cfbTabla(); if(!TB?.L?.seeds) return; const L=TB.L, R=L.r||{}, jid=`${TB.s}-cfp`, p=Object.assign({r1:[],qf:[],sf:[],c:null},await cfbMias(jid));
+  const nm=sd=>sd?`${sd} ${L.seeds[sd-1]}`:"—", PT={r1:1,qf:2,sf:4,c:8}; let pts=0, hay=false;
+  const marca=(r,i,v)=>{ const x=r==="c"?R.c:(R[r]||[])[i]; if(x==null) return ""; hay=true; if(x===v){ pts+=PT[r]; return " ✓"; } return " ✗"; };
+  const F=[...p.r1.map((v,i)=>({l:"1ª ronda",v:nm(v)+marca("r1",i,v)})),...p.qf.map((v,i)=>({l:"Cuartos",v:nm(v)+marca("qf",i,v)})),...p.sf.map((v,i)=>({l:"Semis",v:nm(v)+marca("sf",i,v)})),{l:"Campeón",v:nm(p.c)+marca("c",0,p.c),on:true}];
+  pzTrack("compartir_picks",{q:"cfp"});
+  pzCompartir(null,"mi-llave-playoff",{blob:await picksImagen(hay?`Playoff colegial · ${pts} puntos`:"Playoff del futbol colegial",hay?"Así va mi Llave":"Mi Llave del Playoff",F,"lista"),titulo:"Comparte tu Llave",
+    texto:`${hay?`Así va mi Llave del Playoff colegial: ${pts} puntos.`:`Mi campeón del futbol colegial: ${L.seeds[p.c-1]}.`} ¿Y el tuyo? https://lapizarra.mx/?cfbll=1`});
+}
+document.addEventListener("click",ev=>{ if(ev.target.closest?.("#cfbLlShare")) picksCompartirCfp().catch(e=>console.warn("Llave colegial:",e)); });
 async function picksCompartirLlave(){
   const L=qmxD().L, x=qmxMios("llave"), P=x.p&&!Array.isArray(x.p)?x.p:{}; if(!L) return;
   const sem=(L.sem||[]).map(Number), q=(P.q||[]).map(v=>v==null?null:+v), fin=(P.s||[]).map(v=>v==null?null:+v), c=P.c==null?null:+P.c;
@@ -10183,6 +10195,10 @@ function vidaLogrosAbre(){
   history.replaceState(history.state,"",location.pathname+(q.toString()?"?"+q:"")+location.hash);
   if(vu) setTimeout(()=>pzTrack("volvio_correo",{}),1500);
   if(ll){ let n=0; const iv=setInterval(()=>{ if(++n>40||(typeof navIr==="function"&&D.qmx)){ clearInterval(iv); try{ QMX.vista="llave"; navIr("qmx"); window.scrollTo(0,0); pzTrack("llave_correo",{}); }catch(e){} } },300); } }catch(e){} })();
+// 11 dic 2026: ?cfbll=1 (avisos de la Llave del Playoff colegial) abre la Llave en Retas
+(()=>{ try{ const q=new URLSearchParams(location.search); if(q.get("cfbll")!=="1") return; q.delete("cfbll");
+  history.replaceState(history.state,"",location.pathname+(q.toString()?"?"+q:"")+location.hash);
+  let n=0; const iv=setInterval(()=>{ if(++n>40||typeof showSport==="function"){ clearInterval(iv); try{ CFB.qv="llave"; window.scrollTo(0,0); showSport("qn","cfbq"); pzTrack("cfbll_aviso",{}); }catch(e){} } },300); }catch(e){} })();
 // 3 nov 2026: el aviso de los lunes abre lapizarra.mx/?sem=1 → se calcula todo y se abre la historia
 (()=>{ try{ const q=new URLSearchParams(location.search); if(q.get("sem")!=="1") return; q.delete("sem");
   history.replaceState(history.state,"",location.pathname+(q.toString()?"?"+q:"")+location.hash);
