@@ -12329,6 +12329,182 @@
       "BUF@GB": 2.5,
       "PIT@JAX": -6.5
      }
+    },
+    {
+     "cuando": "2026-12-10 23:53",
+     "motivo": "diaria",
+     "lineas": {
+      "ATL@CLE": {
+       "draftkings": -3.0,
+       "fanduel": -3.5,
+       "betus": -3.0,
+       "lowvig": -3.0,
+       "betonlineag": -3.0,
+       "betrivers": -3.5,
+       "betmgm": -3.0,
+       "bovada": -3.0,
+       "mybookieag": -3.0
+      },
+      "TB@BAL": {
+       "draftkings": -2.5,
+       "betus": -2.0,
+       "fanduel": -2.5,
+       "lowvig": -2.5,
+       "betonlineag": -2.5,
+       "betrivers": -2.0,
+       "betmgm": -2.5,
+       "bovada": -2.5,
+       "mybookieag": -2.5
+      },
+      "NO@CAR": {
+       "draftkings": -5.5,
+       "betus": -5.5,
+       "fanduel": -5.5,
+       "lowvig": -5.5,
+       "betonlineag": -5.5,
+       "betrivers": -5.5,
+       "betmgm": -5.5,
+       "mybookieag": -5.5,
+       "bovada": -5.5
+      },
+      "CHI@MIA": {
+       "draftkings": 15.5,
+       "fanduel": 15.5,
+       "betus": 16.0,
+       "lowvig": 16.0,
+       "betonlineag": 16.0,
+       "betrivers": 15.5,
+       "betmgm": 15.5,
+       "bovada": 15.0,
+       "mybookieag": 15.5
+      },
+      "KC@CIN": {
+       "draftkings": 2.5,
+       "betus": 2.0,
+       "fanduel": 2.5,
+       "lowvig": 2.5,
+       "betonlineag": 2.5,
+       "betrivers": 3.0,
+       "betmgm": 2.5,
+       "mybookieag": 2.5,
+       "bovada": 2.5
+      },
+      "DEN@NYJ": {
+       "draftkings": 3.0,
+       "fanduel": 2.5,
+       "betus": 2.0,
+       "lowvig": 2.5,
+       "betonlineag": 2.5,
+       "betrivers": 2.5,
+       "betmgm": 3.0,
+       "bovada": 3.0,
+       "mybookieag": 2.5
+      },
+      "TEN@DET": {
+       "draftkings": -9.5,
+       "fanduel": -9.5,
+       "betus": -9.5,
+       "lowvig": -9.5,
+       "betonlineag": -9.5,
+       "betrivers": -9.5,
+       "betmgm": -9.5,
+       "bovada": -9.5,
+       "mybookieag": -9.5
+      },
+      "HOU@WAS": {
+       "draftkings": 3.0,
+       "fanduel": 3.0,
+       "betonlineag": 3.0,
+       "lowvig": 3.0,
+       "betrivers": 3.0,
+       "betmgm": 3.0,
+       "mybookieag": 3.0,
+       "bovada": 3.0
+      },
+      "IND@PHI": {
+       "draftkings": -3.0,
+       "betus": -3.0,
+       "fanduel": -3.0,
+       "betonlineag": -3.0,
+       "lowvig": -3.0,
+       "betrivers": -3.0,
+       "betmgm": -3.0,
+       "mybookieag": -3.0,
+       "bovada": -3.0
+      },
+      "LAC@LV": {
+       "draftkings": -3.0,
+       "betus": -3.0,
+       "fanduel": -3.0,
+       "lowvig": -3.0,
+       "betonlineag": -3.0,
+       "betrivers": -3.0,
+       "betmgm": -3.0,
+       "bovada": -3.0,
+       "mybookieag": -3.0
+      },
+      "LA@SF": {
+       "draftkings": -5.5,
+       "fanduel": -6.5,
+       "betus": -6.0,
+       "lowvig": -6.0,
+       "betonlineag": -6.0,
+       "betrivers": -6.5,
+       "betmgm": -6.0,
+       "bovada": -6.0,
+       "mybookieag": -6.0
+      },
+      "NYG@SEA": {
+       "draftkings": -8.5,
+       "fanduel": -7.5,
+       "betus": -9.0,
+       "lowvig": -8.0,
+       "betonlineag": -8.0,
+       "betrivers": -7.5,
+       "betmgm": -8.0,
+       "mybookieag": -8.0,
+       "bovada": -8.5
+      },
+      "BUF@GB": {
+       "draftkings": 2.5,
+       "fanduel": 2.5,
+       "betus": 2.0,
+       "lowvig": 2.5,
+       "betonlineag": 2.5,
+       "betrivers": 3.0,
+       "betmgm": 2.5,
+       "bovada": 2.5,
+       "mybookieag": 2.5
+      },
+      "PIT@JAX": {
+       "draftkings": -6.5,
+       "betus": -6.5,
+       "fanduel": -6.5,
+       "lowvig": -6.5,
+       "betonlineag": -6.5,
+       "betrivers": -6.0,
+       "betmgm": -6.5,
+       "bovada": -6.5,
+       "mybookieag": -6.5
+      }
+     },
+     "espn": {
+      "ATL@CLE": -4.5,
+      "TEN@DET": -8.5,
+      "IND@PHI": -3.5,
+      "HOU@WAS": 3.5,
+      "NO@CAR": -5.5,
+      "TB@BAL": -2.5,
+      "LAC@LV": -3.5,
+      "KC@CIN": 2.5,
+      "LA@SF": -5.5,
+      "MIN@NE": 5.5,
+      "CHI@MIA": 16.5,
+      "DEN@NYJ": 2.5,
+      "NYG@SEA": -6.5,
+      "BUF@GB": 2.5,
+      "PIT@JAX": -6.5
+     }
     }
    ],
    "primera_vez": "2026-12-08T18:29+00:00"
