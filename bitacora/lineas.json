@@ -12859,6 +12859,51 @@
       "BUF@GB": 2.5,
       "PIT@JAX": -6.5
      }
+    },
+    {
+     "cuando": "2026-12-13 17:48",
+     "motivo": "diaria",
+     "lineas": {
+      "BUF@GB": {
+       "draftkings": 2.5,
+       "fanduel": 2.5,
+       "betus": 2.5,
+       "lowvig": 2.5,
+       "betonlineag": 2.5,
+       "betrivers": 2.5,
+       "betmgm": 2.5,
+       "bovada": 2.5,
+       "mybookieag": 2.5
+      },
+      "PIT@JAX": {
+       "draftkings": -6.5,
+       "betus": -6.5,
+       "fanduel": -6.5,
+       "lowvig": -6.5,
+       "betonlineag": -6.5,
+       "betrivers": -6.5,
+       "betmgm": -6.5,
+       "bovada": -6.5,
+       "mybookieag": -6.5
+      }
+     },
+     "espn": {
+      "ATL@CLE": -4.5,
+      "TEN@DET": -8.5,
+      "IND@PHI": -3.5,
+      "HOU@WAS": 3.5,
+      "NO@CAR": -5.5,
+      "TB@BAL": -2.5,
+      "LAC@LV": -3.5,
+      "KC@CIN": 2.5,
+      "LA@SF": -5.5,
+      "MIN@NE": 5.5,
+      "CHI@MIA": 16.5,
+      "DEN@NYJ": 2.5,
+      "NYG@SEA": -6.5,
+      "BUF@GB": 2.5,
+      "PIT@JAX": -6.5
+     }
     }
    ],
    "primera_vez": "2026-12-08T18:29+00:00"
