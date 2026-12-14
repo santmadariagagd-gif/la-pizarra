@@ -13461,7 +13461,7 @@ function finalMx(now){
   const fase=P.length>1?(cur===P[0]?"Ida":"Vuelta"):"Final", st=r.vivo?"in":r.fin?"post":"pre";
   return {id:`mx${cur[0]}`,tema:"mx",liga:"Liga MX",tit:camp?"¡Campeón!":"La Gran Final",fase:`${Q.n?Q.n+" · ":""}${fase}`,a,b,ko:cur[1],
     st,sa:r.gl,sb:r.gv,min:QMX.vivo[cur[0]]?.min?`${QMX.vivo[cur[0]].min}'`:r.st==="HT"?"Medio tiempo":"",
-    serie:P.length>1?P.map((x,i)=>`${i?"Vuelta":"Ida"} ${finHora(x[1])}`).join(" · "):"",glob,ida,camp,cta,dek,pts,jugo,
+    serie:P.length>1?P.map((x,i)=>`${i?"Vuelta":"Ida"} ${finHora(x[1])}`).join(" · "):"",glob:camp?"":glob,ida:camp?"":ida,camp,cta,dek,pts,jugo,
     voto:camp?null:{id:`af${cur[0]}`,ko:cur[1]*1000,res:r.fin?(r.gl>r.gv?0:r.gv>r.gl?2:1):""},
     cam:camp||st!=="pre"?null:[finCamino(cur[2],Q),finCamino(cur[3],Q)],his:camp||st!=="pre"?null:[finHist(cur[2]),finHist(cur[3])],
     ev:FIN.ev[cur[0]]||[],fid:+cur[0],fins:P.filter(x=>R(x).fin).map(x=>[x[0],R(x).gl,R(x).gv]),
