@@ -13417,7 +13417,7 @@ function avCfb(){ const TB=CFBQ.TB, now=Date.now()/1000; if(!TB) return null;
 // Liga MX (Gran Final, ida y vuelta), Super Bowl (NFL semana 22) y National Championship colegial.
 // finalDatos() → F = {id, liga, tit, fase, a, b (equipos {n,logo,alt,c,id}), ko, st pre|in|post, sa, sb, min, serie, glob, camp, cta, dek, tema,
 //   voto (¿Quién gana?), cam (camino a la final por equipo), his (títulos), ev (goles y tarjetas), ida (resultado de la ida), fid (Atínale al marcador)}
-const FIN={cfb:null,cfbPide:false,prev:null,tick:0,ev:{},hist:0,pick:{},picks:{},amg:null,amgT:0,campT:0};
+const FIN={gana:{},cfb:null,cfbPide:false,prev:null,tick:0,ev:{},hist:0,pick:{},picks:{},amg:null,amgT:0,campT:0};
 const FIN_CAMP=new WeakSet();   // perfiles (objetos) que le atinaron al campeón en su Llave: estrella dorada en la playera
 const finHora=ts=>pzDTF("es-MX",{timeZone:"America/Mexico_City",weekday:"short",day:"numeric",hour:"numeric",minute:"2-digit"}).format(new Date(ts*1000)).replace(/\.,?/g,"").replace(/\s?([ap])\s?m/i," $1m");
 function finCamino(T,Q){ const R=x=>qmxRes(x,QMX.vivo), L=[], sem=(Q.L?.sem||[]).map(Number), lug=sem.indexOf(+T)+1, nom=id=>qmxEq(id).n;
@@ -13437,7 +13437,7 @@ function finalMx(now){
   let glob="", ida="";
   if(P.length===2&&cur===P[1]&&R(P[0]).fin){ const y=R(P[0]), g=id=>P.reduce((s,x)=>{ const z=R(x); return s+(+x[2]===+id?(z.gl||0):+x[3]===+id?(z.gv||0):0); },0);
     ida=`Ida: ${qmxEq(P[0][2]).n} ${y.gl}-${y.gv} ${qmxEq(P[0][3]).n}`; glob=`Global ${a.n} ${g(cur[2])}-${g(cur[3])} ${b.n}`; }
-  const LL=Q.L, RC=LL?.r?.c; let camp=null;
+  const LL=Q.L, RC=LL?.r?.c??FIN.gana[last[0]]??null; let camp=null;
   if(todas&&RC!=null){ camp=+RC===+cur[2]?a:+RC===+cur[3]?b:{...eq(+RC),c:"#F2D466"}; }
   const m=qmxMios(20), hq=Object.keys(m.p||{}).filter(fid=>X.p.some(x=>String(x[0])===String(fid))).length;
   const Pll=qmxMios("llave").p||{}, jugo=(Pll.q||[]).some(v=>v!=null);
@@ -13454,7 +13454,7 @@ function finalMx(now){
     voto:camp?null:{id:`af${cur[0]}`,ko:cur[1]*1000,res:r.fin?(r.gl>r.gv?0:r.gv>r.gl?2:1):""},
     cam:camp||st!=="pre"?null:[finCamino(cur[2],Q),finCamino(cur[3],Q)],his:camp||st!=="pre"?null:[finHist(cur[2]),finHist(cur[3])],
     ev:FIN.ev[cur[0]]||[],fid:+cur[0],fins:P.filter(x=>R(x).fin).map(x=>[x[0],R(x).gl,R(x).gv]),
-    fids:P.filter(x=>x[1]<=now+600&&!R(x).fin).map(x=>x[0])};
+    fids:P.filter(x=>x[1]<=now+600&&(!R(x).fin||(x===last&&LL?.r?.c==null&&FIN.gana[x[0]]==null))).map(x=>x[0])};
 }
 function finalNfl(now){
   if(!D.sched||(typeof verNfl==="function"&&!verNfl())) return null;
@@ -13598,7 +13598,7 @@ function finTick(){
   if(SUFH.d&&FIN.hist===1){ FIN.hist=2; finRefresca(); }
   if(++FIN.tick%30===0||FIN.tick===3){ // cada 30 s: marcador y jugadas en vivo
     const F=finalDatos(HOY.f); finPicksCarga(F); finCampMarca(F);
-    if(F&&F.tema==="mx"&&F.fids?.length){ afList("fixtures",`ids=${F.fids.join("-")}`).then(R=>{ for(const f of R){ QMX.vivo[f.fixture.id]={gl:f.goals?.home,gv:f.goals?.away,st:f.fixture?.status?.short,min:f.fixture?.status?.elapsed}; if(Array.isArray(f.events)) FIN.ev[f.fixture.id]=f.events; } finRefresca(); }).catch(()=>{}); }
+    if(F&&F.tema==="mx"&&F.fids?.length){ afList("fixtures",`ids=${F.fids.join("-")}`).then(R=>{ for(const f of R){ QMX.vivo[f.fixture.id]={gl:f.goals?.home,gv:f.goals?.away,st:f.fixture?.status?.short,min:f.fixture?.status?.elapsed}; if(Array.isArray(f.events)) FIN.ev[f.fixture.id]=f.events; const w=f.teams?.home?.winner?f.teams.home.id:f.teams?.away?.winner?f.teams.away.id:null; if(w&&["FT","AET","PEN"].includes(f.fixture?.status?.short)) FIN.gana[f.fixture.id]=w; } finRefresca(); }).catch(()=>{}); }
     else finRefresca(); }
 }
 setInterval(finTick,1000);
