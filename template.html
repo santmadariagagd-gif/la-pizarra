@@ -2962,7 +2962,7 @@ html.ipd-abierto .hfin>.hfk{grid-row:1}
 .hfpkr{display:grid;grid-template-columns:minmax(0,1fr) 44px 46px 44px;align-items:center;gap:6px}
 .hfpkr span{font:400 18px var(--tab);text-transform:uppercase;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hfpkr button{height:44px;border-radius:12px;border:1px solid rgba(242,212,102,.35);background:rgba(0,0,0,.3);color:#fff;font:700 22px var(--body);cursor:pointer}
-.hfpkr b{text-align:center;font:400 34px var(--tab);color:#fff}
+.hfpkr b{text-align:center;font:400 34px var(--tab);color:#fff}.hfpkr input{width:100%;min-width:0;text-align:center;font:400 32px var(--tab);color:#fff;background:transparent;border:0;border-bottom:1px dashed rgba(242,212,102,.4);padding:0;-moz-appearance:textfield;appearance:textfield}.hfpkr input::-webkit-inner-spin-button,.hfpkr input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .hfpkb{min-height:46px;border-radius:23px;border:1px solid #F2D466;background:transparent;color:#F2D466;font:700 15px var(--body);cursor:pointer}
 .hfpkl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px}
 .hfpkl li{display:flex;align-items:center;gap:8px;font:500 14px var(--body);color:#ECEFE7}.hfpkl li span{flex:1}.hfpkl li b{font:400 20px var(--tab)}
@@ -13464,7 +13464,7 @@ function finalMx(now){
     serie:P.length>1?P.map((x,i)=>`${i?"Vuelta":"Ida"} ${finHora(x[1])}`).join(" · "):"",glob:camp?"":glob,ida:camp?"":ida,camp,cta,dek,pts,jugo,
     voto:camp?null:{id:`af${cur[0]}`,ko:cur[1]*1000,res:r.fin?(r.gl>r.gv?0:r.gv>r.gl?2:1):""},
     cam:camp||st!=="pre"?null:[finCamino(cur[2],Q),finCamino(cur[3],Q)],his:camp||st!=="pre"?null:[finHist(cur[2]),finHist(cur[3])],
-    ev:FIN.ev[cur[0]]||[],fid:+cur[0],fins:P.filter(x=>R(x).fin).map(x=>[x[0],R(x).gl,R(x).gv]),
+    ev:FIN.ev[cur[0]]||[],fid:+cur[0],pmax:15,fins:P.filter(x=>R(x).fin).map(x=>[x[0],R(x).gl,R(x).gv]),
     fids:P.filter(x=>x[1]<=now+600&&(!R(x).fin||(x===last&&LL?.r?.c==null&&FIN.gana[x[0]]==null))).map(x=>x[0])};
 }
 function finalNfl(now){
@@ -13478,7 +13478,7 @@ function finalNfl(now){
   let cta=null; try{ const N=avNfl(); if(N&&N.w===22&&N.mios<N.F.length) cta={ir:"nflq",t:"Haz tu pick del Super Bowl",s:""}; }catch(e){}
   return {id:`sb${x.id}`,tema:"nfl",liga:"NFL",tit:camp?"¡Campeón!":`Super Bowl ${rom(num)}`,fase:x.st||"Super Bowl",a,b,ko,st:M.st==="in"?"in":fin?"post":"pre",sa,sb,min:M.min||"",
     serie:"",glob:"",camp,cta:cta||{ir:"nflq",t:"Ver la quiniela NFL",s:""},dek:camp?`${camp.n} gana el Super Bowl ${rom(num)}.`:"",
-    voto:camp?null:{id:`nfl${x.id}`,ko:ko*1000,res:fin?(sb>sa?2:sa>sb?0:1):"",nfl:1}};
+    voto:camp?null:{id:`nfl${x.id}`,ko:ko*1000,res:fin?(sb>sa?2:sa>sb?0:1):"",nfl:1},fid:+`${D.season}22`,pmax:99,fins:fin?[[+`${D.season}22`,sa,sb]]:[]};
 }
 function finalCfb(now){
   const C=FIN.cfb||(typeof CFB!=="undefined"?CFB.D:null);
@@ -13512,13 +13512,16 @@ function finPickHTML(F){ if(!F.fid) return ""; const id=F.fid, cerrado=Date.now(
   let L={}; try{ L=JSON.parse(localStorage.getItem("pz_finalp")||"{}")||{}; }catch(e){}
   const mio=FIN.pick[id]||L[id]||null, ed=FIN.pick[id]||mio||[0,0];
   const fin=F.st==="post", ok=p=>fin&&p&&+p[0]===+F.sa&&+p[1]===+F.sb;
+  const dist=p=>Math.abs(p[0]-F.sa)+Math.abs(p[1]-F.sb), gano=p=>Math.sign(p[0]-p[1])===Math.sign(F.sa-F.sb);
   if(!cuenta&&(F.camp||cerrado)) return "";
   if(!cuenta) return `<div class="hfpk"><b class="hfpkt">Atínale al marcador</b><p>Entra con tu cuenta para pronosticar el marcador exacto y competir con tus amigos.</p><button class="hfpkb" data-acct>Entrar</button></div>`;
   if(!cerrado) return `<div class="hfpk" data-fpid="${id}"><b class="hfpkt">Atínale al marcador</b>
-    <div class="hfpkr"><span>${hoyEsc(F.a.n)}</span><button data-fpm="0" aria-label="Menos goles de ${hoyEsc(F.a.n)}">−</button><b>${ed[0]}</b><button data-fpp="0" aria-label="Más goles de ${hoyEsc(F.a.n)}">+</button></div>
-    <div class="hfpkr"><span>${hoyEsc(F.b.n)}</span><button data-fpm="1" aria-label="Menos goles de ${hoyEsc(F.b.n)}">−</button><b>${ed[1]}</b><button data-fpp="1" aria-label="Más goles de ${hoyEsc(F.b.n)}">+</button></div>
+    <div class="hfpkr"><span>${hoyEsc(F.a.n)}</span><button data-fpm="0" aria-label="Menos para ${hoyEsc(F.a.n)}">−</button><input type="number" inputmode="numeric" min="0" max="${F.pmax||15}" value="${ed[0]}" data-fpi="0" aria-label="Puntos de ${hoyEsc(F.a.n)}"><button data-fpp="0" aria-label="Más para ${hoyEsc(F.a.n)}">+</button></div>
+    <div class="hfpkr"><span>${hoyEsc(F.b.n)}</span><button data-fpm="1" aria-label="Menos para ${hoyEsc(F.b.n)}">−</button><input type="number" inputmode="numeric" min="0" max="${F.pmax||15}" value="${ed[1]}" data-fpi="1" aria-label="Puntos de ${hoyEsc(F.b.n)}"><button data-fpp="1" aria-label="Más para ${hoyEsc(F.b.n)}">+</button></div>
     <button class="hfpkb" data-fpguarda="${id}">${mio&&mio[0]===ed[0]&&mio[1]===ed[1]?"✓ Guardado":"Guardar mi marcador"}</button><p>Se cierra al silbatazo. Tus amigos ven tu pronóstico cuando empiece.</p></div>`;
-  const A=FIN.picks[id]||[], filas=[...(mio?[{n:"Tú",p:mio,yo:1}]:[]),...A].map(x=>`<li class="${ok(x.p)?"ok":""}${x.yo?" yo":""}"><span>${hoyEsc(x.n)}</span><b>${x.p[0]}-${x.p[1]}</b>${ok(x.p)?"<i>¡Profeta!</i>":""}</li>`).join("");
+  const A=FIN.picks[id]||[], T=[...(mio?[{n:"Tú",p:mio,yo:1}]:[]),...A];
+  const cer=fin&&F.tema!=="mx"?Math.min(...T.filter(x=>gano(x.p)).map(x=>dist(x.p))):null;
+  const filas=(fin&&F.tema!=="mx"?T.slice().sort((x,y)=>(gano(y.p)-gano(x.p))||dist(x.p)-dist(y.p)):T).map(x=>`<li class="${ok(x.p)||(cer!=null&&gano(x.p)&&dist(x.p)===cer)?"ok":""}${x.yo?" yo":""}"><span>${hoyEsc(x.n)}</span><b>${x.p[0]}-${x.p[1]}</b>${ok(x.p)?"<i>¡Profeta!</i>":cer!=null&&isFinite(cer)&&gano(x.p)&&dist(x.p)===cer?"<i>El más cerca</i>":""}</li>`).join("");
   return `<div class="hfpk"><b class="hfpkt">Atínale al marcador</b>${filas?`<ol class="hfpkl">${filas}</ol>`:`<p>${mio?"":"No dejaste pronóstico. "}Tus amigos tampoco jugaron esta.</p>`}${fin&&A.concat(mio?[{p:mio}]:[]).some(x=>ok(x.p))?"":fin?`<p>Nadie le atinó al ${F.sa}-${F.sb}.</p>`:""}</div>`; }
 async function finPicksCarga(F){ if(!F?.fid||!amOk()||Date.now()/1000<F.ko||Date.now()-FIN.amgT<120e3) return; FIN.amgT=Date.now();
   try{ await amCarga(); const out=[];
@@ -13530,12 +13533,14 @@ async function finPickGuarda(id){ const p=FIN.pick[id]; if(!p||!amOk()) return; 
   try{ await ACCT.db.doc(`final_picks/${id}_${ACCT.user.uid}`).set({uid:ACCT.user.uid,fid:+id,a:p[0],b:p[1],t:grFV().serverTimestamp()}); pzTrack("final_pick",{f:id}); }
   catch(e){ console.warn("Atínale:",e?.code||e); pzAviso("No se pudo guardar","Intenta de nuevo en un momento."); }
   delete FIN.pick[id]; FIN.prev=null; finRefresca(true); }
+document.addEventListener("input",ev=>{ const i=ev.target.closest?.("[data-fpi]"); if(!i) return; const box=i.closest("[data-fpid]"), id=box.dataset.fpid, mx=+(i.max||15);
+  FIN.pick[id]=[...box.querySelectorAll("[data-fpi]")].map(x=>Math.max(0,Math.min(mx,parseInt(x.value,10)||0))); const g=box.querySelector("[data-fpguarda]"); if(g) g.textContent="Guardar mi marcador"; });
 document.addEventListener("click",ev=>{ const t=ev.target; if(!t.closest) return; const box=t.closest("[data-fpid]");
   if(box){ const id=box.dataset.fpid; let L={}; try{ L=JSON.parse(localStorage.getItem("pz_finalp")||"{}")||{}; }catch(e){}
-    const p=FIN.pick[id]=(FIN.pick[id]||L[id]||[0,0]).slice(), m=t.closest("[data-fpm]"), q=t.closest("[data-fpp]");
-    if(m){ const i=+m.dataset.fpm; p[i]=Math.max(0,p[i]-1); } else if(q){ const i=+q.dataset.fpp; p[i]=Math.min(15,p[i]+1); }
+    const mx=+(box.querySelector("[data-fpi]")?.max||15), p=FIN.pick[id]=[...box.querySelectorAll("[data-fpi]")].map(x=>Math.max(0,Math.min(mx,parseInt(x.value,10)||0))), m=t.closest("[data-fpm]"), q=t.closest("[data-fpp]");
+    if(m){ const i=+m.dataset.fpm; p[i]=Math.max(0,p[i]-1); } else if(q){ const i=+q.dataset.fpp; p[i]=Math.min(mx,p[i]+1); }
     else if(t.closest("[data-fpguarda]")) return finPickGuarda(id); else return;
-    box.querySelectorAll(".hfpkr b").forEach((b,i)=>b.textContent=p[i]); const g=box.querySelector("[data-fpguarda]"); if(g) g.textContent=L[id]&&L[id][0]===p[0]&&L[id][1]===p[1]?"✓ Guardado":"Guardar mi marcador"; return; }
+    box.querySelectorAll("[data-fpi]").forEach((b,i)=>b.value=p[i]); const g=box.querySelector("[data-fpguarda]"); if(g) g.textContent=L[id]&&L[id][0]===p[0]&&L[id][1]===p[1]?"✓ Guardado":"Guardar mi marcador"; return; }
   if(t.closest("#hfHist")) finHistoria().catch(e=>console.warn("Historia campeón:",e)); });
 // Historia para Instagram del campeón (1080×1920): escudo, copa, ¡CAMPEÓN! y los puntos de tu Llave
 async function finHistoria(){ const F=finalDatos(HOY.f); if(!F?.camp) return; const W=1080,H=1920,c=document.createElement("canvas"); c.width=W; c.height=H; const x=c.getContext("2d");
