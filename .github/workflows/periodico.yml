@@ -8,6 +8,8 @@ on:
     - cron: "17 16 * * 2"
     - cron: "17 19 * * 2"
     - cron: "17 15 * * 3"
+  push:                     # 16 dic 2026: cambiar periodico_rehacer.json vuelve a hacer esa semana (ver periodico.py)
+    paths: ["periodico_rehacer.json"]
   workflow_dispatch:        # botón "Run workflow"
     inputs:
       semana:
