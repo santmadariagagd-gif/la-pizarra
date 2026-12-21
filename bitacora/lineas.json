@@ -14330,6 +14330,41 @@
       "ATL@WAS": -5.5,
       "DAL@LA": -3.5
      }
+    },
+    {
+     "cuando": "2026-12-21 09:24",
+     "motivo": "diaria",
+     "lineas": {
+      "NE@KC": {
+       "draftkings": -10.5,
+       "betus": -10.5,
+       "fanduel": -10.5,
+       "betonlineag": -10.5,
+       "lowvig": -10.5,
+       "betrivers": -10.5,
+       "betmgm": -10.5,
+       "mybookieag": -10.5,
+       "bovada": -10.5
+      }
+     },
+     "espn": {
+      "CHI@BUF": -2.5,
+      "SF@LAC": 11.5,
+      "SEA@PHI": 11.5,
+      "CIN@CAR": 3.5,
+      "JAX@HOU": -1.5,
+      "NO@TB": -6.5,
+      "DET@MIN": -3.5,
+      "NE@KC": -10.5,
+      "MIA@GB": -13.5,
+      "IND@TEN": 1.5,
+      "CLE@NYG": -2.5,
+      "NYJ@ARI": 3.5,
+      "DEN@LV": 6.5,
+      "BAL@PIT": -2.5,
+      "ATL@WAS": -5.5,
+      "DAL@LA": -3.5
+     }
     }
    ],
    "primera_vez": "2026-12-16T05:57+00:00"
