@@ -5,7 +5,7 @@ on:
     - cron: "0 5 * * *"    # y 11:00 pm CDMX (puntos de la quiniela y del fantasy esa misma noche)
   workflow_dispatch:        # botón "Run workflow"
   push:
-    paths: ["notas.json", "ranking.json", "template.html", "build_site.py", "cfb.py"]
+    paths: ["notas.json", "ranking.json", "template.html", "build_site.py", "cfb.py", "consenso_draft.json", "cfp_bracket.json"]
 permissions:
   contents: write
 concurrency:
