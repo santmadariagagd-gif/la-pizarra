@@ -15013,6 +15013,206 @@
       "SF@KC": 2.5,
       "JAX@DAL": 3.5
      }
+    },
+    {
+     "cuando": "2026-12-24 11:16",
+     "motivo": "diaria",
+     "lineas": {
+      "HOU@PHI": {
+       "draftkings": 6.5,
+       "fanduel": 6.5,
+       "betmgm": 6.5,
+       "mybookieag": 6.5,
+       "betus": 6.5,
+       "lowvig": 6.5,
+       "betonlineag": 6.5,
+       "betrivers": 6.5,
+       "bovada": 6.5
+      },
+      "GB@CHI": {
+       "draftkings": -3.5,
+       "fanduel": -3.5,
+       "betmgm": -3.5,
+       "mybookieag": -3.5,
+       "betus": -3.5,
+       "betonlineag": -3.5,
+       "lowvig": -3.5,
+       "betrivers": -3.5,
+       "bovada": -3.0
+      },
+      "BUF@DEN": {
+       "draftkings": 3.0,
+       "fanduel": 3.0,
+       "betmgm": 3.5,
+       "mybookieag": 3.0,
+       "betus": 3.0,
+       "betonlineag": 3.0,
+       "lowvig": 3.0,
+       "betrivers": 3.0,
+       "bovada": 3.0
+      },
+      "LA@SEA": {
+       "draftkings": -3.5,
+       "fanduel": -3.5,
+       "betmgm": -3.5,
+       "betus": -3.5,
+       "mybookieag": -3.5,
+       "betonlineag": -3.5,
+       "lowvig": -3.5,
+       "betrivers": -3.5,
+       "bovada": -3.5
+      },
+      "CIN@IND": {
+       "draftkings": 7.5,
+       "betus": 8.0,
+       "fanduel": 7.5,
+       "betonlineag": 7.5,
+       "lowvig": 9.0,
+       "betrivers": 7.5,
+       "mybookieag": 7.5,
+       "betmgm": 7.5,
+       "bovada": 8.0
+      },
+      "WAS@MIN": {
+       "draftkings": -7.0,
+       "betus": -7.0,
+       "fanduel": -7.0,
+       "betonlineag": -7.0,
+       "lowvig": -7.0,
+       "betrivers": -7.0,
+       "mybookieag": -7.0,
+       "betmgm": -7.0,
+       "bovada": -7.0
+      },
+      "ARI@NO": {
+       "draftkings": -6.5,
+       "betus": -6.5,
+       "fanduel": -6.5,
+       "betonlineag": -6.5,
+       "lowvig": -6.5,
+       "betrivers": -6.5,
+       "mybookieag": -6.5,
+       "betmgm": -6.5,
+       "bovada": -6.5
+      },
+      "TB@ATL": {
+       "draftkings": 3.0,
+       "fanduel": 3.0,
+       "betus": 3.0,
+       "betonlineag": 3.0,
+       "lowvig": 3.0,
+       "betrivers": 3.0,
+       "mybookieag": 3.0,
+       "betmgm": 3.0,
+       "bovada": 2.5
+      },
+      "CLE@BAL": {
+       "draftkings": -3.0,
+       "betus": -3.0,
+       "fanduel": -3.0,
+       "lowvig": -3.0,
+       "betonlineag": -3.0,
+       "betrivers": -3.0,
+       "mybookieag": -3.0,
+       "betmgm": -3.0,
+       "bovada": -3.0
+      },
+      "CAR@PIT": {
+       "draftkings": 3.0,
+       "betus": 3.0,
+       "fanduel": 3.0,
+       "betonlineag": 3.0,
+       "lowvig": 3.0,
+       "betrivers": 3.0,
+       "mybookieag": 3.0,
+       "betmgm": 3.0,
+       "bovada": 3.0
+      },
+      "LAC@MIA": {
+       "draftkings": 4.5,
+       "fanduel": 3.5,
+       "betus": 4.0,
+       "betonlineag": 4.0,
+       "lowvig": 4.0,
+       "betrivers": 4.5,
+       "mybookieag": 4.0,
+       "betmgm": 4.5,
+       "bovada": 4.0
+      },
+      "NE@NYJ": {
+       "draftkings": -3.0,
+       "fanduel": -2.5,
+       "betus": -2.0,
+       "lowvig": -2.5,
+       "betonlineag": -2.5,
+       "betrivers": -2.5,
+       "mybookieag": -2.5,
+       "betmgm": -2.5,
+       "bovada": -2.5
+      },
+      "TEN@LV": {
+       "draftkings": -3.0,
+       "betus": -3.0,
+       "fanduel": -3.0,
+       "lowvig": -2.5,
+       "betonlineag": -3.0,
+       "betrivers": -3.0,
+       "mybookieag": -3.0,
+       "betmgm": -3.0,
+       "bovada": -3.0
+      },
+      "SF@KC": {
+       "draftkings": 3.0,
+       "betus": 3.5,
+       "fanduel": 3.0,
+       "betonlineag": 3.0,
+       "lowvig": 3.0,
+       "betrivers": 3.0,
+       "mybookieag": 3.0,
+       "betmgm": 3.0,
+       "bovada": 3.0
+      },
+      "JAX@DAL": {
+       "draftkings": 3.5,
+       "fanduel": 3.5,
+       "betus": 4.0,
+       "betonlineag": 4.0,
+       "lowvig": 3.5,
+       "betrivers": 4.0,
+       "mybookieag": 4.0,
+       "betmgm": 3.5,
+       "bovada": 3.5
+      },
+      "NYG@DET": {
+       "draftkings": -6.0,
+       "fanduel": -5.5,
+       "betus": -6.0,
+       "betonlineag": -6.0,
+       "lowvig": -5.5,
+       "betrivers": -6.0,
+       "betmgm": -6.0,
+       "mybookieag": -6.0,
+       "bovada": -6.0
+      }
+     },
+     "espn": {
+      "HOU@PHI": 6.5,
+      "GB@CHI": -3.5,
+      "BUF@DEN": 2.5,
+      "LA@SEA": -3.5,
+      "CIN@IND": 6.5,
+      "NYG@DET": -5.5,
+      "CLE@BAL": -2.5,
+      "TEN@LV": -2.5,
+      "CAR@PIT": 2.5,
+      "LAC@MIA": 4.5,
+      "ARI@NO": -5.5,
+      "TB@ATL": 2.5,
+      "WAS@MIN": -7.5,
+      "NE@NYJ": -1.5,
+      "SF@KC": 2.5,
+      "JAX@DAL": 3.5
+     }
     }
    ],
    "primera_vez": "2026-12-22T21:28+00:00"
