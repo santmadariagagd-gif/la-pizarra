@@ -15692,6 +15692,41 @@
       "SF@KC": 2.5,
       "JAX@DAL": 3.5
      }
+    },
+    {
+     "cuando": "2026-12-28 13:02",
+     "motivo": "diaria",
+     "lineas": {
+      "NYG@DET": {
+       "draftkings": -7.0,
+       "fanduel": -7.0,
+       "betus": -7.0,
+       "betonlineag": -7.0,
+       "lowvig": -7.0,
+       "betrivers": -7.0,
+       "betmgm": -7.0,
+       "mybookieag": -7.0,
+       "bovada": -7.0
+      }
+     },
+     "espn": {
+      "HOU@PHI": 6.5,
+      "GB@CHI": -3.5,
+      "BUF@DEN": 2.5,
+      "LA@SEA": -3.5,
+      "CIN@IND": 6.5,
+      "NYG@DET": -5.5,
+      "CLE@BAL": -2.5,
+      "TEN@LV": -2.5,
+      "CAR@PIT": 2.5,
+      "LAC@MIA": 4.5,
+      "ARI@NO": -5.5,
+      "TB@ATL": 2.5,
+      "WAS@MIN": -7.5,
+      "NE@NYJ": -1.5,
+      "SF@KC": 2.5,
+      "JAX@DAL": 3.5
+     }
     }
    ],
    "primera_vez": "2026-12-22T21:28+00:00"
